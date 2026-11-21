@@ -474,6 +474,13 @@ r = subprocess.run([PY, os.path.join(ROOT, "tests", "test_render_resume.py")],
 ok("render-resume test suite", r.returncode == 0,
    (r.stdout or "")[-200:] + (r.stderr or "")[-200:])
 
+# v2 D2 step 4: W6 text-placement guards as checker rules (font_floor,
+# boundary, cta_safezone) — warn severity, shipped samples stay clean.
+r = subprocess.run([PY, os.path.join(ROOT, "tests", "test_placement_guards.py")],
+                   capture_output=True, text=True, cwd=ROOT)
+ok("placement-guards test suite", r.returncode == 0,
+   (r.stdout or "")[-200:] + (r.stderr or "")[-200:])
+
 # counter bug (audit): the old expression was `(0 if fails else 0)` — always 0.
 print(("SMOKE PASS (%d checks)" % _checks_done) if not fails else "SMOKE FAILED: " + ", ".join(fails))
 sys.exit(1 if fails else 0)

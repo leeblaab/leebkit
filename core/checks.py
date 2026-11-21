@@ -263,6 +263,60 @@ def check_project(engine):
                     flags.append({"shot": i, "kind": "timing", "severity": "error",
                                   "message": "shot %d title elements finish at %.2fs > shot end %.2fs" % (i, m["done_at"], t)})
 
+        # --- v2 D2 W6: text-placement guards (warn; same numbers the renderer
+        # used — fit_title's landed size, draw_handle/draw_cta geometry). Warn
+        # severity on purpose: these guard user intent, they are not render
+        # errors (the engine clamps boxes itself), and the per-shot warn
+        # budget gate above counts them. LY2 = the SAME merged layout the draw
+        # path uses (merge_layout returns engine.L itself when no overrides).
+        LY2 = merge_layout(engine.L, s.get("layout"))
+
+        # --- rule 1: font_floor — auto-shrink hit fit_title's hard floor ---
+        for L in _caps:
+            if L["kind"] != "title_block":
+                continue
+            mm = M.measure(engine, L, "title_block", t, float(L.get("at", 0.2)),
+                           LY=cap_LY)
+            floor = max(40, engine.L["logo"] // 3)   # fit_title hard floor 40;
+                                                     # /3 keeps it real on small canvases
+            if mm["tsize"] <= floor and engine.L["logo"] > floor:
+                flags.append({"shot": i, "kind": "font_floor", "severity": "warn",
+                              "message": "shot %d title shrank to %dpx (floor) — shorten the text or split shots"
+                                         % (i, mm["tsize"])})
+
+        # --- rule 2: boundary — measured box crosses the safe content band
+        # (core/layout.py insets: left_inset sides, bottom_inset floor). The
+        # renderer clamps these boxes at the FRAME edge; this flags intent
+        # crossing the design band before it ever reaches a frame. ---
+        bot_lim = engine.H - engine.L["bottom_inset"]
+        for L in _caps:
+            k = L["kind"]
+            if k == "handle":
+                w = engine.BODY.getlength(L.get("text", "")) + 4 * max(0, len(L.get("text", "")) - 1)
+                box_b = engine.H * LY2["handle_frac"] + engine.L["slide_dy"]
+                if (box_b > bot_lim
+                        or w > engine.W - 2 * engine.L["left_inset"]):
+                    flags.append({"shot": i, "kind": "boundary", "severity": "warn",
+                                  "message": "shot %d handle box crosses the safe band (bottom inset %dpx)"
+                                             % (i, engine.L["bottom_inset"])})
+            elif k == "chips":
+                if engine.H * LY2["chips_frac"] + engine.L["chip_h"] + engine.L["slide_dy"] > bot_lim:
+                    flags.append({"shot": i, "kind": "boundary", "severity": "warn",
+                                  "message": "shot %d chips row reaches below the safe band (bottom inset %dpx)"
+                                             % (i, engine.L["bottom_inset"])})
+
+        # --- rule 3: cta_safezone — CTA outline box bottom (draw_cta geometry:
+        # H*cta_frac + cta_bot_off, plus entrance slide) inside the platform
+        # bottom safe zone. Warn now; a v3 lock can hard-gate this constant. ---
+        for L in _caps:
+            if L["kind"] != "cta":
+                continue
+            box_b = engine.H * LY2["cta_frac"] + LY2["cta_bot_off"] + engine.L["slide_dy"]
+            if box_b > engine.H - engine.L["bottom_inset"]:
+                flags.append({"shot": i, "kind": "cta_safezone", "severity": "warn",
+                              "message": "shot %d CTA box bottom lands at %.0fpx — inside the bottom safe zone (%dpx)"
+                                         % (i, box_b, engine.L["bottom_inset"])})
+
     # --- flag 4: VO longer than its shot window ---
     voice = engine.proj.get("voice", "none")
     if voice and voice != "none":
