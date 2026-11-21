@@ -69,7 +69,7 @@ def _prune_cache(d, keep=PREVIEW_MAX):
     Cheap (listdir+stat) and runs at most once per preview request."""
     try:
         names = [f for f in os.listdir(d)
-                 if f.startswith(("strip_", "anim_", "vo_", "music_", "style_", "genprev_"))]
+                 if f.startswith(("strip_", "anim_", "vo_", "music_", "style_", "genprev_", "shotprev_"))]
     except OSError:
         return
     if len(names) <= keep:
@@ -365,6 +365,89 @@ def _anim_preview_sync(proj: dict):
     if not os.path.exists(out_png):
         eng.render_layer(0, peek, 7).save(out_png)
     return {"img": "/output/_previews/anim_%s.png" % h}
+
+
+# ---------------------------------------- per-shot draft preview (v2 D2 step 1)
+SHOTPREV_DIR = os.path.join(ROOT, "output", "_shotprev")
+
+
+def _draft_dims(proj):
+    """D2 live-preview draft resolution: a tier-LEGAL portrait size that keeps
+    the project's aspect. Portrait projects drop to the lowest tier (720x1280);
+    square/landscape scale down by powers of 2 until the long edge <= 1280
+    (validate's free-form rule for non-portrait stays satisfied at any size)."""
+    w, h = int(proj.get("width", 1080)), int(proj.get("height", 1920))
+    if h > w:
+        return 720, 1280                      # lowest legal portrait tier
+    while max(w, h) > 1280 and w % 2 == 0 and h % 2 == 0:
+        w //= 2; h //= 2
+    return w, h
+
+
+def _shot_draft(proj, i):
+    """Build a single-shot mini project for shot i (anim_preview trick): the
+    Engine starts every shot at 0 in its own temp project, so no time offset is
+    needed. Shot image kept when present (draft shows real pixels); target is
+    forced to the shot length so validate's sum==target gate passes."""
+    d = dict(proj)
+    d["width"], d["height"] = _draft_dims(proj)
+    s = dict(d["shots"][i])
+    s["t"] = float(s["t"])
+    d["shots"] = [s]
+    d["target"] = s["t"]
+    return d
+
+
+@app.post("/api/shot_preview")
+async def shot_preview(req: dict):
+    """D2 (v2): looping ~8-frame draft-quality WebP of ONE shot — the live
+    per-shot preview in the timeline UI. Draft res via _draft_dims (tier-legal;
+    anim_gallery precedent), frames sampled evenly across the shot window
+    through render_layer (same path as anim_preview). Cache-first: a hit is
+    instant, a miss renders off the event loop."""
+    return await asyncio.to_thread(_shot_preview_sync, req)
+
+
+def _shot_preview_sync(req):
+    proj = req.get("proj")
+    try:
+        i = int(req.get("shot", 0))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "shot index must be an int")
+    if not isinstance(proj, dict) or not proj.get("shots"):
+        raise HTTPException(422, "proj with shots required")
+    if not (0 <= i < len(proj["shots"])):
+        raise HTTPException(422, "shot index %d out of range" % i)
+    t = float(proj["shots"][i].get("t", 0))
+    frames = max(6, min(12, int(round(t * 3))))   # ~8 frames for a 2.5s shot
+    draft = _shot_draft(proj, i)
+    key = json.dumps([draft, frames], sort_keys=True).encode()
+    h = hashlib.sha256(key).hexdigest()[:12]
+    os.makedirs(SHOTPREV_DIR, exist_ok=True)
+    _prune_cache(SHOTPREV_DIR)
+    out_path = os.path.join(SHOTPREV_DIR, "shotprev_%s.webp" % h)
+    if not os.path.exists(out_path):
+        try:
+            eng = Engine(draft)
+        except Exception as e:
+            raise HTTPException(422, str(e))
+        imgs = []
+        for k in range(frames):
+            lt = t * (k + 0.5) / frames          # sample the whole window
+            try:
+                imgs.append(eng.render_layer(0, lt, k).convert("RGB"))
+            except Exception as e:
+                raise HTTPException(500, "shot preview render failed: %s" % e)
+        buf = io.BytesIO()
+        imgs[0].save(buf, format="WEBP", save_all=True, append_images=imgs[1:],
+                     duration=[int(1000.0 * t / frames)] * frames, loop=0,
+                     quality=80)
+        tmp_path = out_path + ".part"
+        with open(tmp_path, "wb") as f:
+            f.write(buf.getvalue())
+        os.replace(tmp_path, out_path)           # atomic: no half-written cache hit
+    return {"url": "/output/_shotprev/shotprev_%s.webp" % h,
+            "frames": frames, "size": "%dx%d" % (draft["width"], draft["height"])}
 
 
 # ------------------------------------------------- style previews (v1.3 F slot)

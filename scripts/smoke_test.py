@@ -460,6 +460,13 @@ r = subprocess.run([PY, os.path.join(ROOT, "tests", "test_place_field.py")],
 ok("place-field test suite", r.returncode == 0,
    (r.stdout or "")[-200:] + (r.stderr or "")[-200:])
 
+# v2 D2 step 1: per-shot draft preview (/api/shot_preview) — tier-legal draft
+# res, single-shot mini project, cache-first loop webp.
+r = subprocess.run([PY, os.path.join(ROOT, "tests", "test_shot_preview.py")],
+                   capture_output=True, text=True, cwd=ROOT)
+ok("shot-preview test suite", r.returncode == 0,
+   (r.stdout or "")[-200:] + (r.stderr or "")[-200:])
+
 # counter bug (audit): the old expression was `(0 if fails else 0)` — always 0.
 print(("SMOKE PASS (%d checks)" % _checks_done) if not fails else "SMOKE FAILED: " + ", ".join(fails))
 sys.exit(1 if fails else 0)
