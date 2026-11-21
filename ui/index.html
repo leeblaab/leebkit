@@ -116,6 +116,27 @@ transition:border-color .15s;display:flex;flex-direction:column;gap:7px}
 .tmeta{font-family:var(--mono);font-size:11px;color:var(--txt);line-height:1.35;text-align:center}
 .tsub{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-align:center;margin-top:-3px}
 @media(max-width:1100px){main{grid-template-columns:1fr}}
+/* ---- v2 D2: timeline strip (blocks = shots; drag right edge = duration,
+   drag block sideways = reorder; click = select + draft preview below) ---- */
+#tlwrap{margin-top:14px}
+.tlhead{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.tlhead .tltot{margin-left:auto;color:var(--acc);letter-spacing:0}
+#tlstrip{display:flex;gap:4px;min-height:58px}
+.tlblock{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+height:58px;min-width:26px;display:flex;align-items:center;padding:6px 8px;cursor:pointer;user-select:none;
+transition:border-color .15s;overflow:hidden}
+.tlblock:hover{border-color:#34345a}
+.tlblock.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.tlblock.dragging{opacity:.4}
+.tlblock.droptarget{outline:2px dashed var(--acc);outline-offset:-2px}
+.tlblock.over{border-color:var(--err)}
+.tlbnum{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.tlbdur{position:absolute;bottom:5px;right:7px;font-family:var(--mono);font-size:10.5px;color:var(--acc)}
+.tlbgrip{position:absolute;top:0;right:0;width:9px;height:100%;cursor:ew-resize;background:rgba(255,255,255,.06)}
+.tlblock:hover .tlbgrip{background:var(--acc)}
+#tldraft{margin-top:8px}
+#tldraft img{max-width:100%;max-height:420px;border-radius:4px;border:1px solid var(--line);display:block}
+.tlsub{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:6px}
 </style>
 </head>
 <body>
@@ -157,6 +178,11 @@ transition:border-color .15s;display:flex;flex-direction:column;gap:7px}
       <span style="font-size:11px;color:var(--dim)">to replace a shot: drag a new image onto its card thumbnail</span></div>
     <input type="file" id="filepick" multiple accept="image/*" hidden>
     <button id="btn-addgen" style="width:100%;margin-top:8px;font-family:var(--mono);padding:8px 12px;font-size:13px">+ Generator shot (no image needed)</button>
+    <div id="tlwrap">
+      <div class="tlhead"><span>Timeline</span><span style="text-transform:none;letter-spacing:0">drag edge = duration · drag block = reorder · click = live draft preview</span><span class="tltot" id="tltot"></span></div>
+      <div id="tlstrip"></div>
+      <div id="tldraft"></div>
+    </div>
     <div id="shots"></div>
   </div>
 </section>
@@ -402,6 +428,7 @@ function renderShots(){
       <button data-up="${i}" style="padding:4px 8px">↑</button><button data-dn="${i}" style="padding:4px 8px">↓</button></div>
   </div>`).join('');
   updateTotals();
+  renderTimeline();   // v2 D2: strip mirrors the cards (single source: P.shots)
   $$('.card').forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.i);c.classList.add('dragging')};
     c.ondragend=()=>c.classList.remove('dragging');
     c.ondragover=e=>e.preventDefault();
@@ -427,6 +454,68 @@ function updateTotals(){
 // by the other replaces never double-escape. Project-authored strings reach
 // innerHTML templates everywhere — two chars are not enough.
 const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+// ---------- v2 D2: timeline strip (JSON stays the single source of truth) ----
+let TLSEL=-1;                       // selected shot index (-1 = none)
+function renderTimeline(){
+  const st=$('#tlstrip');if(!st)return;
+  const sum=P.shots.reduce((a,s)=>a+s.t,0)||1;
+  st.innerHTML=P.shots.map((s,i)=>`<div class="tlblock${i===TLSEL?' sel':''}${s.t>P.target+1e-9?' over':''}" data-tl="${i}" draggable="true" style="flex:${s.t} 1 26px">
+    <span class="tlbnum">${String(i+1).padStart(2,'0')}</span><span class="tlbdur">${s.t.toFixed(1)}s</span><span class="tlbgrip" data-tlg="${i}"></span></div>`).join('');
+  $('#tltot').textContent=sum.toFixed(1)+'s / '+P.target.toFixed(1)+'s';
+  $$('#tlstrip .tlblock').forEach(b=>{
+    b.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.dataset.tl);b.classList.add('dragging')};
+    b.ondragend=()=>b.classList.remove('dragging');
+    b.ondragover=e=>{if([...e.dataTransfer.types].includes('text/plain')){e.preventDefault();b.classList.add('droptarget')}};
+    b.ondragleave=()=>b.classList.remove('droptarget');
+    b.ondrop=e=>{e.preventDefault();b.classList.remove('droptarget');
+      const f=+e.dataTransfer.getData('text/plain'),t=+b.dataset.tl;   // block-on-block = reorder
+      if(f!==t&&Number.isInteger(f)){const[m]=P.shots.splice(f,1);P.shots.splice(t,0,m);TLSEL=t;renderShots();draftPreview()}}});
+}
+function tlPatch(i){               // cheap in-place repaint after a duration edit
+  const b=$(`#tlstrip .tlblock[data-tl="${i}"]`);if(!b)return;
+  b.style.flex=P.shots[i].t+' 1 26px';
+  b.querySelector('.tlbdur').textContent=P.shots[i].t.toFixed(1)+'s';
+  const sum=P.shots.reduce((a,s)=>a+s.t,0);
+  $('#tltot').textContent=sum.toFixed(1)+'s / '+P.target.toFixed(1)+'s';
+}
+// pointer-based edge drag (no HTML5 dnd on the grip: it fights block reorder).
+// The block is a scale of P.target, so px->seconds needs the live strip width.
+let _tlg=null;
+document.addEventListener('pointerdown',e=>{
+  const g=e.target.closest&&e.target.closest('[data-tlg]');if(!g)return;
+  e.preventDefault();
+  const i=+g.dataset.tlg,strip=$('#tlstrip'),b=g.closest('.tlblock');
+  _tlg={i,x0:e.clientX,w0:b.getBoundingClientRect().width,t0:P.shots[i].t,
+        per:(P.target*0.92)/Math.max(1,strip.clientWidth-P.shots.length*4)};
+  g.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove',e=>{
+  if(!_tlg)return;
+  const d=Math.round((_tlg.t0+(e.clientX-_tlg.x0)*_tlg.per)*2)/2;   // snap to 0.5s
+  P.shots[_tlg.i].t=Math.max(0.5,Math.min(15,d));
+  tlPatch(_tlg.i);updateTotals();
+});
+document.addEventListener('pointerup',()=>{
+  if(!_tlg)return;const i=_tlg.i;_tlg=null;
+  renderShots();draftPreview(i);   // full sync: card durtag/chips follow the strip
+});
+
+// ---------- v2 D2: per-shot draft preview (server caches by shot JSON) -------
+let _dpSeq=0;
+async function draftPreview(i){
+  if(i!=null)TLSEL=i;
+  if(TLSEL<0||TLSEL>=P.shots.length){$('#tldraft').innerHTML='';return}
+  renderTimeline();                // move the .sel highlight now, not after render
+  const seq=++_dpSeq,box=$('#tldraft');
+  box.innerHTML='<div class="pstate">draft preview — shot '+(TLSEL+1)+' rendering…</div>';
+  try{
+    const d=await api('/api/shot_preview',{proj:P,shot:TLSEL});
+    if(seq!==_dpSeq)return;        // a newer selection won the race
+    box.innerHTML=`<img src="${esc(d.url)}?t=${Date.now()}" alt="">`+
+      `<div class="tlsub">draft ${esc(d.size)}, ${d.frames} frames — loops the whole shot window; the real render runs at project resolution</div>`;
+  }catch(e){if(seq===_dpSeq)box.innerHTML='<div class="pstate">draft preview: '+esc(e.message)+'</div>'}
+}
 
 // delegated events
 document.addEventListener('input',e=>{
@@ -466,6 +555,8 @@ document.addEventListener('click',async e=>{
     const card=gp.closest('.card');if(!card)return;
     P.shots[+card.dataset.i].fill='gen:'+gp.dataset.genpick;renderShots();return}
   const b=e.target;
+  const tlb=b.closest&&b.closest('.tlblock');     // v2 D2: click a strip block = select + draft
+  if(tlb){draftPreview(+tlb.dataset.tl);return}
   if(b.dataset.rm!=null){P.shots.splice(+b.dataset.rm,1);renderShots();toast('shot removed')}
   if(b.dataset.src!=null){                       // v1.4 C4 background-source toggle
     const i=+b.dataset.i,s=P.shots[i];
@@ -486,7 +577,7 @@ document.addEventListener('click',async e=>{
     const card=b.closest('.card');
     if(card){card.querySelectorAll('[data-dur]').forEach(x=>x.classList.toggle('on',+x.dataset.v===d));
       const tag=card.querySelector('.durtag');if(tag)tag.textContent=d.toFixed(1)+'s'}
-    updateTotals()}
+    tlPatch(i);updateTotals()}
   if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0){const[m]=P.shots.splice(i,1);P.shots.splice(i-1,0,m);renderShots()}}
   if(b.dataset.dn!=null){const i=+b.dataset.dn;if(i<P.shots.length-1){const[m]=P.shots.splice(i,1);P.shots.splice(i+1,0,m);renderShots()}}
   if(b.dataset.voprev!=null)await voPreviewShot(+b.dataset.voprev,b);
@@ -592,6 +683,7 @@ function updateTotals(){
   // slider rescale silently threw and died (v1.3 load-project test found this)
   $('#totals').innerHTML=`${sum.toFixed(1)}s <span>/</span> <i id="target" style="font-style:normal;color:var(--dim)">${P.target.toFixed(1)}s</i>`;
   $('#shotcount').textContent=P.shots.length+' shots'+(sum>P.target+1e-9?' — OVER TARGET':'');
+  const tt=$('#tltot');if(tt)tt.textContent=sum.toFixed(1)+'s / '+P.target.toFixed(1)+'s';  // v2 D2 strip header
 }
 $('#targetslider').oninput=e=>setTarget(e.target.value);
 
