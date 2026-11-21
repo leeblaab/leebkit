@@ -674,8 +674,13 @@ def render(proj: dict):
     fmt = (proj.pop("share_fmt", None) or "").lower().strip()
     if fmt and fmt not in ("gif", "webp"):
         raise HTTPException(422, "share_fmt must be 'gif' or 'webp' (got %r)" % fmt)
+    # v2 D2 W2: resume flag rides the POST (UI "resume render" on a canceled
+    # job). Popped BEFORE validate/submit like share_fmt; unknown keys would
+    # fail validation anyway.
+    resume = bool(proj.pop("resume", False))
     try:
-        j = QUEUE.submit(proj, media_dir=os.path.join(ROOT, "media"), share_fmt=fmt or None)
+        j = QUEUE.submit(proj, media_dir=os.path.join(ROOT, "media"),
+                         share_fmt=fmt or None, resume=resume)
     except QueueFull as e:
         raise HTTPException(429, str(e))
     return {"job": j.snapshot()}

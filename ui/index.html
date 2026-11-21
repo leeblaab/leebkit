@@ -253,7 +253,7 @@ transition:border-color .15s;overflow:hidden}
     <h3>Storyboard &amp; red flags</h3>
     <div id="flags"><span class="noflags">Run Storyboard to check layout, timing, slots &amp; VO.</span></div>
     <div id="stripwrap"></div>
-    <div id="prog"><div class="bar"><i id="barfill"></i></div><div class="pstate" id="pstate"></div><button id="btn-cancel-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;color:#ff6b6b">✕ cancel this render</button></div>
+    <div id="prog"><div class="bar"><i id="barfill"></i></div><div class="pstate" id="pstate"></div><button id="btn-cancel-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;color:#ff6b6b">✕ cancel this render</button><button id="btn-resume-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px">↻ resume render (skip done frames)</button></div>
   </div>
 
   <div class="panel">
@@ -1010,8 +1010,23 @@ function applyJob(j,list){
   _curJob=active.some(x=>x.id===j.id)?j.id:null;
   const cb=$('#btn-cancel-job');
   cb.style.display=_curJob?'inline-block':'none';cb.disabled=false;
+  // v2 D2 W2: a canceled render keeps its frames — offer resume (re-posts with
+  // resume:true; unchanged shots copy instead of re-draw). Only when the job
+  // itself carried nothing new AND it matches the editor's current project.
+  const rb=$('#btn-resume-job');
+  _resumeOk=!!(j.state==='canceled'&&j.resumable&&j.name===P.name);
+  rb.style.display=_resumeOk?'inline-block':'none';rb.disabled=false;
   if(j.state==='done'||j.state==='error'||j.state==='canceled'){refreshOutputs();if(j.state==='done')toast('✓ render complete: '+j.out,'done:'+j.id);else toast('render '+j.state,'err:'+j.id)}
 }
+let _resumeOk=false;
+$('#btn-resume-job').onclick=async e=>{
+  if(!_resumeOk)return;
+  e.target.disabled=true;
+  syncVoLines();
+  const body={...P,resume:true};const sf=$('#share-fmt').value;if(sf)body.share_fmt=sf;
+  try{const j=await api('/api/render',body);toast('resume queued — already-rendered shots are skipped');$('#prog').style.display='block'}
+  catch(err){toast('resume: '+err.message);e.target.disabled=false}
+};
 $('#btn-cancel-job').onclick=async e=>{
   if(!_curJob)return;
   e.target.disabled=true;

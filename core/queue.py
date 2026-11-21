@@ -12,6 +12,7 @@ import os
 import queue as _queue
 import shutil
 import subprocess
+import hashlib
 import threading
 import time
 import uuid
@@ -28,6 +29,72 @@ KEEP_FINISHED = 20      # finished/error/canceled jobs retained for UI history
 
 class QueueFull(RuntimeError):
     pass
+
+
+# ---- v2 D2 W2: shot-level render resume/skip ---------------------------------
+# fingerprint = sha256(shot JSON + preset + size + fps)[:12]. Frames are a pure
+# function of those inputs through the same Engine, so an unchanged fingerprint
+# PLUS surviving frame files means those PNGs are byte-identical to what this
+# render would produce — copying them is safe BY DEFINITION. Fingerprints are
+# saved only after a FULLY successful render (partial/canceled renders never
+# taint them). core/engine.py stays untouched: the shot->frame mapping below
+# mirrors compose_frame's window rule, and tests/test_render_resume.py pins it.
+RESUME_DIR = os.path.join(ROOT, "output", "_renderfp")
+
+
+def _shot_fp(proj, i):
+    """v2 D2 W2 per-shot render fingerprint. NOT a plain shot-JSON hash:
+    Engine.compose_frame lets shot k's transition label bleed into the window
+    BEFORE shot k+1 (outgoing fade uses shots[i+1]'s label), and preset.xf /
+    project xf override scale every transition window — so each shot's pixels
+    depend on its OWN JSON + the NEXT shot's transition label + the effective
+    xf. Those are folded in here; tests/test_render_resume.py pins it with
+    real pixel diffs."""
+    s = proj["shots"][i]
+    nxt = proj["shots"][i + 1] if i + 1 < len(proj["shots"]) else None
+    P = proj.get("preset")
+    xf = (P or {}).get("xf", proj.get("xf")) if isinstance(P, dict) else proj.get("xf")
+    return hashlib.sha256(json.dumps(
+        [P, int(proj.get("width", 1080)),
+         int(proj.get("height", 1920)), int(proj.get("fps", 30)),
+         xf, s, (nxt or {}).get("transition") or (nxt or {}).get("trans"),
+         (nxt or {}).get("ov")],
+        sort_keys=True).encode()).hexdigest()[:12]
+
+
+def _fp_path(proj):
+    return os.path.join(RESUME_DIR, "%s.json" % hashlib.sha256(
+        json.dumps([proj.get("name"), int(proj.get("width", 1080)),
+                    int(proj.get("height", 1920)), int(proj.get("fps", 30))],
+                   sort_keys=True).encode()).hexdigest()[:16])
+
+
+def _keep_dir(name, fp):
+    # Cancel-kept frames live in output/_keep_<name>_<fp>/ — a distinct prefix
+    # from _frames_/_audio_ so the startup scratch prune CANNOT eat them while
+    # still being swept on a successful resume.
+    return os.path.join(ROOT, "output", "_keep_%s_%s" % (name, fp))
+
+
+def _shot_frames(proj, i):
+    """Frame indices of shot i — mirrors Engine.compose_frame's window rule:
+    frame g belongs to the FIRST shot k with g/fps < starts[k] + t[k]."""
+    fps = int(proj.get("fps", 30))
+    total = int(round(float(proj["target"]) * fps))
+    starts, acc = [], 0.0
+    for s in proj["shots"]:
+        starts.append(acc)
+        acc += float(s["t"])
+    idxs = []
+    for g in range(total):
+        k = len(proj["shots"]) - 1
+        for j in range(len(proj["shots"])):
+            if g < starts[j] + float(proj["shots"][j]["t"]) * fps:
+                k = j
+                break
+        if k == i:
+            idxs.append(g)
+    return idxs
 
 
 # ---- parallel frame workers (module-level so mp.Pool can pickle them;
@@ -50,8 +117,13 @@ def _frame_worker_init(proj_path, media_dir):
 
 
 def _frame_chunk(args):
-    a, b, frames_dir = args
+    a, b, frames_dir = args[:3]
+    # v2 D2 W2: optional 4th element = set of frame indices already copied from
+    # a resume dir — the pool workers skip them (no re-draw). None on normal runs.
+    skip = args[3] if len(args) > 3 else None
     for idx in range(a, b):
+        if skip is not None and idx in skip:
+            continue
         # PNG intermediates: JPEG q92 -> crf 19 was lossy-then-lossy (audit #4).
         # v1.41 C7 (audit #1 P2): compress_level=1 — intermediates are deleted
         # after ffmpeg reads them, so max deflate only costs CPU for zero gain:
@@ -90,10 +162,13 @@ def _spawn_child(x):          # module-level so it pickles on spawn
 
 
 class Job:
-    def __init__(self, proj, media_dir, share_fmt=None):
+    def __init__(self, proj, media_dir, share_fmt=None, resume=False):
         self.id = uuid.uuid4().hex[:10]
         self.proj = proj
         self.media_dir = media_dir
+        # v2 D2 W2: render-resume flag (skip already-rendered shots whose
+        # fingerprint + frame files survived; see _run).
+        self.resume = resume
         # v1.4 C5: optional share teaser encoded from the SAME frame dir
         # right after the mp4 gate ("gif"/"webp"; None = master only).
         self.share_fmt = share_fmt
@@ -103,6 +178,9 @@ class Job:
         self.frames_total = int(round(float(proj["target"]) * proj.get("fps", 30)))
         self.error = None
         self.out = None
+        # v2 D2 W2: frames kept on cancel (resume-able) + the keep dir's path.
+        self.resumable = False
+        self.keep_path = None
         self.cancel_requested = False
         self.started = time.time()
 
@@ -119,6 +197,7 @@ class Job:
         return {"id": self.id, "name": self.name, "state": self.state,
                 "frames_done": self.frames_done, "frames_total": self.frames_total,
                 "pct": pct,
+                "resumable": self.resumable,
                 "error": self.error, "out": os.path.basename(self.out) if self.out else None,
                 "share_fmt": self.share_fmt}
 
@@ -139,15 +218,18 @@ class Queue:
         # a fresh worker owns no jobs yet, so any _frames_*/_audio_* dir at startup
         # is debris from a killed/crashed run. Deleting one pattern but not the
         # class was called out in the follow-up audit (hundreds of dirs piled up).
+        # v2 D2 W2: _keep_* dirs are EXEMPT — they hold resumable frames for
+        # canceled jobs and die only on a successful resume.
         out_dir = os.path.join(ROOT, "output")
         try:
             for name in os.listdir(out_dir):
-                if name.startswith("_frames_") or name.startswith("_audio_"):
+                if (name.startswith("_frames_") or name.startswith("_audio_")) \
+                        and not name.startswith("_keep_"):
                     shutil.rmtree(os.path.join(out_dir, name), ignore_errors=True)
         except OSError:
             pass
 
-    def submit(self, proj, media_dir=None, share_fmt=None):
+    def submit(self, proj, media_dir=None, share_fmt=None, resume=False):
         with self._cond:
             queued = sum(1 for j in self.jobs if j.state == "queued")
             if queued >= MAX_QUEUED:
@@ -161,7 +243,8 @@ class Queue:
             # default must match Engine convention: images are media-relative,
             # so the queue default was ROOT (wrong base) — every path resolved one
             # level too deep unless callers passed media/ explicitly.
-            j = Job(proj, media_dir or os.path.join(ROOT, "media"), share_fmt=share_fmt)
+            j = Job(proj, media_dir or os.path.join(ROOT, "media"), share_fmt=share_fmt,
+                    resume=bool(resume))
             self.jobs.append(j)
         self._pending.put(j)
         with self._cond:
@@ -207,9 +290,30 @@ class Queue:
                 with self._cond:
                     self._cond.notify_all()
 
+    def _keep_frames(self, j, frames_dir, keep_dir):
+        """v2 D2 W2 incomplete-render gate: instead of rmtree-ing partial frames,
+        move them to output/_keep_<name>_<fp>/ and write the per-shot
+        fingerprints a later resume copies from. The MP4 is NEVER produced from
+        partial frames (the old cancel path let encode run on whatever existed)."""
+        try:
+            os.makedirs(RESUME_DIR, exist_ok=True)
+            shutil.move(frames_dir, keep_dir)
+            j.keep_path = keep_dir
+            with open(_fp_path(j.proj), "w", encoding="utf-8") as fh:
+                json.dump({"fps": int(j.proj.get("fps", 30)),
+                           "total": j.frames_total,
+                           "fp": os.path.basename(keep_dir).rsplit("_", 1)[-1],
+                           "shots": [{"fp": _shot_fp(j.proj, i)}
+                                     for i in range(len(j.proj["shots"]))],
+                           "saved": time.time()}, fh)
+            j.resumable = True
+        except OSError:
+            shutil.rmtree(frames_dir, ignore_errors=True)
+
     def _run(self, j):
         frames_dir = None
         audio_dir = None
+        keep_dir = None
         try:
             name = j.name + "_" + j.id[:6]
             out_dir = os.path.join(ROOT, "output")
@@ -222,6 +326,42 @@ class Queue:
             shutil.rmtree(frames_dir, ignore_errors=True)
             os.makedirs(frames_dir, exist_ok=True)
             eng = Engine(j.proj, media_dir=j.media_dir)
+            # ---- v2 D2 W2: per-shot skip + cancel-keep resume ----
+            # The engine is NEVER touched here: skipped frames are byte copies of
+            # PNGs this same engine wrote earlier (same inputs -> same bytes by
+            # determinism; tests/test_render_resume.py pixel-diffs the result).
+            fps = int(j.proj.get("fps", 30))
+            total = eng.N
+            fps_json = _fp_path(j.proj)
+            try:
+                saved = json.load(open(fps_json, encoding="utf-8"))
+            except (OSError, ValueError):
+                saved = None
+            if j.resume and isinstance(saved, dict) \
+                    and saved.get("fps") == fps \
+                    and int(saved.get("total", -1)) == total:
+                keep_dir = _keep_dir(str(j.proj.get("name", "proj")),
+                                     str(saved.get("fp", "?")))
+            if j.resume and keep_dir and os.path.isdir(keep_dir):
+                # resume: copy every frame whose per-shot fingerprint is
+                # unchanged AND whose PNG survived; render the rest.
+                copied = 0
+                for i in range(len(j.proj["shots"])):
+                    shot_fps = (saved.get("shots") or [{}])[i].get("fp") \
+                        if i < len(saved.get("shots") or []) else None
+                    if shot_fps != _shot_fp(j.proj, i):
+                        continue
+                    for g in _shot_frames(j.proj, i):
+                        src = os.path.join(keep_dir, "f_%04d.png" % g)
+                        try:
+                            shutil.copyfile(src, os.path.join(
+                                frames_dir, "f_%04d.png" % g))
+                            copied += 1
+                        except OSError:
+                            pass  # missing frame -> falls through to render
+                j.frames_done = copied
+            elif j.resume:
+                j.error = None  # nothing resumable (edited / wiped): full re-render
             j.state = "frames"
             with self._cond:
                 self._cond.notify_all()
@@ -248,9 +388,20 @@ class Queue:
                     # seeded per frame index (random.Random(idx*7919)), so chunk size
                     # never changes output pixels — only progress granularity.
                     chunk = 8
-                    ranges = [(a, min(a + chunk, j.frames_total), frames_dir)
+                    ranges = [(a, min(a + chunk, j.frames_total), frames_dir, None)
                               for a in range(0, j.frames_total, chunk)]
-                    done_acc = 0
+                    if saved is not None:
+                        # resume run: pool workers skip the frames already copied
+                        have = set()
+                        for i in range(len(j.proj["shots"])):
+                            shot_fps = (saved.get("shots") or [{}])[i].get("fp") \
+                                if i < len(saved.get("shots") or []) else None
+                            if shot_fps == _shot_fp(j.proj, i):
+                                have.update(g for g in _shot_frames(j.proj, i)
+                                            if os.path.isfile(os.path.join(
+                                                frames_dir, "f_%04d.png" % g)))
+                        ranges = [(a, b, d, have) for a, b, d, _ in ranges]
+                    done_acc = j.frames_done
                     with mp.Pool(jobs, initializer=_frame_worker_init,
                                  initargs=(proj_path, j.media_dir)) as pool:
                         for cnt in pool.imap_unordered(_frame_chunk, ranges):
@@ -272,22 +423,40 @@ class Queue:
                     if j.cancel_requested:
                         j.state = "canceled"
                         j.error = "canceled at frame %d/%d" % (idx, j.frames_total)
-                        shutil.rmtree(frames_dir, ignore_errors=True)
+                        # v2 D2 W2 gate: partial frames are KEPT (resumable),
+                        # never encoded into a partial MP4.
+                        self._keep_frames(j, frames_dir, keep_dir or _keep_dir(
+                            str(j.proj.get("name", "proj")),
+                            hashlib.sha256(j.id.encode()).hexdigest()[:12]))
+                        frames_dir = None
                         return
+                    if os.path.isfile(os.path.join(frames_dir, "f_%04d.png" % idx)):
+                        continue  # resume: already copied from the keep dir
                     # PNG intermediates, compress_level=1 (v1.41 C7 / audit #1 P2):
                     # lossless either way; temp files are freed post-encode.
                     eng.compose_frame(idx).save(
                         os.path.join(frames_dir, "f_%04d.png" % idx), compress_level=1)
                     j.frames_done = idx + 1
             if j.cancel_requested:
+                # frames phase finished but cancel arrived at the boundary —
+                # keep everything; a resume re-posts and finds all frames there.
                 j.state = "canceled"
                 j.error = "canceled before encode"
-                shutil.rmtree(frames_dir, ignore_errors=True)
+                self._keep_frames(j, frames_dir, keep_dir or _keep_dir(
+                    str(j.proj.get("name", "proj")),
+                    hashlib.sha256(j.id.encode()).hexdigest()[:12]))
+                frames_dir = None
                 return
             j.state = "encode"
             if j.cancel_requested:
                 j.state = "canceled"
                 j.error = "canceled before audio/encode"
+                # frames are complete here — keep them so a resume re-posts and
+                # copies every frame (zero re-draw) instead of rendering again.
+                self._keep_frames(j, frames_dir, keep_dir or _keep_dir(
+                    str(j.proj.get("name", "proj")),
+                    hashlib.sha256(j.id.encode()).hexdigest()[:12]))
+                frames_dir = None
                 return
             out_mp4 = os.path.join(out_dir, "%s.mp4" % name)
             wav = A.build_audio(j.proj, media_dir=j.media_dir, scratch=audio_dir)
@@ -296,6 +465,10 @@ class Queue:
                 # interruptible (ffmpeg mid-run), but we never *start* it.
                 j.state = "canceled"
                 j.error = "canceled before ffmpeg encode"
+                self._keep_frames(j, frames_dir, keep_dir or _keep_dir(
+                    str(j.proj.get("name", "proj")),
+                    hashlib.sha256(j.id.encode()).hexdigest()[:12]))
+                frames_dir = None
                 return
             j.state = "mux"
             # audit #10 (v1.31): single encoder definition — the old inline copy
@@ -315,6 +488,10 @@ class Queue:
                        j.share_fmt, src_fps=float(j.proj.get("fps", 30)),
                        src_w=int(j.proj.get("width", eng.W)))
             shutil.rmtree(frames_dir, ignore_errors=True)
+            if keep_dir:
+                # resume finished clean: the cancel-kept frames are no longer
+                # needed — sweep them (fingerprints stay for the NEXT cancel).
+                shutil.rmtree(keep_dir, ignore_errors=True)
             j.out = out_mp4
             j.state = "done"
         except Exception as e:
