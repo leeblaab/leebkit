@@ -112,12 +112,20 @@ font-size:10px;color:var(--ok);background:rgba(0,0,0,.55);padding:2px 6px;border
 .genpick button.on .gnm{color:var(--acc)}
 /* ---- v1.4 C4b templates gallery (left rail, below Animations) ---- */
 #tplgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
-.tcard{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px;cursor:pointer;
-transition:border-color .15s;display:flex;flex-direction:column;gap:7px}
-.tcard:hover{border-color:var(--acc)}
-.tpal{display:block;width:100%;aspect-ratio:9/16;border-radius:4px}
-.tmeta{font-family:var(--mono);font-size:11px;color:var(--txt);line-height:1.35;text-align:center}
-.tsub{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-align:center;margin-top:-3px}
+.tcard{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;
+transition:all .15s;display:flex;flex-direction:column;gap:8px}
+.tcard:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 4px 12px rgba(20,184,166,.2)}
+.tpal{display:block;width:100%;aspect-ratio:9/16;border-radius:6px}
+.tmeta{font-family:'Inter';font-size:12px;color:var(--txt);line-height:1.35;text-align:center;font-weight:500}
+.tsub{font-family:var(--mono);font-size:10px;color:var(--dim);text-align:center;margin-top:-4px}
+/* ---- v2.0 UI restyle: left rail tab bar ---- */
+#lefttabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+#lefttabs button{flex:1;padding:10px 16px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+color:var(--dim);font-family:'Inter';font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+#lefttabs button:hover{border-color:var(--acc);color:var(--txt)}
+#lefttabs button.on{background:var(--acc);color:#001318;border-color:var(--acc);font-weight:600}
+.lefttabpanel{display:none}
+.lefttabpanel.active{display:block}
 @media(max-width:1100px){main{grid-template-columns:1fr}}
 /* ---- v2 D2: timeline strip (blocks = shots; drag right edge = duration,
    drag block sideways = reorder; click = select + draft preview below) ---- */
@@ -160,34 +168,53 @@ transition:all .15s;overflow:hidden}
 
 <main>
 <section class="rail" id="animcol">
-  <div class="panel">
-    <h3>Animations</h3>
-    <div class="row"><label>Apply to shot</label><select id="animapplyshot"></select></div>
-    <div id="acatrail"></div>
-    <div id="animgrid"><span class="noflags">pick images first — tiles show each move on a blank background</span></div>
-    <div class="totsub" style="margin-top:8px">Click a card to apply it to the selected shot. A transition belongs to the NEXT shot (it's how that shot arrives); camera moves act on the shot itself. Tiles are live previews — they loop.</div>
+  <!-- v2.0 UI restyle: tab bar for Images | Templates | Animations -->
+  <div id="lefttabs">
+    <button data-tab="images" class="on">Images</button>
+    <button data-tab="templates">Templates</button>
+    <button data-tab="animations">Animations</button>
   </div>
-  <div class="panel">
-    <h3>Templates</h3>
-    <div id="tplgrid"><span class="noflags">loading…</span></div>
-    <div class="totsub" style="margin-top:8px">Ready-made skeletons over generator backgrounds — no images needed. Click one to load it into the editor; rewrite the copy in place, then Save (it saves as your own project, the template stays untouched).</div>
+  
+  <!-- Images tab (default active) -->
+  <div class="lefttabpanel active" id="tab-images">
+    <div class="panel">
+      <h3>Images — drop, or click to pick</h3>
+      <div id="drop">Drop images here (1–10) &mdash; they become shots in order<br>
+        <span style="font-size:11px;color:var(--dim)">to replace a shot: drag a new image onto its card thumbnail</span></div>
+      <input type="file" id="filepick" multiple accept="image/*" hidden>
+      <button id="btn-addgen" style="width:100%;margin-top:8px;font-family:var(--mono);padding:8px 12px;font-size:13px">+ Generator shot (no image needed)</button>
+    </div>
+  </div>
+  
+  <!-- Templates tab -->
+  <div class="lefttabpanel" id="tab-templates">
+    <div class="panel">
+      <h3>Templates</h3>
+      <div id="tplgrid"><span class="noflags">loading…</span></div>
+      <div class="totsub" style="margin-top:8px">Ready-made skeletons over generator backgrounds — no images needed. Click one to load it into the editor; rewrite the copy in place, then Save (it saves as your own project, the template stays untouched).</div>
+    </div>
+  </div>
+  
+  <!-- Animations tab -->
+  <div class="lefttabpanel" id="tab-animations">
+    <div class="panel">
+      <h3>Animations</h3>
+      <div class="row"><label>Apply to shot</label><select id="animapplyshot"></select></div>
+      <div id="acatrail"></div>
+      <div id="animgrid"><span class="noflags">pick images first — tiles show each move on a blank background</span></div>
+      <div class="totsub" style="margin-top:8px">Click a card to apply it to the selected shot. A transition belongs to the NEXT shot (it's how that shot arrives); camera moves act on the shot itself. Tiles are live previews — they loop.</div>
+    </div>
   </div>
 </section>
 
-<section>
-  <div class="panel">
-    <h3>Images — drop, or click to pick</h3>
-    <div id="drop">Drop images here (1–10) &mdash; they become shots in order<br>
-      <span style="font-size:11px;color:var(--dim)">to replace a shot: drag a new image onto its card thumbnail</span></div>
-    <input type="file" id="filepick" multiple accept="image/*" hidden>
-    <button id="btn-addgen" style="width:100%;margin-top:8px;font-family:var(--mono);padding:8px 12px;font-size:13px">+ Generator shot (no image needed)</button>
-    <div id="tlwrap">
-      <div class="tlhead"><span>Timeline</span><span style="text-transform:none;letter-spacing:0">drag edge = duration · drag block = reorder · click = live draft preview</span><span class="tltot" id="tltot"></span></div>
-      <div id="tlstrip"></div>
-      <div id="tldraft"></div>
-    </div>
-    <div id="shots"></div>
+<!-- v2.0 UI restyle: center stage (timeline + shot cards) -->
+<section class="centerstage">
+  <div id="tlwrap">
+    <div class="tlhead"><span>Timeline</span><span style="text-transform:none;letter-spacing:0">drag edge = duration · drag block = reorder · click = live draft preview</span><span class="tltot" id="tltot"></span></div>
+    <div id="tlstrip"></div>
+    <div id="tldraft"></div>
   </div>
+  <div id="shots"></div>
 </section>
 
 <aside class="rail">
@@ -854,6 +881,21 @@ $('#tplgrid').addEventListener('click',async e=>{
     hydrateControls();
     toast('template loaded — rewrite the copy, then Save');
   }catch(err){toast('template: '+err.message)}
+});
+
+// ---------- v2.0 UI restyle: left rail tab switching ----------
+$('#lefttabs').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-tab]');if(!btn)return;
+  const tabId=btn.dataset.tab;
+  
+  // Update button states
+  document.querySelectorAll('#lefttabs button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  
+  // Update panel visibility
+  document.querySelectorAll('.lefttabpanel').forEach(p=>p.classList.remove('active'));
+  const panel=document.getElementById('tab-'+tabId);
+  if(panel)panel.classList.add('active');
 });
 $('#animkind').onchange=e=>{
   const i=_animShot;const s=P.shots[i];if(!s)return toast('add images first');
