@@ -127,8 +127,19 @@ color:var(--dim);font-family:'Inter';font-size:13px;font-weight:500;cursor:point
 .lefttabpanel{display:none}
 .lefttabpanel.active{display:block}
 @media(max-width:1100px){main{grid-template-columns:1fr}}
-/* ---- v2 D2: timeline strip (blocks = shots; drag right edge = duration,
-   drag block sideways = reorder; click = select + draft preview below) ---- */
+/* ---- v2.0 UI restyle: center stage (preview player + timeline + shot cards) ---- */
+.centerstage{display:flex;flex-direction:column;gap:16px}
+/* preview player */
+#pvplayer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+#pvcanvas{width:100%;aspect-ratio:9/16;max-height:400px;background:#000;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--dim);font-family:var(--mono);font-size:12px;overflow:hidden}
+#pvcanvas img{width:100%;height:100%;object-fit:contain}
+#pvcontrols{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;color:var(--dim)}
+#pvplaybtn{padding:8px 16px;background:var(--acc);color:#001318;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;transition:all .15s}
+#pvplaybtn:hover{background:#4df0ff;transform:translateY(-1px)}
+#pvscrub{flex:1;height:6px;background:#0c1212;border-radius:3px;border:1px solid var(--line);overflow:hidden;cursor:pointer}
+#pvscrubfill{display:block;height:100%;background:var(--acc);width:0%;transition:width .1s linear}
+#pvtimecode{font-family:var(--mono);font-size:12px;color:var(--acc);min-width:56px;text-align:right}
+/* timeline strip */
 #tlwrap{margin-top:14px}
 .tlhead{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
 .tlhead .tltot{margin-left:auto;color:var(--acc);letter-spacing:0}
@@ -207,8 +218,17 @@ transition:all .15s;overflow:hidden}
   </div>
 </section>
 
-<!-- v2.0 UI restyle: center stage (timeline + shot cards) -->
+<!-- v2.0 UI restyle: center stage (preview player + timeline + shot cards) -->
 <section class="centerstage">
+  <!-- Commit 4: dedicated preview player at top -->
+  <div id="pvplayer">
+    <div id="pvcanvas"><span style="font-size:13px">select a shot to preview</span></div>
+    <div id="pvcontrols">
+      <button id="pvplaybtn" title="Play/pause draft preview">▶ Play</button>
+      <div id="pvscrub"><i id="pvscrubfill"></i></div>
+      <span id="pvtimecode">0.0s / 0.0s</span>
+    </div>
+  </div>
   <div id="tlwrap">
     <div class="tlhead"><span>Timeline</span><span style="text-transform:none;letter-spacing:0">drag edge = duration · drag block = reorder · click = live draft preview</span><span class="tltot" id="tltot"></span></div>
     <div id="tlstrip"></div>
@@ -546,6 +566,45 @@ async function draftPreview(i){
       `<div class="tlsub">draft ${esc(d.size)}, ${d.frames} frames — loops the whole shot window; the real render runs at project resolution</div>`;
   }catch(e){if(seq===_dpSeq)box.innerHTML='<div class="pstate">draft preview: '+esc(e.message)+'</div>'}
 }
+
+// ---------- v2.0 Commit 4: dedicated preview player (top of center stage) -------
+let _pvPlaying=false,_pvTimer=null,_pvT=0;
+function pvUpdate(){
+  const s=P.shots[TLSEL];if(!s)return;
+  const dur=s.t||1,pct=Math.min(100,(_pvT/dur)*100);
+  $('#pvscrubfill').style.width=pct+'%';
+  $('#pvtimecode').textContent=_pvT.toFixed(1)+'s / '+dur.toFixed(1)+'s';
+}
+async function pvLoad(){
+  if(TLSEL<0||TLSEL>=P.shots.length){$('#pvcanvas').innerHTML='<span style="font-size:13px">select a shot to preview</span>';return}
+  $('#pvcanvas').innerHTML='<div class="pstate">loading draft…</div>';
+  try{
+    const d=await api('/api/shot_preview',{proj:P,shot:TLSEL});
+    if(TLSEL<0||TLSEL>=P.shots.length)return;   // selection changed while loading
+    $('#pvcanvas').innerHTML=`<img src="${esc(d.url)}?t=${Date.now()}" alt="">`;
+    _pvT=0;pvUpdate();
+  }catch(e){$('#pvcanvas').innerHTML='<div class="pstate">preview: '+esc(e.message)+'</div>'}
+}
+function pvPlay(){
+  if(TLSEL<0||TLSEL>=P.shots.length)return toast('select a shot first');
+  _pvPlaying=true;$('#pvplaybtn').textContent='⏸ Pause';
+  const dur=P.shots[TLSEL].t||1;
+  _pvTimer=setInterval(()=>{
+    _pvT+=0.1;if(_pvT>=dur)_pvT=0;   // loop the shot window
+    pvUpdate();
+  },100);
+}
+function pvPause(){_pvPlaying=false;$('#pvplaybtn').textContent='▶ Play';clearInterval(_pvTimer)}
+$('#pvplaybtn').onclick=()=>{_pvPlaying?pvPause():pvPlay()};
+$('#pvscrub').onclick=e=>{
+  const s=P.shots[TLSEL];if(!s)return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  _pvT=Math.max(0,Math.min(s.t,(e.clientX-rect.left)/rect.width*s.t));
+  pvUpdate();
+};
+// hook into draftPreview: when a shot is selected, also load the player
+const _origDraft=draftPreview;
+draftPreview=async function(i){await _origDraft(i);if(TLSEL>=0)pvLoad()};
 
 // delegated events
 document.addEventListener('input',e=>{
