@@ -144,6 +144,9 @@ color:var(--dim);font-family:'Inter';font-size:13px;font-weight:500;cursor:point
 .tlhead{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
 .tlhead .tltot{margin-left:auto;color:var(--acc);letter-spacing:0}
 #tlstrip{display:flex;gap:6px;min-height:80px;padding:10px;background:#0c1212;border-radius:8px}
+#tlruler{display:flex;gap:4px;margin-bottom:6px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.tltick{flex:1 1 26px;display:flex;align-items:center;justify-content:center;padding:4px 0;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.tltick span{font-size:9px}
 .tlblock{position:relative;background:var(--panel2);border:2px solid var(--line);border-radius:8px;
 height:80px;min-width:40px;display:flex;align-items:center;padding:8px 10px;cursor:pointer;user-select:none;
 transition:all .15s;overflow:hidden}
@@ -231,6 +234,7 @@ transition:all .15s;overflow:hidden}
   </div>
   <div id="tlwrap">
     <div class="tlhead"><span>Timeline</span><span style="text-transform:none;letter-spacing:0">drag edge = duration · drag block = reorder · click = live draft preview</span><span class="tltot" id="tltot"></span></div>
+    <div id="tlruler"></div>
     <div id="tlstrip"></div>
     <div id="tldraft"></div>
   </div>
@@ -505,6 +509,19 @@ function updateTotals(){
 // innerHTML templates everywhere — two chars are not enough.
 const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 
+// ---------- v2.0 Commit 5: timecode ruler above timeline strip ----------
+function renderTimecodeRuler(){
+  const ruler=$('#tlruler');if(!ruler)return;
+  const sum=P.shots.reduce((a,s)=>a+s.t,0)||1;
+  let html='',acc=0;
+  P.shots.forEach((s,i)=>{
+    const pct=(s.t/sum)*100;
+    html+=`<div class="tltick" style="flex:${s.t} 1 26px"><span>${acc.toFixed(1)}s</span></div>`;
+    acc+=s.t;
+  });
+  ruler.innerHTML=html;
+}
+
 // ---------- v2 D2: timeline strip (JSON stays the single source of truth) ----
 let TLSEL=-1;                       // selected shot index (-1 = none)
 function renderTimeline(){
@@ -513,6 +530,7 @@ function renderTimeline(){
   st.innerHTML=P.shots.map((s,i)=>`<div class="tlblock${i===TLSEL?' sel':''}${s.t>P.target+1e-9?' over':''}" data-tl="${i}" draggable="true" style="flex:${s.t} 1 26px">
     <span class="tlbnum">${String(i+1).padStart(2,'0')}</span><span class="tlbdur">${s.t.toFixed(1)}s</span><span class="tlbgrip" data-tlg="${i}"></span></div>`).join('');
   $('#tltot').textContent=sum.toFixed(1)+'s / '+P.target.toFixed(1)+'s';
+  renderTimecodeRuler();   // v2.0 Commit 5: keep ruler in sync with strip
   $$('#tlstrip .tlblock').forEach(b=>{
     b.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.dataset.tl);b.classList.add('dragging')};
     b.ondragend=()=>b.classList.remove('dragging');
