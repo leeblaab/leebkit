@@ -575,6 +575,7 @@ async function draftPreview(i){
   if(i!=null)TLSEL=i;
   if(TLSEL<0||TLSEL>=P.shots.length){$('#tldraft').innerHTML='';return}
   renderTimeline();                // move the .sel highlight now, not after render
+  $$('.card').forEach((c,idx)=>c.classList.toggle('selected',idx===TLSEL));   // v2.0 Commit 6: sync card selection
   const seq=++_dpSeq,box=$('#tldraft');
   box.innerHTML='<div class="pstate">draft preview — shot '+(TLSEL+1)+' rendering…</div>';
   try{
