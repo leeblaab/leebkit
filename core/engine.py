@@ -202,6 +202,9 @@ def validate_project(proj):
         if cam is not None and cam not in CAMERAS:
             raise ValueError("shot %d camera %r unknown (choices: %s)"
                              % (i, cam, ", ".join(sorted(CAMERAS))))
+        # Validate per-shot composition overrides at the same boundary as
+        # transitions/cameras, before save, preview, or render can consume them.
+        LAYOUT.merge_layout({"W": w, "H": h}, s.get("layout"))
         # v1.4 C3: fill="gen:<preset>" whitelist — an unknown generator name
         # fails LOUD at save/submit time (same rule as transitions/cameras),
         # not as a mid-render crash.
