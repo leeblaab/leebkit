@@ -95,7 +95,7 @@ same project JSON you'd get from `samples/promo_v12.json`:
 - **Storyboard** — one instant frame per shot to check composition before rendering;
   plus pre-render red-flag checks: VO longer than its shot window, caption wider than
   safe width at the chosen font, empty image slot.
-- **Voiceover** — optional local Piper TTS (offline neural voices; "no VO" remains the default). The installer offers only the Kristin public-domain-source voice and Alba CC BY 4.0 voice, and keeps each model card beside its download. License details and attribution: `vo/ATTRIBUTIONS.md`.
+- **Voiceover** — optional local Piper TTS 1.8.0 (GPL-3.0-or-later, installed separately; offline neural voices; "no VO" remains the default). The installer offers only the Kristin public-domain-source voice and Alba CC BY 4.0 voice, and keeps each model card beside its download. License details and attribution: `vo/ATTRIBUTIONS.md`.
 - **Music** — procedural soundtrack generator (numpy synthwave bed — no audio files
   shipped) + your own MP3/WAV beds in `music/`; automatic ducking under VO (~45%, 0.12s ramps).
 - **Terminal-bar shot type** — a fake terminal scene whose progress bar animates 0→100%
