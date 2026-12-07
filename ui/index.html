@@ -595,7 +595,7 @@ function renderTimeline(){
       const found=(META.generators||[]).find(g=>'gen:'+g.id===sh.fill);
       const label=gen?(found?found.label:'Generator'):(String(sh.image||'Image').split('/').pop()||'Image');
       const w=Math.max(64,Math.min(900,(+sh.t||4)*56));
-      const thumb=gen?'':'<img src="/media/'+esc(String(sh.image||'').replace(/^media\\//,''))+'" alt="">';
+      const thumb=gen?'':'<img src="/media/'+esc(String(sh.image||'').replace(/^media\//,''))+'" alt="">';
       return '<div class="timeline-block '+(i===selectedShot?'selected':'')+'" draggable="true" data-timeline-shot="'+i+'" style="width:'+w+'px"><div class="timeline-art">'+thumb+'</div><span class="timeline-index">'+String(i+1).padStart(2,'0')+'</span><span class="timeline-kind">'+(gen?'GENERATED':'IMAGE')+'</span><span class="timeline-name">'+esc(label)+'</span><span class="timeline-duration">'+(+sh.t||0).toFixed(1)+' SEC</span></div>';
     }).join('');
     $$('#timeline-track [data-timeline-shot]').forEach(el=>{
