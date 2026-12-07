@@ -71,7 +71,7 @@ def main():
               'call :get en_GB-alba-medium    "en/en_GB/alba/medium"',
           ], repr(install_lines))
     check("voice installer downloads model-card license metadata",
-          'MODEL_CARD"' in setup and "PIPER- TTS" not in setup.upper())
+          "%P%/MODEL_CARD" in setup)
     check("Piper runtime is pinned to the reviewed version",
           "piper-tts==1.8.0" in setup)
 
