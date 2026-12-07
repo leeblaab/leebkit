@@ -863,7 +863,7 @@ function renderAnimList(){
       <i data-aprev="${i}:${j}" title="live preview of this animation" style="cursor:pointer">▶</i><i data-del="${i}:${j}" title="remove this box">×</i></div>`}).join('')
     :'<span class="noflags">no text boxes on this shot — pick a kind above</span>';
 }
-$('#animshot').onchange=e=>{_animShot=+e.target.value;renderAnimList();renderMotion()};
+$('#animshot').onchange=e=>selectShot(+e.target.value,false);
 
 // ---------- animations pane (left column, v1.35) ----------
 let _motionShot=0;          // shot selector shared by card clicks + old handlers
@@ -877,7 +877,7 @@ function renderMotion(){
   if(P.shots.length){_motionShot=Math.min(_motionShot,P.shots.length-1);sel.value=_motionShot;}
   paintApplied();
 }
-$('#animapplyshot').onchange=e=>{_motionShot=+e.target.value;paintApplied()};
+$('#animapplyshot').onchange=e=>selectShot(+e.target.value,false);
 
 async function loadGallery(){
   const preset=P.preset;
