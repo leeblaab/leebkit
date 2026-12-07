@@ -115,6 +115,20 @@ same project JSON you'd get from `samples/promo_v12.json`:
 - **Projects are files** — one human-readable JSON per promo in `projects/` (`"schema": 1`;
   old project files stay loadable forever). No database.
 
+## Per-shot composition
+
+The Studio Project panel exposes safe per-shot layout controls for the headline,
+accent word, subtitle/chip, call-to-action, kicker, burst typography, handle,
+caption lines, and left safe inset. Changes are stored on each shot in its
+existing `layout` object, so they remain local to that shot and survive
+project save/load. **Apply to all** copies the selected shot's composition;
+**Reset shot** removes its overrides. **Preview frames** runs the actual
+storyboard renderer so the user can inspect the resulting compositions.
+
+Only supported layout anchors and bounded safe-area values are accepted by the
+engine. Font sizes, motion constants, and arbitrary layout keys cannot be
+overridden through shot JSON.
+
 ## Visual style customization
 
 The Studio Project panel includes **Customize this style** controls for the
