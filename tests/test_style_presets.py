@@ -11,10 +11,20 @@ sys.path.insert(0, ROOT)
 from core.engine import load_preset
 
 STYLES = {
-    "luxe": ("Syne-Variable.ttf", "syne-OFL.txt"),
-    "future": ("Anton-Regular.ttf", "anton-OFL.txt"),
-    "editorial": ("ArchivoBlack-Regular.ttf", "archivoblack-OFL.txt"),
-    "brutal": ("BebasNeue-Regular.ttf", "bebasneue-OFL.txt"),
+    "luxe": "syne-OFL.txt",
+    "future": "anton-OFL.txt",
+    "editorial": "archivoblack-OFL.txt",
+    "brutal": "bebasneue-OFL.txt",
+}
+FONT_LICENSES = {
+    "Anton-Regular.ttf": "anton-OFL.txt",
+    "ArchivoBlack-Regular.ttf": "archivoblack-OFL.txt",
+    "BebasNeue-Regular.ttf": "bebasneue-OFL.txt",
+    "Inter-var.ttf": "inter-OFL.txt",
+    "JetBrainsMono-var.ttf": "jetbrainsmono-OFL.txt",
+    "Oswald-Variable.ttf": "oswald-OFL.txt",
+    "Sora-Variable.ttf": "sora-OFL.txt",
+    "Syne-Variable.ttf": "syne-OFL.txt",
 }
 REQUIRED_COLORS = ("bg", "white", "accent", "dim", "panel")
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -27,7 +37,7 @@ def check(label, condition, detail=""):
 
 
 def main():
-    for style, (font, license_file) in STYLES.items():
+    for style, license_file in STYLES.items():
         preset = load_preset(style)
         check(style + " preset loads", isinstance(preset, dict))
         check(style + " has a description", bool(preset.get("description")))
@@ -35,13 +45,19 @@ def main():
               all(k in preset.get("colors", {}) for k in REQUIRED_COLORS))
         check(style + " colors are valid hex",
               all(HEX.match(str(preset["colors"][k])) for k in REQUIRED_COLORS))
-        check(style + " display font exists",
-              os.path.isfile(os.path.join(ROOT, "assets", "fonts", font)))
+        for role, font in preset.get("fonts", {}).items():
+            check(style + " " + role + " font exists",
+                  os.path.isfile(os.path.join(ROOT, "assets", "fonts", font)),
+                  font)
+
+    for font, license_file in FONT_LICENSES.items():
+        font_path = os.path.join(ROOT, "assets", "fonts", font)
         license_path = os.path.join(ROOT, "assets", "fonts", "licenses", license_file)
-        check(style + " bundled font OFL text exists", os.path.isfile(license_path))
+        check(font + " is bundled", os.path.isfile(font_path))
+        check(font + " OFL text is bundled", os.path.isfile(license_path))
         with open(license_path, encoding="utf-8") as fh:
             license_text = fh.read()
-        check(style + " bundled font license is SIL OFL",
+        check(font + " license is SIL OFL",
               "SIL OPEN FONT LICENSE" in license_text)
 
     print("All Visual Style Studio preset and font-license checks passed.")
