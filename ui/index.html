@@ -1393,7 +1393,7 @@ async function refreshOutputs(){const j=await api('/api/outputs');
 /* Home / Studio navigation — uses only the existing local FastAPI endpoints. */
 function syncStudioTitle(){const n=(P.name||$('#pname')?.value||'Untitled project').trim();$('#studio-title').textContent=n||'Untitled project';}
 function openStudio(){ syncStudioTitle();$('#home-view').hidden=true; $('#studio-view').hidden=false; window.scrollTo(0,0); }
-function openHome(){ $('#studio-view').hidden=true; $('#home-view').hidden=false; window.scrollTo(0,0); refreshHome(); }
+function openHome(){ if(['luxe','future','editorial','brutal'].includes(P.preset))_homeSelectedTheme=P.preset; $('#studio-view').hidden=true; $('#home-view').hidden=false; window.scrollTo(0,0); paintHomeThemeSelection(); refreshHome(); }
 let _homeSelectedTheme='luxe';
 function paintHomeThemeSelection(){
   $$('#home-styles [data-style-preset]').forEach(card=>{
