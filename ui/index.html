@@ -403,7 +403,7 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
       <div class="style-field"><label>Caption lines position</label><input type="range" min="5" max="95" step="1" data-layout-key="caplines_frac"><output data-layout-output="caplines_frac"></output></div>
       <div class="style-field" style="grid-column:1/-1"><label>Left safe inset</label><input type="range" min="0" max="320" step="2" data-layout-key="left_inset"><output data-layout-output="left_inset"></output></div>
     </div>
-    <div class="style-actions"><button type="button" id="layout-reset">Reset selected shot</button><button type="button" id="layout-copy">Apply to all shots</button></div>
+    <div class="style-actions"><button type="button" id="layout-reset">Reset shot</button><button type="button" id="layout-copy">Apply to all</button><button type="button" class="primary" id="layout-preview">Preview frames</button></div>
     <p class="style-note">Changes are stored per shot. Run Storyboard to inspect the actual rendered composition. The engine enforces safe canvas bounds.</p>
   </details>
 
@@ -1228,6 +1228,7 @@ document.querySelectorAll('#composition-editor [data-layout-key]').forEach(el=>{
   el.addEventListener('change',()=>updateLayoutToken(el));
 });
 $('#layout-reset').onclick=()=>{const shot=P.shots[selectedShot];if(shot){delete shot.layout;paintCompositionControls();toast('shot composition reset')}};
+$('#layout-preview').onclick=()=>$('#btn-preview').click();
 $('#layout-copy').onclick=()=>{const shot=P.shots[selectedShot];if(!shot)return;P.shots.forEach((s,i)=>{if(i===selectedShot)return;if(shot.layout)s.layout=JSON.parse(JSON.stringify(shot.layout));else delete s.layout});toast('composition applied to all shots')};
 
 function styleBaseValue(section,key){
