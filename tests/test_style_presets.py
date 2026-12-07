@@ -60,7 +60,22 @@ def main():
         check(font + " license is SIL OFL",
               "SIL OPEN FONT LICENSE" in license_text)
 
-    print("All Visual Style Studio preset and font-license checks passed.")
+    setup_path = os.path.join(ROOT, "setup_vo.bat")
+    with open(setup_path, encoding="utf-8") as fh:
+        setup = fh.read()
+    install_lines = [line.strip() for line in setup.splitlines()
+                     if line.strip().lower().startswith("call :get ")]
+    check("voice installer allowlist is limited to cleared models",
+          install_lines == [
+              'call :get en_US-kristin-medium "en/en_US/kristin/medium"',
+              'call :get en_GB-alba-medium    "en/en_GB/alba/medium"',
+          ], repr(install_lines))
+    check("voice installer downloads model-card license metadata",
+          'MODEL_CARD"' in setup and "PIPER- TTS" not in setup.upper())
+    check("Piper runtime is pinned to the reviewed version",
+          "piper-tts==1.8.0" in setup)
+
+    print("All Visual Style Studio preset and media-license checks passed.")
 
 
 if __name__ == "__main__":
