@@ -5,6 +5,12 @@
 <title>LEEBKIT by LEEBLAAB</title>
 <style>
 @font-face{font-family:'Archivo Black';src:url('/assets/fonts/ArchivoBlack-Regular.ttf')}
+@font-face{font-family:'Anton';src:url('/assets/fonts/Anton-Regular.ttf')}
+@font-face{font-family:'Archivo Black';src:url('/assets/fonts/ArchivoBlack-Regular.ttf')}
+@font-face{font-family:'Bebas Neue';src:url('/assets/fonts/BebasNeue-Regular.ttf')}
+@font-face{font-family:'Oswald';src:url('/assets/fonts/Oswald-Variable.ttf') format('truetype-variations');font-weight:200 700}
+@font-face{font-family:'Sora';src:url('/assets/fonts/Sora-Variable.ttf') format('truetype-variations');font-weight:100 900}
+@font-face{font-family:'Syne';src:url('/assets/fonts/Syne-Variable.ttf') format('truetype-variations');font-weight:400 800}
 @font-face{font-family:'Inter';src:url('/assets/fonts/Inter-var.ttf') format('truetype-variations');font-weight:100 900}
 @font-face{font-family:'JetBrains Mono';src:url('/assets/fonts/JetBrainsMono-var.ttf') format('truetype-variations');font-weight:100 800}
 :root{--bg:#0a0a0e;--panel:#12121a;--panel2:#181824;--line:#23233a;--txt:#e8e8f0;--dim:#8a8aa0;
@@ -234,19 +240,19 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
 .home-style-art .art-title{font-weight:900;line-height:.88;letter-spacing:-.055em;position:relative;z-index:2}
 .home-style-art .art-foot{font:8px var(--mono);letter-spacing:.12em;position:relative;z-index:2}
 .home-style-art.luxe{background:radial-gradient(circle at 80% 85%,#40331d 0,transparent 32%),#080808;color:#f4efe6}
-.home-style-art.luxe .art-title{font-family:Georgia,serif;font-size:37px;font-weight:500;letter-spacing:-.04em}
+.home-style-art.luxe .art-title{font-family:'Syne',sans-serif;font-size:37px;font-weight:500;letter-spacing:-.04em}
 .home-style-art.luxe .art-title em{color:#c8a96b;font-style:normal}
 .home-style-art.future{background:linear-gradient(130deg,#030407 0 55%,#171018);color:#f4f5f7}
 .home-style-art.future:before{content:"";position:absolute;width:190px;height:150px;right:-50px;top:22px;border:1px solid #ff2448;transform:skew(-20deg);box-shadow:0 0 0 8px rgba(255,36,72,.12),0 0 0 18px rgba(255,36,72,.08)}
-.home-style-art.future .art-title{font-family:Impact,'Arial Narrow',sans-serif;font-size:48px;color:#ff2448;transform:skew(-8deg)}
+.home-style-art.future .art-title{font-family:'Anton',sans-serif;font-size:48px;color:#ff2448;transform:skew(-8deg)}
 .home-style-art.editorial{background:#f4f1e9;color:#171717}
 .home-style-art.editorial:before{content:"";position:absolute;right:0;top:0;width:34%;height:72%;background:#e21b2d}
 .home-style-art.editorial:after{content:"";position:absolute;right:7%;bottom:-50px;width:105px;height:105px;border-radius:50%;background:#171717}
-.home-style-art.editorial .art-title{font-family:Arial,sans-serif;font-size:35px;max-width:78%}
+.home-style-art.editorial .art-title{font-family:'Archivo Black',sans-serif;font-size:35px;max-width:78%}
 .home-style-art.editorial .art-title em{display:block;color:#e21b2d;font-style:normal}
 .home-style-art.brutal{background:#050505;color:#f5f3ee}
 .home-style-art.brutal:before{content:"";position:absolute;inset:38px 12px 28px;border:1px solid #f04438;transform:rotate(-7deg)}
-.home-style-art.brutal .art-title{font-family:Impact,'Arial Narrow',sans-serif;font-size:51px;letter-spacing:-.04em;color:#f04438;transform:rotate(-5deg)}
+.home-style-art.brutal .art-title{font-family:'Bebas Neue',sans-serif;font-size:51px;letter-spacing:-.04em;color:#f04438;transform:rotate(-5deg)}
 .home-style-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px}
 .home-style-meta b{font-size:12px;letter-spacing:.02em}
 .home-style-meta small{font:9px var(--mono);color:var(--dim);letter-spacing:.08em}
