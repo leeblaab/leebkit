@@ -179,6 +179,35 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
 @media(max-width:650px){#home-view{padding:28px 16px}.home-top{display:block}.home-actions{margin-top:20px}.home-stats{grid-template-columns:1fr}.home-projects{grid-template-columns:1fr}.home-template-grid{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}.brand-sub{display:none}main{padding:12px}}
 
 
+
+/* Sequence timeline — visual editor layer only; project JSON remains canonical. */
+.timeline-wrap{max-width:1800px;margin:0 auto 28px;padding:18px 20px 20px;background:linear-gradient(155deg,#121c29,#0e151f);border:1px solid #29394d;border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.2)}
+.timeline-head{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:17px}
+.timeline-eyebrow{font:10px var(--mono);letter-spacing:.16em;color:var(--acc);text-transform:uppercase}
+.timeline-head h2{font-size:18px;letter-spacing:-.02em;margin:4px 0}
+.timeline-head p{font-size:12px;color:var(--dim);margin:0}
+.timeline-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.timeline-tools button{background:#1a2938;border:1px solid #354b60;color:#dbe9f5;padding:7px 10px;font-size:11px}
+.timeline-total{font:11px var(--mono);color:#b7c8d9;margin-right:8px}
+.timeline-ruler{display:flex;justify-content:space-between;color:#74879b;font:9px var(--mono);letter-spacing:.08em;padding:0 2px 7px}
+.timeline-track-scroll{overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px;scrollbar-color:#344a60 #0d141e;scrollbar-width:thin}
+.timeline-track{display:flex;align-items:stretch;gap:7px;min-width:100%;width:max-content;min-height:91px;position:relative}
+.timeline-block{position:relative;flex:0 0 auto;min-width:112px;max-width:360px;height:86px;border:1px solid #34485c;border-radius:8px;overflow:hidden;cursor:grab;background:linear-gradient(135deg,#1a3446,#172033 65%,#34405a);transition:border-color .14s,transform .14s,box-shadow .14s}
+.timeline-block:active{cursor:grabbing}.timeline-block.selected{border:2px solid var(--acc);box-shadow:0 0 0 2px rgba(105,216,242,.12),0 8px 18px rgba(0,0,0,.22)}
+.timeline-block.dragging{opacity:.4;transform:scale(.97)}.timeline-block .timeline-art{position:absolute;inset:0;background:linear-gradient(135deg,rgba(8,14,21,.1),rgba(8,14,21,.78))}
+.timeline-block .timeline-art img{width:100%;height:100%;object-fit:cover;opacity:.48}
+.timeline-block .timeline-index{position:absolute;top:7px;left:8px;font:10px var(--mono);color:#eaf6ff;text-shadow:0 1px 5px #000}
+.timeline-block .timeline-name{position:absolute;left:9px;right:8px;bottom:25px;font-size:11px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px #000}
+.timeline-block .timeline-duration{position:absolute;left:9px;bottom:7px;font:9px var(--mono);color:#b6d4e2}
+.timeline-block .timeline-kind{position:absolute;right:7px;top:7px;border-radius:4px;background:rgba(4,10,16,.68);padding:3px 5px;font:8px var(--mono);color:#b5eafa}
+.timeline-empty{width:100%;min-width:300px;border:1px dashed #34495e;border-radius:8px;padding:27px;text-align:center;color:#8798aa;font-size:12px}
+.timeline-scrub{display:flex;align-items:center;gap:12px;border-top:1px solid #253447;padding-top:12px}
+.timeline-label{font:9px var(--mono);letter-spacing:.12em;color:#7f93a8}.timeline-scrub input{flex:1;accent-color:var(--acc);min-width:80px}
+.timeline-scrub output{font:11px var(--mono);color:#d6e8f2;min-width:54px;text-align:right}
+.timeline-foot{display:flex;justify-content:space-between;gap:12px;margin-top:9px;font-size:10px;color:#75899d}
+.timeline-foot #timeline-selected{color:#a8c4d5}.card.timeline-active{border-color:var(--acc)!important;box-shadow:0 0 0 1px rgba(105,216,242,.15)}
+@media(max-width:700px){.timeline-wrap{margin:0 10px 18px;padding:14px}.timeline-head{align-items:flex-start;flex-direction:column}.timeline-foot{flex-direction:column;gap:5px}}
+
 </style>
 </head>
 <body>
@@ -320,6 +349,16 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
   </div>
 </aside>
 </main>
+
+<section class="timeline-wrap" id="timeline-wrap">
+  <div class="timeline-head"><div><div class="timeline-eyebrow">SEQUENCE / EDIT</div><h2>Timeline</h2><p>Arrange shots, adjust their length and scrub through the sequence.</p></div>
+    <div class="timeline-tools"><span class="timeline-total" id="timeline-total">00:00 / 00:00</span><button id="timeline-shorter" title="Shorten selected shot by half a second">− 0.5s</button><button id="timeline-longer" title="Lengthen selected shot by half a second">+ 0.5s</button></div>
+  </div>
+  <div class="timeline-ruler" id="timeline-ruler"><span>00:00</span><span>SEQUENCE</span><span id="timeline-end">00:00</span></div>
+  <div class="timeline-track-scroll"><div class="timeline-track" id="timeline-track"><div class="timeline-empty">Add images or a generator shot to begin building your sequence.</div></div></div>
+  <div class="timeline-scrub"><span class="timeline-label">PLAYHEAD</span><input id="timeline-scrubber" type="range" min="0" max="300" step="1" value="0" aria-label="Timeline playhead"><output id="timeline-time">00:00.0</output></div>
+  <div class="timeline-foot"><span id="timeline-selected">No shot selected</span><span>Drag blocks to reorder · Select a block to edit its shot</span></div>
+</section>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -338,6 +377,7 @@ async function ensureGenThumbs(){
 }
 const PRESET_SHORT={leebdark:'LEEBLAAB house style'};  // keep dropdown rows short
 let P={schema:1,name:'my_promo',size:'1080x1920',fps:30,target:30,preset:'leebdark',music:{bed:'synthwave'},voice:'none',voice_speed:1.0,vo_lines:[],shots:[]};
+let selectedShot=0,playheadSeconds=0;
 
 // toast: one-shot (done/error fire ONCE per job id; polling re-applies the
 // same terminal job every 800ms and used to reset the hide timer forever)
@@ -487,7 +527,9 @@ function renderShots(){
       <button data-up="${i}" style="padding:4px 8px">↑</button><button data-dn="${i}" style="padding:4px 8px">↓</button></div>
   </div>`).join('');
   updateTotals();
-  $$('.card').forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.i);c.classList.add('dragging')};
+  $('.card').forEach((c,i)=>c.classList.toggle('timeline-active',i===selectedShot));
+  renderTimeline();
+  $('.card').forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.i);c.classList.add('dragging')};
     c.ondragend=()=>c.classList.remove('dragging');
     c.ondragover=e=>e.preventDefault();
     c.ondrop=async e=>{e.preventDefault();e.stopPropagation();
@@ -503,6 +545,52 @@ function renderShots(){
   $$('.thumbwrap').forEach(tw=>{tw.ondragover=e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();tw.classList.add('drophot')}};
     tw.ondragleave=()=>tw.classList.remove('drophot')});
 }
+
+function fmtTime(v){const n=Math.max(0,Number(v)||0),m=Math.floor(n/60),sec=n-m*60;return String(m).padStart(2,'0')+':'+sec.toFixed(1).padStart(4,'0')}
+function selectShot(i,scroll=true){
+  if(!P.shots.length){selectedShot=0;renderTimeline();return}
+  selectedShot=Math.max(0,Math.min(P.shots.length-1,i));
+  playheadSeconds=P.shots.slice(0,selectedShot).reduce((a,x)=>a+(+x.t||0),0);
+  $('.card').forEach((c,j)=>c.classList.toggle('timeline-active',j===selectedShot));
+  renderTimeline();
+  if(scroll){const card=$('.card')[selectedShot];if(card)card.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+function renderTimeline(){
+  const track=$('#timeline-track');if(!track)return;
+  const shots=P.shots||[],sum=shots.reduce((a,x)=>a+(+x.t||0),0);
+  if(selectedShot>=shots.length)selectedShot=Math.max(0,shots.length-1);
+  if(!shots.length){track.innerHTML='<div class="timeline-empty">Add images or a generator shot to begin building your sequence.</div>';}
+  else{
+    track.innerHTML=shots.map((sh,i)=>{
+      const gen=sh.fill&&String(sh.fill).startsWith('gen:');
+      const found=(META.generators||[]).find(g=>'gen:'+g.id===sh.fill);
+      const label=gen?(found?found.label:'Generator'):(String(sh.image||'Image').split('/').pop()||'Image');
+      const w=Math.max(112,Math.min(360,(+sh.t||4)*34));
+      const thumb=gen?'':'<img src="/media/'+esc(String(sh.image||'').replace(/^media\\//,''))+'" alt="">';
+      return '<div class="timeline-block '+(i===selectedShot?'selected':'')+'" draggable="true" data-timeline-shot="'+i+'" style="width:'+w+'px"><div class="timeline-art">'+thumb+'</div><span class="timeline-index">'+String(i+1).padStart(2,'0')+'</span><span class="timeline-kind">'+(gen?'GENERATED':'IMAGE')+'</span><span class="timeline-name">'+esc(label)+'</span><span class="timeline-duration">'+(+sh.t||0).toFixed(1)+' SEC</span></div>';
+    }).join('');
+    $('#timeline-track [data-timeline-shot]').forEach(el=>{
+      el.addEventListener('click',()=>selectShot(+el.dataset.timelineShot));
+      el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',el.dataset.timelineShot);e.dataTransfer.effectAllowed='move';el.classList.add('dragging')});
+      el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+      el.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move'});
+      el.addEventListener('drop',e=>{
+        e.preventDefault();e.stopPropagation();
+        const from=+e.dataTransfer.getData('text/plain'),to=+el.dataset.timelineShot;
+        if(Number.isInteger(from)&&from>=0&&from<P.shots.length&&from!==to){
+          const [m]=P.shots.splice(from,1);P.shots.splice(to,0,m);selectedShot=to;renderShots();selectShot(to,false);
+        }
+      });
+    });
+  }
+  const scrub=$('#timeline-scrubber');
+  if(scrub){scrub.max=Math.max(1,Math.round(sum*10));scrub.value=Math.max(0,Math.min(+scrub.max,Math.round(playheadSeconds*10)));scrub.disabled=!shots.length;}
+  $('#timeline-time').textContent=fmtTime(playheadSeconds);
+  $('#timeline-total').textContent=fmtTime(playheadSeconds)+' / '+fmtTime(sum);
+  $('#timeline-end').textContent=fmtTime(sum);
+  $('#timeline-selected').textContent=shots.length?'SELECTED · SHOT '+(selectedShot+1)+' / '+shots.length+' · '+(+shots[selectedShot].t||0).toFixed(1)+' SEC':'No shot selected';
+}
+
 function updateTotals(){
   const sum=P.shots.reduce((a,s)=>a+s.t,0);
   $('#totals').innerHTML=`${sum.toFixed(1)}s <span>/</span> <i style="font-style:normal;color:var(--dim)">${P.target.toFixed(1)}s</i>`;
@@ -571,9 +659,9 @@ document.addEventListener('click',async e=>{
     const card=b.closest('.card');
     if(card){card.querySelectorAll('[data-dur]').forEach(x=>x.classList.toggle('on',+x.dataset.v===d));
       const tag=card.querySelector('.durtag');if(tag)tag.textContent=d.toFixed(1)+'s'}
-    updateTotals()}
-  if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0){const[m]=P.shots.splice(i,1);P.shots.splice(i-1,0,m);renderShots()}}
-  if(b.dataset.dn!=null){const i=+b.dataset.dn;if(i<P.shots.length-1){const[m]=P.shots.splice(i,1);P.shots.splice(i+1,0,m);renderShots()}}
+    updateTotals();renderTimeline()}
+  if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0){const[m]=P.shots.splice(i,1);P.shots.splice(i-1,0,m);selectedShot=i-1;renderShots()}}
+  if(b.dataset.dn!=null){const i=+b.dataset.dn;if(i<P.shots.length-1){const[m]=P.shots.splice(i,1);P.shots.splice(i+1,0,m);selectedShot=i+1;renderShots()}}
   if(b.dataset.voprev!=null)await voPreviewShot(+b.dataset.voprev,b);
   if(b.id==='btn-clear-outputs'){try{await api('/api/outputs_clear',{});refreshOutputs();toast('history cleared (files kept on disk)')}catch(e){toast('clear: '+e.message)}}
 });
@@ -1032,6 +1120,18 @@ async function refreshHome(){
     outputs.innerHTML=os.length?os.map(o=>`<a class="home-output" href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.file)}</a>`).join(''):'<span class="home-empty">Your locally rendered MP4s and share exports will appear here.</span>';
   }catch(e){projects.innerHTML='<div class="home-empty">Could not read local project data. Start the LEEBKIT local server, then refresh this page.</div>';}
 }
+
+$('#timeline-scrubber').addEventListener('input',e=>{
+  playheadSeconds=(+e.target.value||0)/10;
+  $('#timeline-time').textContent=fmtTime(playheadSeconds);
+  $('#timeline-total').textContent=fmtTime(playheadSeconds)+' / '+fmtTime(P.shots.reduce((a,x)=>a+(+x.t||0),0));
+  let acc=0,idx=0;
+  for(let i=0;i<P.shots.length;i++){idx=i;if(playheadSeconds<acc+(+P.shots[i].t||0))break;acc+=(+P.shots[i].t||0)}
+  if(P.shots.length){selectedShot=idx;$('.timeline-block').forEach((b,i)=>b.classList.toggle('selected',i===idx));$('.card').forEach((c,i)=>c.classList.toggle('timeline-active',i===idx));$('#timeline-selected').textContent='PLAYHEAD · SHOT '+(idx+1)+' / '+P.shots.length;}
+});
+$('#timeline-shorter').onclick=()=>{if(!P.shots.length)return;P.shots[selectedShot].t=Math.max(.5,Math.round(((+P.shots[selectedShot].t||4)-.5)*10)/10);renderShots()};
+$('#timeline-longer').onclick=()=>{if(!P.shots.length)return;P.shots[selectedShot].t=Math.min(60,Math.round(((+P.shots[selectedShot].t||4)+.5)*10)/10);renderShots()};
+
 $('#home-nav').onclick=openHome;
 $('#home-new').onclick=()=>{openStudio();$('#btn-new').click()};
 $('#home-open').onclick=()=>{openStudio();$('#projfile').click()};
