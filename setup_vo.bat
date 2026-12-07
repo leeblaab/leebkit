@@ -18,11 +18,11 @@ call "%PY311%" -m pip install -q piper-tts || (echo [LEEBKIT] ERROR: pip install
 if not exist vo\models mkdir vo\models
 pushd vo\models
 
-rem --- voices already on this machine are kept; missing ones are fetched ---
-call :get en_US-lessac-medium "en/en_US/medium"
-call :get en_US-ryan-high     "en/en_US/high"
-call :get en_US-kristin-medium "en/en_US/medium"
-call :get en_GB-alba-medium    "en/en_GB/medium"
+rem --- Only voices with commercial-use-compatible source terms are offered.
+rem Kristin uses LibriVox public-domain recordings; Alba uses CC BY 4.0.
+rem Lessac (research-only) and Ryan (CC BY-NC-SA) are deliberately excluded.
+call :get en_US-kristin-medium "en/en_US/kristin/medium"
+call :get en_GB-alba-medium    "en/en_GB/alba/medium"
 
 popd
 echo [LEEBKIT] voices in vo\models:
@@ -34,8 +34,9 @@ exit /b 0
 :get
 set "V=%~1"
 set "P=%~2"
-if exist "%V%.onnx" if exist "%V%.onnx.json" (echo [LEEBKIT] %V% already present & exit /b 0)
+if exist "%V%.onnx" if exist "%V%.onnx.json" if exist "%V%.MODEL_CARD" (echo [LEEBKIT] %V% already present & exit /b 0)
 echo [LEEBKIT] downloading %V% ...
 curl -sSL --retry 3 --fail -o "%V%.onnx"      "https://huggingface.co/rhasspy/piper-voices/resolve/main/%P%/%V%.onnx"      || (echo [LEEBKIT] WARN: download failed for %V% \(no internet?\) & exit /b 0)
 curl -sSL --retry 3 --fail -o "%V%.onnx.json" "https://huggingface.co/rhasspy/piper-voices/resolve/main/%P%/%V%.onnx.json" || (echo [LEEBKIT] WARN: config download failed for %V% & del /q "%V%.onnx" 2>nul & exit /b 0)
+curl -sSL --retry 3 --fail -o "%V%.MODEL_CARD" "https://huggingface.co/rhasspy/piper-voices/resolve/main/%P%/MODEL_CARD" || (echo [LEEBKIT] WARN: model license card missing for %V% - voice disabled & del /q "%V%.onnx" "%V%.onnx.json" 2>nul & exit /b 0)
 exit /b 0
