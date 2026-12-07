@@ -161,6 +161,7 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
 .home-section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
 .home-section-head h2{font-size:15px;font-weight:750;letter-spacing:-.01em}
 .home-section-head span{font:10px var(--mono);color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.home-refresh{font:10px var(--mono)!important;letter-spacing:.08em;padding:6px 9px!important;border:1px solid #34485d!important;background:#142131!important;color:#b9d3e3!important}.home-refresh:hover{border-color:var(--acc)!important;color:var(--acc)!important}
 .home-projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 .home-card{min-width:0;border:1px solid #29394d;background:linear-gradient(155deg,#151f2d,#101722);border-radius:11px;padding:16px;cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
 .home-card:hover{transform:translateY(-3px);border-color:#5abbd5;background:#172536}
@@ -240,7 +241,7 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
     <div class="home-stat"><div class="k">Ready-made templates</div><div class="v" id="home-template-count">—</div></div>
     <div class="home-stat"><div class="k">Recent exports</div><div class="v" id="home-output-count">—</div></div>
   </div>
-  <section class="home-section"><div class="home-section-head"><h2>Recent projects</h2><span>Stored on this device</span></div><div id="home-projects" class="home-projects"><div class="home-empty">Loading your local projects…</div></div></section>
+  <section class="home-section"><div class="home-section-head"><h2>Recent projects</h2><button class="home-refresh" id="home-refresh" type="button" title="Reload local projects, templates and exports">↻ Refresh dashboard</button></div><div id="home-projects" class="home-projects"><div class="home-empty">Loading your local projects…</div></div></section>
   <section class="home-section"><div class="home-section-head"><h2>Start with a template</h2><span>Built-in · offline</span></div><div id="home-templates" class="home-template-grid"><div class="home-empty">Loading templates…</div></div></section>
   <section class="home-section"><div class="home-section-head"><h2>Recent exports</h2><span>Rendered locally</span></div><div id="home-outputs"><span class="home-empty">No exports yet.</span></div></section>
   <div class="home-footer"><span>LEEBKIT · DESKTOP VIDEO WORKFLOW</span><span>LOCAL FIRST / NO API DEPENDENCIES</span></div>
@@ -375,7 +376,7 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
 </main>
 
 <section class="timeline-wrap" id="timeline-wrap">
-  <div class="timeline-head"><div><div class="timeline-eyebrow">SEQUENCE / EDIT</div><h2>Timeline</h2><p>Arrange shots, adjust their length and scrub through the sequence.</p></div>
+  <div class="timeline-head"><div><div class="timeline-eyebrow">SEQUENCE / EDIT</div><h2>Timeline</h2><p>Reorder shots, adjust duration and move the playhead between shots.</p></div>
     <div class="timeline-tools"><span class="timeline-total" id="timeline-total">00:00 / 00:00</span><button id="timeline-shorter" title="Shorten selected shot by half a second">− 0.5s</button><button id="timeline-longer" title="Lengthen selected shot by half a second">+ 0.5s</button></div>
   </div>
   <div class="timeline-ruler" id="timeline-ruler"><span>00:00</span><span>SEQUENCE</span><span id="timeline-end">00:00</span></div>
@@ -1173,6 +1174,7 @@ $('#timeline-shorter').onclick=()=>{if(!P.shots.length)return;P.shots[selectedSh
 $('#timeline-longer').onclick=()=>{if(!P.shots.length)return;P.shots[selectedShot].t=Math.min(60,Math.round(((+P.shots[selectedShot].t||4)+.5)*10)/10);renderShots()};
 
 $('#pname').addEventListener('input',syncStudioTitle);
+$('#home-refresh').onclick=refreshHome;
 $('#home-nav').onclick=openHome;
 $('#home-new').onclick=()=>{openStudio();$('#btn-new').click()};
 $('#home-open').onclick=()=>{openStudio();$('#projfile').click()};
