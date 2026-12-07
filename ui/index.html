@@ -175,11 +175,34 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
 .home-card .project-meta{font:10px var(--mono);color:var(--dim);margin-top:7px}
 .home-card .project-open{font-size:11px;color:var(--acc);margin-top:15px;font-weight:700}
 .home-empty{border:1px dashed #34465a;border-radius:11px;padding:24px;color:var(--dim);font-size:13px;line-height:1.6}
-.home-template-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
-.home-template{border:1px solid #29394d;border-radius:10px;background:#121c29;padding:14px;cursor:pointer;transition:border-color .16s,transform .16s}
-.home-template:hover{border-color:var(--acc);transform:translateY(-2px)}
-.home-template .swatch{height:65px;border-radius:6px;margin-bottom:10px;background:linear-gradient(135deg,#1b5d72,#172033 55%,#a05d3b)}
-.home-template b{font-size:12px}.home-template small{display:block;color:var(--dim);font:10px var(--mono);margin-top:6px}
+.home-template-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.home-template{min-width:0;border:1px solid #29394d;border-radius:10px;background:#121c29;padding:10px;cursor:pointer;text-align:left;transition:border-color .16s,transform .16s,box-shadow .16s}
+.home-template:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.home-template .swatch{height:132px;border-radius:7px;margin-bottom:11px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:12px;background:#080808;color:#f4efe6}
+.home-template .swatch:before{content:"";position:absolute;inset:12% 7%;border:1px solid currentColor;opacity:.22;transform:skew(-12deg)}
+.home-template .swatch .tpl-kicker,.home-template .swatch strong,.home-template .swatch .tpl-foot{position:relative;z-index:1}
+.home-template .swatch .tpl-kicker,.home-template .swatch .tpl-foot{font:8px var(--mono);letter-spacing:.13em;text-transform:uppercase;opacity:.82}
+.home-template .swatch strong{font-size:clamp(18px,2vw,27px);line-height:.88;letter-spacing:-.045em;text-transform:uppercase;max-width:90%;font-weight:900}
+.home-template[data-theme="luxe"] .swatch{background:radial-gradient(circle at 82% 82%,#594624 0,transparent 34%),#080808;color:#f4efe6}
+.home-template[data-theme="luxe"] .swatch strong{font-family:'Syne',sans-serif;font-weight:500}
+.home-template[data-theme="future"] .swatch{background:linear-gradient(130deg,#030407 0 55%,#21101a);color:#ff2448}
+.home-template[data-theme="future"] .swatch:before{border:1px solid #ff2448;box-shadow:0 0 0 7px rgba(255,36,72,.12)}
+.home-template[data-theme="future"] .swatch strong{font-family:'Anton',sans-serif;transform:skew(-7deg)}
+.home-template[data-theme="editorial"] .swatch{background:linear-gradient(90deg,#f4f1e9 0 72%,#e21b2d 72%);color:#171717}
+.home-template[data-theme="editorial"] .swatch:before{inset:auto 0 0 auto;width:28%;height:34%;background:#171717;border:0;border-radius:100% 0 0 0;opacity:1;transform:none}
+.home-template[data-theme="editorial"] .swatch strong{font-family:'Archivo Black',sans-serif;max-width:72%}
+.home-template[data-theme="editorial"] .swatch .tpl-foot{color:#e21b2d;opacity:1}
+.home-template[data-theme="brutal"] .swatch{background:#050505;color:#f04438}
+.home-template[data-theme="brutal"] .swatch:before{transform:rotate(-7deg);border-color:#f04438;opacity:.8}
+.home-template[data-theme="brutal"] .swatch strong{font-family:'Bebas Neue',sans-serif;font-size:34px;transform:rotate(-4deg);transform-origin:left center}
+.home-template .tpl-title{font-size:12px;font-weight:750;line-height:1.35}
+.home-template small{display:flex;justify-content:space-between;gap:6px;color:var(--dim);font:9px var(--mono);margin-top:7px;text-transform:uppercase}
+.home-template small em{font-style:normal;color:var(--acc)}
+.home-step{display:flex;align-items:center;gap:9px}
+.home-step .step-no{font:10px var(--mono);color:var(--acc);border:1px solid #365064;border-radius:5px;padding:5px 7px}
+.home-section-intro{font-size:11px;color:var(--dim);margin:-5px 0 13px;line-height:1.5}
+.home-style-card[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 2px rgba(91,199,224,.16),0 12px 28px rgba(0,0,0,.25)}
+.home-style-card[aria-pressed="true"]:after{content:"SELECTED THEME";display:block;color:var(--acc);font:9px var(--mono);letter-spacing:.1em;margin:9px 2px 0}
 .home-footer{margin-top:34px;padding-top:17px;border-top:1px solid #263447;display:flex;justify-content:space-between;color:#718196;font:10px var(--mono);letter-spacing:.06em}
 #home-outputs{display:flex;gap:9px;flex-wrap:wrap}
 .home-output{font:10px var(--mono);color:#a9b8ca;background:#111b28;border:1px solid #2a3a4e;border-radius:6px;padding:8px 10px}
@@ -294,15 +317,15 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
     <div class="home-stat"><div class="k">Recent exports</div><div class="v" id="home-output-count">—</div></div>
   </div>
   <section class="home-section"><div class="home-section-head"><h2>Recent projects</h2><button class="home-refresh" id="home-refresh" type="button" title="Reload local projects, templates and exports">↻ Refresh dashboard</button></div><div id="home-projects" class="home-projects"><div class="home-empty">Loading your local projects…</div></div></section>
-  <section class="home-section"><div class="home-section-head"><h2>Visual styles</h2><span>Art-directed · offline</span></div>
+  <section class="home-section"><div class="home-section-head"><h2><span class="home-step"><i class="step-no">01</i> Choose a visual theme</span></h2><span id="home-theme-status">SELECTED · LUXE</span></div>
     <div id="home-styles" class="home-style-grid">
-      <button class="home-style-card" type="button" data-style-preset="luxe"><div class="home-style-art luxe"><span class="art-kicker">01 / LEEBKIT STYLE</span><div class="art-title">LESS<br>IS <em>MORE.</em></div><span class="art-foot">LUXE · RESTRAINED · TIMELESS</span></div><div class="home-style-meta"><b>LUXE</b><small>01 / 04</small></div><div class="home-style-desc">Elegant type, warm ivory and restrained gold</div></button>
-      <button class="home-style-card" type="button" data-style-preset="future"><div class="home-style-art future"><span class="art-kicker">02 / SIGNAL FOUND</span><div class="art-title">FUTURE<br>IS NOW</div><span class="art-foot">NEON · GRID · MOTION</span></div><div class="home-style-meta"><b>FUTURE</b><small>02 / 04</small></div><div class="home-style-desc">Red signal, technical surfaces and sharp contrast</div></button>
-      <button class="home-style-card" type="button" data-style-preset="editorial"><div class="home-style-art editorial"><span class="art-kicker">MUSEUM / 1920—1935</span><div class="art-title">NEW<br>VISUAL <em>ORDER.</em></div><span class="art-foot">SWISS MODERN · EDITORIAL</span></div><div class="home-style-meta"><b>EDITORIAL</b><small>03 / 04</small></div><div class="home-style-desc">Paper canvas, disciplined hierarchy and red accents</div></button>
-      <button class="home-style-card" type="button" data-style-preset="brutal"><div class="home-style-art brutal"><span class="art-kicker">03:07 / RAW SYSTEM</span><div class="art-title">BREAK<br>THE<br>GRID</div><span class="art-foot">BRUTAL · TYPE · IMPACT</span></div><div class="home-style-meta"><b>BRUTAL</b><small>04 / 04</small></div><div class="home-style-desc">Raw poster energy and uncompromising contrast</div></button>
+      <button class="home-style-card" type="button" aria-pressed="true" data-style-preset="luxe"><div class="home-style-art luxe"><span class="art-kicker">01 / LEEBKIT STYLE</span><div class="art-title">LESS<br>IS <em>MORE.</em></div><span class="art-foot">LUXE · RESTRAINED · TIMELESS</span></div><div class="home-style-meta"><b>LUXE</b><small>01 / 04</small></div><div class="home-style-desc">Elegant type, warm ivory and restrained gold</div></button>
+      <button class="home-style-card" type="button" aria-pressed="false" data-style-preset="future"><div class="home-style-art future"><span class="art-kicker">02 / SIGNAL FOUND</span><div class="art-title">FUTURE<br>IS NOW</div><span class="art-foot">NEON · GRID · MOTION</span></div><div class="home-style-meta"><b>FUTURE</b><small>02 / 04</small></div><div class="home-style-desc">Red signal, technical surfaces and sharp contrast</div></button>
+      <button class="home-style-card" type="button" aria-pressed="false" data-style-preset="editorial"><div class="home-style-art editorial"><span class="art-kicker">MUSEUM / 1920—1935</span><div class="art-title">NEW<br>VISUAL <em>ORDER.</em></div><span class="art-foot">SWISS MODERN · EDITORIAL</span></div><div class="home-style-meta"><b>EDITORIAL</b><small>03 / 04</small></div><div class="home-style-desc">Paper canvas, disciplined hierarchy and red accents</div></button>
+      <button class="home-style-card" type="button" aria-pressed="false" data-style-preset="brutal"><div class="home-style-art brutal"><span class="art-kicker">03:07 / RAW SYSTEM</span><div class="art-title">BREAK<br>THE<br>GRID</div><span class="art-foot">BRUTAL · TYPE · IMPACT</span></div><div class="home-style-meta"><b>BRUTAL</b><small>04 / 04</small></div><div class="home-style-desc">Raw poster energy and uncompromising contrast</div></button>
     </div>
   </section>
-  <section class="home-section"><div class="home-section-head"><h2>Start with a template</h2><span>Built-in · offline</span></div><div id="home-templates" class="home-template-grid"><div class="home-empty">Loading templates…</div></div></section>
+  <section class="home-section"><div class="home-section-head"><h2><span class="home-step"><i class="step-no">02</i> Choose a template</span></h2><span>CONTENT & STRUCTURE</span></div><div id="home-templates" class="home-template-grid"><div class="home-empty">Loading templates…</div></div></section>
 
   <section class="home-section"><div class="home-section-head"><h2>Recent exports</h2><span>Rendered locally</span></div><div id="home-outputs"><span class="home-empty">No exports yet.</span></div></section>
   <div class="home-footer"><span>LEEBKIT · DESKTOP VIDEO WORKFLOW</span><span>LOCAL FIRST / NO API DEPENDENCIES</span></div>
@@ -1370,18 +1393,45 @@ async function refreshOutputs(){const j=await api('/api/outputs');
 function syncStudioTitle(){const n=(P.name||$('#pname')?.value||'Untitled project').trim();$('#studio-title').textContent=n||'Untitled project';}
 function openStudio(){ syncStudioTitle();$('#home-view').hidden=true; $('#studio-view').hidden=false; window.scrollTo(0,0); }
 function openHome(){ $('#studio-view').hidden=true; $('#home-view').hidden=false; window.scrollTo(0,0); refreshHome(); }
+let _homeSelectedTheme='luxe';
+function paintHomeThemeSelection(){
+  $$('#home-styles [data-style-preset]').forEach(card=>{
+    const active=card.dataset.stylePreset===_homeSelectedTheme;
+    card.setAttribute('aria-pressed',active?'true':'false');
+  });
+  $('#home-theme-status').textContent='SELECTED · '+_homeSelectedTheme.toUpperCase();
+  $$('#home-templates [data-home-template]').forEach(card=>card.dataset.theme=_homeSelectedTheme);
+}
+function templatePreviewCopy(t){
+  const id=String(t.file||'').replace(/^tpl_/,'').replace(/\.json$/,'').replace(/_/g,' ');
+  const names={
+    countdown:['THE','COUNTDOWN'],product_drop:['NEW','ARRIVAL'],quote_card:['WORDS','THAT MOVE'],
+    stat_hit:['THE','NUMBERS'],stomp:['MAKE IT','HIT']
+  };
+  return names[id]||[String(t.label||t.name||'YOUR STORY').toUpperCase(),''];
+}
+function paintHomeTemplates(templates){
+  const host=$('#home-templates');
+  host.innerHTML=templates.length?templates.map(t=>{
+    const words=templatePreviewCopy(t),label=esc(t.label||t.name||t.file);
+    return `<button type="button" class="home-template" data-home-template="${esc(t.file)}" data-theme="${_homeSelectedTheme}">
+      <div class="swatch"><span class="tpl-kicker">${_homeSelectedTheme.toUpperCase()} / ${esc(String(t.file||'').replace(/^tpl_/,'').replace(/\.json$/,'').replace(/_/g,' '))}</span><strong>${esc(words[0])}<br>${esc(words[1])}</strong><span class="tpl-foot">LEEBKIT · MOTION STUDY</span></div>
+      <div class="tpl-title">${label}</div><small><span>${Number(t.shots)||0} SHOTS · ${Number(t.target)||0} SEC</span><em>USE THEME →</em></small></button>`;
+  }).join(''):'<div class="home-empty">No built-in templates found.</div>';
+}
 async function refreshHome(){
-  const projects=$('#home-projects'), templates=$('#home-templates'), outputs=$('#home-outputs');
+  const projects=$('#home-projects'),outputs=$('#home-outputs');
   try{
     const [pj,tp,op]=await Promise.all([api('/api/projects'),api('/api/templates'),api('/api/outputs')]);
-    const ps=(pj.projects||[]).slice(0,6), ts=(tp.templates||[]).slice(0,8), os=(op.outputs||[]).slice(0,5);
+    const ps=(pj.projects||[]).slice(0,6),ts=(tp.templates||[]).slice(0,8),os=(op.outputs||[]).slice(0,5);
     $('#home-project-count').textContent=(pj.projects||[]).length;
     $('#home-template-count').textContent=(tp.templates||[]).length;
     $('#home-output-count').textContent=(op.outputs||[]).length;
     projects.innerHTML=ps.length?ps.map(p=>`<article class="home-card" data-home-project="${esc(p.file)}"><div class="project-mark">▧</div><div class="project-name">${esc(p.name||p.file)}</div><div class="project-meta">${esc(p.file||'local project')}</div><div class="project-open">OPEN IN STUDIO →</div></article>`).join(''):'<div class="home-empty">No saved projects yet. Start a new project or open an existing JSON project file.</div>';
-    templates.innerHTML=ts.length?ts.map(t=>`<article class="home-template" data-home-template="${esc(t.file)}"><div class="swatch"></div><b>${esc(t.label||t.name||t.file)}</b><small>${Number(t.shots)||0} SHOTS · ${Number(t.target)||0} SEC</small></article>`).join(''):'<div class="home-empty">No built-in templates found.</div>';
+    paintHomeTemplates(ts);
     outputs.innerHTML=os.length?os.map(o=>`<a class="home-output" href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.file)}</a>`).join(''):'<span class="home-empty">Your locally rendered MP4s and share exports will appear here.</span>';
-  }catch(e){projects.innerHTML='<div class="home-empty">Could not read local project data. Start the LEEBKIT local server, then refresh this page.</div>';}
+    paintHomeThemeSelection();
+  }catch(e){projects.innerHTML='<div class="home-empty">Could not read local project data. Start the LEEBKIT local server, then refresh the dashboard.</div>';}
 }
 
 $('#timeline-scrubber').addEventListener('input',e=>{
@@ -1407,15 +1457,21 @@ $('#home-projects').addEventListener('click',async e=>{
 });
 $('#home-styles').addEventListener('click',e=>{
   const card=e.target.closest('[data-style-preset]');if(!card)return;
-  const preset=card.dataset.stylePreset;
-  if(!startNewProject(preset))return;
-  openStudio();
-  toast('style loaded: '+preset.toUpperCase()+' — add a template or build your shots');
+  _homeSelectedTheme=card.dataset.stylePreset;
+  paintHomeThemeSelection();
 });
 $('#home-templates').addEventListener('click',async e=>{
   const c=e.target.closest('[data-home-template]');if(!c)return;
-  try{const f=c.dataset.homeTemplate;const proj=await api('/api/template/'+encodeURIComponent(f));const selectedStyle=_stylePresetOverride;if(selectedStyle)proj.preset=selectedStyle;loadProjectObj(proj,f);_stylePresetOverride=selectedStyle;openStudio();toast('template loaded — rewrite the copy, then Save');}
-  catch(err){toast('template: '+err.message)}
+  try{
+    const f=c.dataset.homeTemplate;
+    const proj=await api('/api/template/'+encodeURIComponent(f));
+    proj.preset=_homeSelectedTheme;
+    delete proj.style_custom;
+    loadProjectObj(proj,f);
+    _stylePresetOverride=_homeSelectedTheme;
+    openStudio();
+    toast((_homeSelectedTheme.toUpperCase())+' theme applied to '+(proj.name||c.querySelector('.tpl-title')?.textContent||'template')+' — structure preserved');
+  }catch(err){toast('template: '+err.message)}
 });
 
 boot().then(()=>{setTarget(P.target,true);fpsHint()});
