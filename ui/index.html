@@ -581,6 +581,7 @@ function selectShot(i,scroll=true){
 function renderTimeline(){
   const track=$('#timeline-track');if(!track)return;
   const shots=P.shots||[],sum=shots.reduce((a,x)=>a+(+x.t||0),0);
+  playheadSeconds=Math.max(0,Math.min(sum,playheadSeconds));
   if(selectedShot>=shots.length)selectedShot=Math.max(0,shots.length-1);
   if(!shots.length){track.innerHTML='<div class="timeline-empty">Add images or a generator shot to begin building your sequence.</div>';}
   else{
@@ -592,7 +593,7 @@ function renderTimeline(){
       const thumb=gen?'':'<img src="/media/'+esc(String(sh.image||'').replace(/^media\\//,''))+'" alt="">';
       return '<div class="timeline-block '+(i===selectedShot?'selected':'')+'" draggable="true" data-timeline-shot="'+i+'" style="width:'+w+'px"><div class="timeline-art">'+thumb+'</div><span class="timeline-index">'+String(i+1).padStart(2,'0')+'</span><span class="timeline-kind">'+(gen?'GENERATED':'IMAGE')+'</span><span class="timeline-name">'+esc(label)+'</span><span class="timeline-duration">'+(+sh.t||0).toFixed(1)+' SEC</span></div>';
     }).join('');
-    $('#timeline-track [data-timeline-shot]').forEach(el=>{
+    $PLACEHOLDER$(el=>{
       el.addEventListener('click',()=>selectShot(+el.dataset.timelineShot));
       el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',el.dataset.timelineShot);e.dataTransfer.effectAllowed='move';el.classList.add('dragging')});
       el.addEventListener('dragend',()=>el.classList.remove('dragging'));
