@@ -115,6 +115,19 @@ same project JSON you'd get from `samples/promo_v12.json`:
 - **Projects are files** — one human-readable JSON per promo in `projects/` (`"schema": 1`;
   old project files stay loadable forever). No database.
 
+## Visual style customization
+
+The Studio Project panel includes **Customize this style** controls for the
+display/body/mono font families, variable-font weight, headline/body size,
+tracking, and the core palette. Overrides are stored inside each schema-1
+project as `style_custom`; the renderer merges them over the selected preset.
+Only bundled font files, approved color keys, and bounded numeric values are
+accepted. Reset Style removes project overrides and restores the preset.
+
+The storyboard preview button uses the actual frame renderer, rather than a
+CSS-only mockup. Style overrides are preserved when saving, reopening, or
+exporting a project.
+
 ## Use LEEBKIT with ChatGPT / Claude
 
 The app itself has no AI — but a project file is just JSON, so any chatbot can author one
