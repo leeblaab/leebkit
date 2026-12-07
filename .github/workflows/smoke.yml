@@ -5,7 +5,7 @@ name: smoke (linux gate)
 # on the real target (audit Bug B). Smoke cleans up its own scratch/outputs.
 on:
   push:
-    branches: [master]
+    branches: [master, codex/pro-dashboard-editor-01]
   pull_request:
 
 jobs:
