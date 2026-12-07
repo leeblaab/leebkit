@@ -41,7 +41,7 @@ set "V=%~1"
 set "P=%~2"
 if exist "%V%.onnx" if exist "%V%.onnx.json" if exist "%V%.MODEL_CARD" (echo [LEEBKIT] %V% already present & exit /b 0)
 echo [LEEBKIT] downloading %V% ...
-curl -sSL --retry 3 --fail -o "%V%.onnx"      "https://huggingface.co/rhasspy/piper-voices/resolve/main/%P%/%V%.onnx"      || (echo [LEEBKIT] WARN: download failed for %V% \(no internet?\) & exit /b 0)
+curl -sSL --retry 3 --fail -o "%V%.onnx"      "https://huggingface.co/rhasspy/piper-voices/resolve/main/%P%/%V%.onnx"      || (echo [LEEBKIT] WARN: download failed for %V% \(no internet?\) & del /q "%V%.onnx" 2>nul & exit /b 0)
 curl -sSL --retry 3 --fail -o "%V%.onnx.json" "https://huggingface.co/rhasspy/piper-voices/resolve/main/%P%/%V%.onnx.json" || (echo [LEEBKIT] WARN: config download failed for %V% & del /q "%V%.onnx" 2>nul & exit /b 0)
-curl -sSL --retry 3 --fail -o "%V%.MODEL_CARD" "https://huggingface.co/rhasspy/piper-voices/resolve/main/%P%/MODEL_CARD" || (echo [LEEBKIT] WARN: model license card missing for %V% - voice disabled & del /q "%V%.onnx" "%V%.onnx.json" 2>nul & exit /b 0)
+curl -sSL --retry 3 --fail -o "%V%.MODEL_CARD" "https://huggingface.co/rhasspy/piper-voices/resolve/main/%P%/MODEL_CARD" || (echo [LEEBKIT] WARN: model license card missing for %V% - voice disabled & del /q "%V%.onnx" "%V%.onnx.json" "%V%.MODEL_CARD" 2>nul & exit /b 0)
 exit /b 0
