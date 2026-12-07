@@ -60,6 +60,10 @@ PREVIEW_DIR = os.path.join(ROOT, "output", "_previews")
 VOPREV_DIR = os.path.join(ROOT, "output", "_voprev")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 os.makedirs(PROJECTS_DIR, exist_ok=True)
+# Fresh clones have no gitignored output/ directory. Create it before mounting
+# StaticFiles so the server starts without a manual first-run workaround.
+OUTPUT_DIR = os.path.join(ROOT, "output")
+os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 PREVIEW_MAX = 200   # prune preview caches (audit #7: they grew forever)
 
@@ -689,7 +693,7 @@ async def progress(ws: WebSocket):
 # ---------------------------------------------------------------- static UI
 app.mount("/assets", StaticFiles(directory=os.path.join(ROOT, "assets")), name="assets")
 app.mount("/media", StaticFiles(directory=os.path.join(ROOT, "media")), name="media")
-app.mount("/output", StaticFiles(directory=os.path.join(ROOT, "output")), name="output")
+app.mount("/output", StaticFiles(directory=OUTPUT_DIR), name="output")
 os.makedirs(os.path.join(ROOT, "music"), exist_ok=True)  # fresh install has no music/ — mounting a missing dir crashed startup
 app.mount("/music", StaticFiles(directory=os.path.join(ROOT, "music")), name="music")
 
