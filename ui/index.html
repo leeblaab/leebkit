@@ -998,7 +998,7 @@ $('#animgrid').addEventListener('click',e=>{const c=e.target.closest('[data-anim
   applyAnim(c.dataset.anim,c.dataset.kind)});
 
 // tiles depend on the preset's colors/fonts: reload the gallery on switch
-$('#preset').onchange=e=>{P.preset=e.target.value;loadGallery()};
+$('#preset').onchange=e=>{P.preset=e.target.value;_stylePresetOverride=e.target.value!=='leebdark'?e.target.value:null;loadGallery()};
 
 // ---------- templates gallery (v1.4 C4b) ----------
 let TPLS=[];
