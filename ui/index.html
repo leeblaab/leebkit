@@ -4,6 +4,67 @@
 <meta charset="utf-8">
 <title>LEEBKIT by LEEBLAAB</title>
 <style>
+/* LEEBKIT Studio refresh — Home + Studio shell. Engine/API untouched. */
+:root{--bg:#090b10;--panel:#111722;--panel2:#172130;--line:#263447;--txt:#edf3fa;--dim:#8d9bad;--acc:#69d8f2;--acc2:#39b9dc;--ok:#8bdda9;--warm:#f2b66d;--mono:'JetBrains Mono',monospace}
+body{background:radial-gradient(ellipse at 50% -20%,#16283a 0%,#090b10 48%);color:var(--txt)}
+header{padding:12px 22px;background:rgba(9,11,16,.94);backdrop-filter:blur(16px);border-bottom:1px solid #263447}
+.logo{font-size:19px;letter-spacing:.08em}.brand-sub{letter-spacing:.12em}
+button{font-family:'Inter',sans-serif;font-weight:650;border-radius:7px;padding:9px 14px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#07131a}
+button:hover{transform:translateY(-1px)}
+main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 20px;max-width:1800px;margin:0 auto;align-items:start}
+.panel{background:linear-gradient(160deg,rgba(20,29,42,.98),rgba(14,20,30,.98));border:1px solid var(--line);border-radius:11px;padding:15px;box-shadow:0 12px 30px rgba(0,0,0,.13)}
+.panel h3{font-family:'Inter',sans-serif;font-size:11px;font-weight:750;letter-spacing:.13em;color:#a9b8ca}
+.card,.acard,.tcard{border-radius:9px}.card{background:#121d2a;border-color:#2a3a4e;padding:11px}
+.fields input,.fields textarea,.fields select,.row select,.row input[type=number]{background:#0b111a;border-color:#2b3a4e;border-radius:7px}
+#drop{border-radius:10px;background:rgba(105,216,242,.025);padding:30px}
+.thumbwrap{border-radius:7px}.tcard{background:#121d2a;border-color:#2a3a4e}
+.acard{background:#121d2a;border-color:#2a3a4e}
+#animgrid{gap:8px}
+#totals{font-size:25px}
+#studio-view[hidden],#home-view[hidden]{display:none!important}
+#studio-nav{display:flex;align-items:center;gap:8px}
+#home-nav{font-family:'Inter',sans-serif;font-weight:700}
+#studio-title{font-size:12px;color:var(--dim);font-weight:600;margin-left:8px}
+#studio-intro{max-width:1800px;margin:14px auto 0;padding:0 20px;display:flex;align-items:center;gap:12px}
+#studio-intro .crumb{font:11px var(--mono);color:var(--acc);letter-spacing:.12em;text-transform:uppercase}
+#studio-intro .hint{font-size:12px;color:var(--dim)}
+/* Home dashboard */
+#home-view{max-width:1500px;margin:0 auto;padding:42px 34px 64px}
+.home-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:32px}
+.home-eyebrow{font:11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+.home-title{font-size:clamp(30px,4vw,48px);letter-spacing:-.045em;line-height:1.04;font-weight:760}
+.home-copy{color:var(--dim);font-size:14px;margin-top:12px;max-width:560px;line-height:1.65}
+.home-actions{display:flex;gap:10px;flex-wrap:wrap}
+.home-primary{padding:12px 18px!important;background:var(--acc)!important;color:#07131a!important;border:1px solid var(--acc)!important}
+.home-secondary{padding:12px 18px!important;background:#172130!important;border:1px solid #34465c!important}
+.home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:30px}
+.home-stat{background:linear-gradient(145deg,#141e2c,#101722);border:1px solid #29394d;border-radius:11px;padding:17px 19px}
+.home-stat .k{font:10px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.home-stat .v{font-size:26px;font-weight:750;letter-spacing:-.03em;margin-top:8px}
+.home-section{margin-top:28px}
+.home-section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.home-section-head h2{font-size:15px;font-weight:750;letter-spacing:-.01em}
+.home-section-head span{font:10px var(--mono);color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.home-projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.home-card{min-width:0;border:1px solid #29394d;background:linear-gradient(155deg,#151f2d,#101722);border-radius:11px;padding:16px;cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
+.home-card:hover{transform:translateY(-3px);border-color:#5abbd5;background:#172536}
+.home-card .project-mark{height:88px;border-radius:7px;background:linear-gradient(135deg,#19364b,#172033 55%,#28334c);display:flex;align-items:center;justify-content:center;font-size:26px;color:#8be3f4;margin-bottom:14px}
+.home-card .project-name{font-weight:720;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-card .project-meta{font:10px var(--mono);color:var(--dim);margin-top:7px}
+.home-card .project-open{font-size:11px;color:var(--acc);margin-top:15px;font-weight:700}
+.home-empty{border:1px dashed #34465a;border-radius:11px;padding:24px;color:var(--dim);font-size:13px;line-height:1.6}
+.home-template-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.home-template{border:1px solid #29394d;border-radius:10px;background:#121c29;padding:14px;cursor:pointer;transition:border-color .16s,transform .16s}
+.home-template:hover{border-color:var(--acc);transform:translateY(-2px)}
+.home-template .swatch{height:65px;border-radius:6px;margin-bottom:10px;background:linear-gradient(135deg,#1b5d72,#172033 55%,#a05d3b)}
+.home-template b{font-size:12px}.home-template small{display:block;color:var(--dim);font:10px var(--mono);margin-top:6px}
+.home-footer{margin-top:34px;padding-top:17px;border-top:1px solid #263447;display:flex;justify-content:space-between;color:#718196;font:10px var(--mono);letter-spacing:.06em}
+#home-outputs{display:flex;gap:9px;flex-wrap:wrap}
+.home-output{font:10px var(--mono);color:#a9b8ca;background:#111b28;border:1px solid #2a3a4e;border-radius:6px;padding:8px 10px}
+@media(max-width:1100px){main{grid-template-columns:1fr}.home-projects{grid-template-columns:repeat(2,minmax(0,1fr))}.home-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#home-view{padding:28px 16px}.home-top{display:block}.home-actions{margin-top:20px}.home-stats{grid-template-columns:1fr}.home-projects{grid-template-columns:1fr}.home-template-grid{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}.brand-sub{display:none}main{padding:12px}}
+
 @font-face{font-family:'Archivo Black';src:url('/assets/fonts/ArchivoBlack-Regular.ttf')}
 @font-face{font-family:'Inter';src:url('/assets/fonts/Inter-var.ttf') format('truetype-variations');font-weight:100 900}
 @font-face{font-family:'JetBrains Mono';src:url('/assets/fonts/JetBrainsMono-var.ttf') format('truetype-variations');font-weight:100 800}
@@ -119,8 +180,29 @@ transition:border-color .15s;display:flex;flex-direction:column;gap:7px}
 </style>
 </head>
 <body>
+
+<section id="home-view">
+  <div class="home-top">
+    <div><div class="home-eyebrow">LEEBKIT / LOCAL CREATIVE STUDIO</div>
+      <h1 class="home-title">Make every frame<br>feel intentional.</h1>
+      <p class="home-copy">Your offline workspace for kinetic promos, typography-led stories and polished short-form video. No accounts. No cloud. Just your tools and your ideas.</p>
+    </div>
+    <div class="home-actions"><button class="home-primary" id="home-new">＋ New project</button><button class="home-secondary" id="home-open">Open project file</button></div>
+  </div>
+  <div class="home-stats">
+    <div class="home-stat"><div class="k">Saved projects</div><div class="v" id="home-project-count">—</div></div>
+    <div class="home-stat"><div class="k">Ready-made templates</div><div class="v" id="home-template-count">—</div></div>
+    <div class="home-stat"><div class="k">Recent exports</div><div class="v" id="home-output-count">—</div></div>
+  </div>
+  <section class="home-section"><div class="home-section-head"><h2>Recent projects</h2><span>Stored on this device</span></div><div id="home-projects" class="home-projects"><div class="home-empty">Loading your local projects…</div></div></section>
+  <section class="home-section"><div class="home-section-head"><h2>Start with a template</h2><span>Built-in · offline</span></div><div id="home-templates" class="home-template-grid"><div class="home-empty">Loading templates…</div></div></section>
+  <section class="home-section"><div class="home-section-head"><h2>Recent exports</h2><span>Rendered locally</span></div><div id="home-outputs"><span class="home-empty">No exports yet.</span></div></section>
+  <div class="home-footer"><span>LEEBKIT · DESKTOP VIDEO WORKFLOW</span><span>LOCAL FIRST / NO API DEPENDENCIES</span></div>
+</section>
+<div id="studio-view" hidden>
+  <div id="studio-intro"><span class="crumb">STUDIO / EDITOR</span><span class="hint">Build the story shot by shot. Your project stays on this device.</span></div>
 <header>
-  <div class="logo">LEEBKIT<b>.</b></div>
+  <div id="studio-nav"><button id="home-nav" title="Return to Home">← Home</button><span class="logo">LEEBKIT<b>.</b></span></div>
   <div class="brand-sub">by LEEBLAAB &middot; offline kinetic promos</div>
   <div class="spacer"></div>
   <button id="btn-save">Save project</button>
@@ -236,6 +318,7 @@ transition:border-color .15s;display:flex;flex-direction:column;gap:7px}
   </div>
 </aside>
 </main>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -930,7 +1013,39 @@ $('#btn-cancel-job').onclick=async e=>{
 async function refreshOutputs(){const j=await api('/api/outputs');
   $('#outputs').innerHTML=j.outputs.length?j.outputs.map(o=>`<div class="outrow"><a href="${esc(o.url)}" target="_blank">${esc(o.file)}</a><span style="color:var(--dim)">${(o.size/1048576).toFixed(1)} MB${(o.share||[]).map(s=>` · <a href="${esc(s.url)}" target="_blank" title="share teaser (caps enforced server-side)">${esc(s.file.split('.').pop())}</a>`).join('')}</span></div>`).join(''):'<span class="noflags">none yet</span>'}
 
-boot().then(()=>{setTarget(P.target,true);fpsHint()});renderShots();connectWS();
+
+/* Home / Studio navigation — uses only the existing local FastAPI endpoints. */
+function openStudio(){ $('#home-view').hidden=true; $('#studio-view').hidden=false; window.scrollTo(0,0); }
+function openHome(){ $('#studio-view').hidden=true; $('#home-view').hidden=false; window.scrollTo(0,0); refreshHome(); }
+async function refreshHome(){
+  const projects=$('#home-projects'), templates=$('#home-templates'), outputs=$('#home-outputs');
+  try{
+    const [pj,tp,op]=await Promise.all([api('/api/projects'),api('/api/templates'),api('/api/outputs')]);
+    const ps=(pj.projects||[]).slice(0,6), ts=(tp.templates||[]).slice(0,8), os=(op.outputs||[]).slice(0,5);
+    $('#home-project-count').textContent=(pj.projects||[]).length;
+    $('#home-template-count').textContent=ts.length;
+    $('#home-output-count').textContent=os.length;
+    projects.innerHTML=ps.length?ps.map(p=>`<article class="home-card" data-home-project="${esc(p.file)}"><div class="project-mark">▧</div><div class="project-name">${esc(p.name||p.file)}</div><div class="project-meta">${esc(p.file||'local project')}</div><div class="project-open">OPEN IN STUDIO →</div></article>`).join(''):'<div class="home-empty">No saved projects yet. Start a new project or open an existing JSON project file.</div>';
+    templates.innerHTML=ts.length?ts.map(t=>`<article class="home-template" data-home-template="${esc(t.file)}"><div class="swatch"></div><b>${esc(t.label||t.name||t.file)}</b><small>${Number(t.shots)||0} SHOTS · ${Number(t.target)||0} SEC</small></article>`).join(''):'<div class="home-empty">No built-in templates found.</div>';
+    outputs.innerHTML=os.length?os.map(o=>`<a class="home-output" href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.file)}</a>`).join(''):'<span class="home-empty">Your locally rendered MP4s and share exports will appear here.</span>';
+  }catch(e){projects.innerHTML='<div class="home-empty">Could not read local project data. Start the LEEBKIT local server, then refresh this page.</div>';}
+}
+$('#home-nav').onclick=openHome;
+$('#home-new').onclick=()=>{openStudio();$('#btn-new').click()};
+$('#home-open').onclick=()=>{openStudio();$('#projfile').click()};
+$('#home-projects').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-home-project]');if(!c)return;
+  try{const f=c.dataset.homeProject;const proj=await api('/api/project/'+encodeURIComponent(f));loadProjectObj(proj,f);openStudio();}
+  catch(err){toast('open project: '+err.message)}
+});
+$('#home-templates').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-home-template]');if(!c)return;
+  try{const f=c.dataset.homeTemplate;const proj=await api('/api/template/'+encodeURIComponent(f));loadProjectObj(proj,f);openStudio();toast('template loaded — rewrite the copy, then Save');}
+  catch(err){toast('template: '+err.message)}
+});
+
+boot().then(()=>{setTarget(P.target,true);fpsHint()});
+refreshHome();renderShots();connectWS();
 // hydrate Project rail from P (saved projects may carry a non-default format)
 $('#format').value=P.size in {'1080x1920':1,'720x1280':1,'1440x2560':1,'1080x1080':1,'1920x1080':1}?P.size:'1080x1920';
 if(!('width'in P)){const[w,h]=String(P.size).split('x').map(Number);P.width=w;P.height=h;}
