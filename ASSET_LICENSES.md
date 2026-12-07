@@ -42,7 +42,8 @@ are documented in [vo/ATTRIBUTIONS.md](vo/ATTRIBUTIONS.md).
 
 The installer deliberately excludes Lessac (research-only source licence)
 and Ryan (CC BY-NC-SA source licence), because those terms are not appropriate
-for a commercial-use-safe default.
+for a commercial-use-safe default. Piper TTS 1.8.0 is installed separately as
+a local process under GPL-3.0-or-later; it is not bundled with LEEBKIT.
 
 ## Other media
 
