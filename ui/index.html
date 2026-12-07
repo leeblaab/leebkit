@@ -293,7 +293,7 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
     <h3>Images — drop, or click to pick</h3>
     <div id="drop">Drop images here (1–10) &mdash; they become shots in order<br>
       <span style="font-size:11px;color:var(--dim)">to replace a shot: drag a new image onto its card thumbnail</span></div>
-    <input type="file" id="filepick" multiple accept="image/*" hidden>
+    <input type="file" id="filepick" multiple accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden>
     <button id="btn-addgen" style="width:100%;margin-top:8px;font-family:var(--mono);padding:8px 12px;font-size:13px">+ Generator shot (no image needed)</button>
     <div id="shots"></div>
   </div>
@@ -563,9 +563,9 @@ function renderShots(){
       const tw=c.querySelector('.thumbwrap');tw&&tw.classList.remove('drophot');
       if(e.dataTransfer.files.length){            // file dropped on a card = replace its image
         const i=+c.dataset.i, f=e.dataTransfer.files[0];
-        if(f.type.startsWith('image/')){const fd=new FormData();fd.append('file',f);
-          const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
-          if(r.ok){P.shots[i].image=j.path;renderShots();toast('shot '+(i+1)+' image replaced')}else toast('upload failed')}
+        if(isSupportedImage(f)){try{const j=await uploadImageFile(f);P.shots[i].image=j.path;renderShots();toast('shot '+(i+1)+' image replaced')}
+          catch(err){toast('image replacement failed: '+err.message)}}
+        else toast('use a PNG, JPG or WebP image')
         return}
       const f=+e.dataTransfer.getData('text/plain'),t=+c.dataset.i;   // card-on-card = reorder
       if(f!==t&&Number.isInteger(f)){const[m]=P.shots.splice(f,1);P.shots.splice(t,0,m);selectedShot=t;renderShots()}}});
@@ -683,9 +683,10 @@ document.addEventListener('click',async e=>{
       const pick=document.createElement('input');  // file picker right away, so a
       pick.type='file';pick.accept='image/*';      // solid-stage template shot gets
       pick.onchange=async()=>{if(!pick.files.length)return;  // its photo in one click
-        const fd=new FormData();fd.append('file',pick.files[0]);
-        const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
-        if(r.ok){P.shots[+b.dataset.i].image=j.path;renderShots();toast('shot '+(+b.dataset.i+1)+' background set')}else toast('upload failed')};
+        try{const j=await uploadImageFile(pick.files[0]);
+          P.shots[+b.dataset.i].image=j.path;renderShots();toast('shot '+(+b.dataset.i+1)+' background set')}
+        catch(err){toast('image upload failed: '+err.message)}
+        finally{pick.value=''}};
       pick.click()}}
   if(b.id==='btn-addgen'){addGenShot();toast('generator shot added — pick its preset in the card')}
   if(b.dataset.dur!=null){                        // patch in place: a full renderShots()
@@ -724,12 +725,40 @@ $('#filepick').onchange=async e=>{await uploadFiles([...e.target.files]);e.targe
 ['dragover','dragenter'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.add('hot')}));
 ['dragleave','drop'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.remove('hot')}));
 $('#drop').addEventListener('drop',async e=>await uploadFiles([...e.dataTransfer.files]));
+const IMAGE_FILE_RE=/\.(png|jpe?g|webp)$/i;
+function isSupportedImage(file){return !!file&&IMAGE_FILE_RE.test(String(file.name||''))}
+async function uploadImageFile(file){
+  if(!isSupportedImage(file))throw Error('use a PNG, JPG or WebP image');
+  const fd=new FormData();fd.append('file',file);
+  let response;
+  try{response=await fetch('/api/upload',{method:'POST',body:fd})}
+  catch(err){throw Error('server connection failed — '+err.message)}
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:'server returned '+response.status);
+  if(!data.path)throw Error('server did not return the saved image path');
+  // Confirm the static /media URL really serves the new file before adding a
+  // shot. This prevents a broken thumbnail from looking like a successful add.
+  const previewUrl=data.url||('/media/'+String(data.path).replace(/^media\//,''));
+  await new Promise((resolve,reject)=>{
+    const probe=new Image();
+    probe.onload=resolve;
+    probe.onerror=()=>reject(Error('upload saved, but its preview URL could not load'));
+    probe.src=previewUrl+(previewUrl.includes('?')?'&':'?')+'t='+Date.now();
+  });
+  return data;
+}
 async function uploadFiles(files){
-  const imgs=files.filter(f=>f.type.startsWith('image/'));
-  for(const f of imgs){const fd=new FormData();fd.append('file',f);
-    const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
-    if(r.ok)addShot(j.path);else toast('upload failed: '+f.name)}
-  if(imgs.length)toast(imgs.length+' image'+(imgs.length>1?'s':'')+' added');
+  const imgs=files.filter(isSupportedImage),skipped=files.length-imgs.length,failed=[];
+  let added=0;
+  for(const file of imgs){
+    try{const data=await uploadImageFile(file);addShot(data.path);added++}
+    catch(err){failed.push(file.name+': '+err.message)}
+  }
+  const notes=[];
+  if(added)notes.push(added+' image'+(added===1?'':'s')+' added');
+  if(skipped)notes.push(skipped+' unsupported file'+(skipped===1?'':'s')+' skipped');
+  if(failed.length)notes.push(failed.length+' upload'+(failed.length===1?'':'s')+' failed — '+failed[0]);
+  if(notes.length)toast(notes.join(' · '));
 }
 
 // ---------- project config ----------
