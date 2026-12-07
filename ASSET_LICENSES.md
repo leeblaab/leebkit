@@ -46,10 +46,9 @@ for a commercial-use-safe default.
 
 ## Other media
 
-`assets/demo.mp4` is a repository demo artifact, not a dependency of the new
-Style Gallery. Its source/license provenance is not established in this
-register; do not reuse it in user exports or redistribute it in a commercial
-asset pack until provenance is verified.
+No third-party demo video or stock imagery is bundled. Style Gallery artwork
+is composed from CSS, typography and geometric shapes; no external image
+assets are fetched. Procedural backgrounds are generated locally.
 
 ## User-provided media
 
