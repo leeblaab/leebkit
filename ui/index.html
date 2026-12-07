@@ -1043,7 +1043,7 @@ $('#animgrid').addEventListener('click',e=>{const c=e.target.closest('[data-anim
   applyAnim(c.dataset.anim,c.dataset.kind)});
 
 // tiles depend on the preset's colors/fonts: reload the gallery on switch
-$('#preset').onchange=e=>{P.preset=e.target.value;_stylePresetOverride=e.target.value!=='leebdark'?e.target.value:null;loadGallery()};
+$('#preset').onchange=e=>{P.preset=e.target.value;_stylePresetOverride=e.target.value!=='leebdark'?e.target.value:null;paintStyleControls();loadGallery()};
 
 // ---------- templates gallery (v1.4 C4b) ----------
 let TPLS=[];
@@ -1168,10 +1168,47 @@ $('#projfile').onchange=async e=>{
   catch(err){toast('load: '+err.message)}
   e.target.value='';
 };
+function styleBaseValue(section,key){
+  const base=(META&&META.preset_details&&META.preset_details[P.preset])||{};
+  if(section==='weights')return (base.font_weights||{})[key]??({display:800,body:700,mono:700}[key]);
+  return ((base[section]||{})[key]);
+}
+function paintStyleControls(){
+  const custom=P.style_custom||{};
+  document.querySelectorAll('[data-style-section][data-style-key]').forEach(el=>{
+    const section=el.dataset.styleSection,key=el.dataset.styleKey;
+    const value=(custom[section]&&custom[section][key]!==undefined)?custom[section][key]:styleBaseValue(section,key);
+    if(value!==undefined&&value!==null)el.value=String(value);
+    const out=document.querySelector('[data-style-output="'+section+'.'+key+'"]');
+    if(out)out.textContent=String(el.value)+(section==='weights'?' / 900':section==='sizes'?' px':'');
+  });
+}
+function updateStyleToken(el){
+  const section=el.dataset.styleSection,key=el.dataset.styleKey;
+  if(!section||!key)return;
+  const base=styleBaseValue(section,key);
+  const value=el.type==='range'?Number(el.value):el.value;
+  if(!P.style_custom)P.style_custom={};
+  if(!P.style_custom[section])P.style_custom[section]={};
+  if(String(value)===String(base))delete P.style_custom[section][key];
+  else P.style_custom[section][key]=value;
+  if(!Object.keys(P.style_custom[section]).length)delete P.style_custom[section];
+  if(!Object.keys(P.style_custom).length)delete P.style_custom;
+  const out=document.querySelector('[data-style-output="'+section+'.'+key+'"]');
+  if(out)out.textContent=String(value)+(section==='weights'?' / 900':section==='sizes'?' px':'');
+}
+document.querySelectorAll('#style-editor [data-style-section]').forEach(el=>{
+  el.addEventListener('input',()=>updateStyleToken(el));
+  el.addEventListener('change',()=>updateStyleToken(el));
+});
+$('#style-reset').onclick=()=>{delete P.style_custom;paintStyleControls();toast('style overrides reset')};
+$('#style-preview').onclick=()=>$('#btn-preview').click();
+
 function hydrateControls(){
   $('#pname').value=P.name||'my_promo';
   const opt=(sel,v)=>{if([...sel.options].some(o=>o.value===String(v)))sel.value=String(v)};
   opt($('#preset'),P.preset);
+  paintStyleControls();
   $('#format').value=P.size in {'1080x1920':1,'720x1280':1,'1440x2560':1,'1080x1080':1,'1920x1080':1}?P.size:'1080x1920';
   if(!('width'in P)){const[w,h]=String(P.size).split('x').map(Number);P.width=w;P.height=h;}
   opt($('#fps'),P.fps||30);fpsHint();
