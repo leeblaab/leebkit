@@ -102,6 +102,7 @@ def _proj_engine(proj):
 def meta():
     presets = [{"id": f[:-5], "label": load_preset(f).get("name", f[:-5])}
                for f in sorted(os.listdir(os.path.join(ROOT, "presets"))) if f.endswith(".json")]
+    preset_details = {p["id"]: load_preset(p["id"]) for p in presets}
     # C4e obs #2 (Yasser): the dropdown showed raw ids/file names — pass the
     # friendly label from scan_music through to the UI.
     music = [{"id": m if isinstance(m, str) else m["id"],
@@ -110,7 +111,7 @@ def meta():
              for m in (A.scan_music() or ["synthwave", "pulse"])
              for m in [dict(m) if isinstance(m, dict) else {"id": m}]]
     return {"app": APP_MARKER,   # B4c: start.bat identity probe (UI ignores it)
-            "presets": presets, "music": music, "voices": A.list_voices(),
+            "presets": presets, "preset_details": preset_details, "music": music, "voices": A.list_voices(),
             # v1.36 obs #2: ship each generator preset's designed palette so the
             # UI picker can show colour chips — the user could not tell what a
             # gen shot would look like before rendering it.
