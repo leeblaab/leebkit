@@ -25,6 +25,8 @@ jobs:
         run: python tests/test_style_presets.py
       - name: Project style override unit tests
         run: python -m unittest discover -s tests -p test_style_overrides.py
+      - name: Per-shot composition layout tests
+        run: python -m unittest discover -s tests -p test_layout_overrides.py
       - name: Smoke test (headless render + ffprobe gate)
         shell: cmd
         run: python scripts/smoke_test.py
