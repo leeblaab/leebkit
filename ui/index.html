@@ -191,7 +191,7 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
 .timeline-total{font:11px var(--mono);color:#b7c8d9;margin-right:8px}
 .timeline-ruler{display:flex;justify-content:space-between;color:#74879b;font:9px var(--mono);letter-spacing:.08em;padding:0 2px 7px}
 .timeline-track-scroll{overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px;scrollbar-color:#344a60 #0d141e;scrollbar-width:thin}
-.timeline-track{display:flex;align-items:stretch;gap:7px;min-width:100%;width:max-content;min-height:91px;position:relative}
+.timeline-track{display:flex;align-items:stretch;gap:7px;min-width:100%;width:max-content;min-height:91px;position:relative}.timeline-playhead{position:absolute;z-index:5;top:-2px;bottom:0;width:2px;background:var(--acc);box-shadow:0 0 9px rgba(105,216,242,.7);pointer-events:none}.timeline-playhead:before{content:'';position:absolute;top:0;left:-4px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--acc)}
 .timeline-block{position:relative;flex:0 0 auto;min-width:112px;max-width:360px;height:86px;border:1px solid #34485c;border-radius:8px;overflow:hidden;cursor:grab;background:linear-gradient(135deg,#1a3446,#172033 65%,#34405a);transition:border-color .14s,transform .14s,box-shadow .14s}
 .timeline-block:active{cursor:grabbing}.timeline-block.selected{border:2px solid var(--acc);box-shadow:0 0 0 2px rgba(105,216,242,.12),0 8px 18px rgba(0,0,0,.22)}
 .timeline-block.dragging{opacity:.4;transform:scale(.97)}.timeline-block .timeline-art{position:absolute;inset:0;background:linear-gradient(135deg,rgba(8,14,21,.1),rgba(8,14,21,.78))}
@@ -565,7 +565,7 @@ function renderTimeline(){
       const gen=sh.fill&&String(sh.fill).startsWith('gen:');
       const found=(META.generators||[]).find(g=>'gen:'+g.id===sh.fill);
       const label=gen?(found?found.label:'Generator'):(String(sh.image||'Image').split('/').pop()||'Image');
-      const w=Math.max(112,Math.min(360,(+sh.t||4)*34));
+      const w=Math.max(64,Math.min(900,(+sh.t||4)*56));
       const thumb=gen?'':'<img src="/media/'+esc(String(sh.image||'').replace(/^media\\//,''))+'" alt="">';
       return '<div class="timeline-block '+(i===selectedShot?'selected':'')+'" draggable="true" data-timeline-shot="'+i+'" style="width:'+w+'px"><div class="timeline-art">'+thumb+'</div><span class="timeline-index">'+String(i+1).padStart(2,'0')+'</span><span class="timeline-kind">'+(gen?'GENERATED':'IMAGE')+'</span><span class="timeline-name">'+esc(label)+'</span><span class="timeline-duration">'+(+sh.t||0).toFixed(1)+' SEC</span></div>';
     }).join('');
@@ -585,6 +585,12 @@ function renderTimeline(){
   }
   const scrub=$('#timeline-scrubber');
   if(scrub){scrub.max=Math.max(1,Math.round(sum*10));scrub.value=Math.max(0,Math.min(+scrub.max,Math.round(playheadSeconds*10)));scrub.disabled=!shots.length;}
+  const marker=$('#timeline-playhead');
+  if(marker){
+    let before=0,idx=0;for(let i=0;i<shots.length;i++){const d=+shots[i].t||0;if(playheadSeconds<=before+d){idx=i;break;}before+=d;idx=i+1;}
+    const offset=shots.slice(0,idx).reduce((a,x)=>a+(+x.t||0)*56+7,0)+Math.max(0,playheadSeconds-before)*56;
+    marker.style.left=Math.max(0,offset)+'px';
+  }
   $('#timeline-time').textContent=fmtTime(playheadSeconds);
   $('#timeline-total').textContent=fmtTime(playheadSeconds)+' / '+fmtTime(sum);
   $('#timeline-end').textContent=fmtTime(sum);
@@ -1115,7 +1121,7 @@ async function refreshHome(){
     const ps=(pj.projects||[]).slice(0,6), ts=(tp.templates||[]).slice(0,8), os=(op.outputs||[]).slice(0,5);
     $('#home-project-count').textContent=(pj.projects||[]).length;
     $('#home-template-count').textContent=(tp.templates||[]).length;
-    $('#home-output-count').textContent=os.length;
+    $('#home-output-count').textContent=(op.outputs||[]).length;
     projects.innerHTML=ps.length?ps.map(p=>`<article class="home-card" data-home-project="${esc(p.file)}"><div class="project-mark">▧</div><div class="project-name">${esc(p.name||p.file)}</div><div class="project-meta">${esc(p.file||'local project')}</div><div class="project-open">OPEN IN STUDIO →</div></article>`).join(''):'<div class="home-empty">No saved projects yet. Start a new project or open an existing JSON project file.</div>';
     templates.innerHTML=ts.length?ts.map(t=>`<article class="home-template" data-home-template="${esc(t.file)}"><div class="swatch"></div><b>${esc(t.label||t.name||t.file)}</b><small>${Number(t.shots)||0} SHOTS · ${Number(t.target)||0} SEC</small></article>`).join(''):'<div class="home-empty">No built-in templates found.</div>';
     outputs.innerHTML=os.length?os.map(o=>`<a class="home-output" href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.file)}</a>`).join(''):'<span class="home-empty">Your locally rendered MP4s and share exports will appear here.</span>';
@@ -1128,7 +1134,7 @@ $('#timeline-scrubber').addEventListener('input',e=>{
   $('#timeline-total').textContent=fmtTime(playheadSeconds)+' / '+fmtTime(P.shots.reduce((a,x)=>a+(+x.t||0),0));
   let acc=0,idx=0;
   for(let i=0;i<P.shots.length;i++){idx=i;if(playheadSeconds<acc+(+P.shots[i].t||0))break;acc+=(+P.shots[i].t||0)}
-  if(P.shots.length){selectedShot=idx;$$('.timeline-block').forEach((b,i)=>b.classList.toggle('selected',i===idx));$$('.card').forEach((c,i)=>c.classList.toggle('timeline-active',i===idx));$('#timeline-selected').textContent='PLAYHEAD · SHOT '+(idx+1)+' / '+P.shots.length;}
+  if(P.shots.length){selectedShot=idx;$('.timeline-block').forEach((b,i)=>b.classList.toggle('selected',i===idx));$('.card').forEach((c,i)=>c.classList.toggle('timeline-active',i===idx));$('#timeline-selected').textContent='PLAYHEAD · SHOT '+(idx+1)+' / '+P.shots.length;const marker=$('#timeline-playhead');if(marker){let before=0;for(let i=0;i<idx;i++)before+=(+P.shots[i].t||0);const offset=P.shots.slice(0,idx).reduce((a,x)=>a+(+x.t||0)*56+7,0)+Math.max(0,playheadSeconds-before)*56;marker.style.left=offset+'px';}}
 });
 $('#timeline-shorter').onclick=()=>{if(!P.shots.length)return;P.shots[selectedShot].t=Math.max(.5,Math.round(((+P.shots[selectedShot].t||4)-.5)*10)/10);renderShots()};
 $('#timeline-longer').onclick=()=>{if(!P.shots.length)return;P.shots[selectedShot].t=Math.min(60,Math.round(((+P.shots[selectedShot].t||4)+.5)*10)/10);renderShots()};
