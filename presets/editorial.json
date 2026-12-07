@@ -1,0 +1,15 @@
+{
+  "name": "EDITORIAL — Swiss modern",
+  "description": "Paper-like light canvas, disciplined hierarchy and a decisive red accent.",
+  "category": "Editorial",
+  "colors": { "bg": "#f4f1e9", "white": "#171717", "accent": "#e21b2d", "dim": "#55514c", "panel": "#fffdf8", "pink": "#e21b2d" },
+  "fonts": { "display": "ArchivoBlack-Regular.ttf", "body": "Inter-var.ttf", "mono": "JetBrainsMono-var.ttf" },
+  "sizes": { "logo": 142, "h1": 132, "body": 52, "small": 42, "mono": 40, "mono_s": 32, "big": 300 },
+  "tracking": { "logo": 2, "sub": 10 },
+  "panel_alpha": 246,
+  "term_alpha": 246,
+  "grain_points": 0,
+  "camera_zoom_keyframes": [[0.0, 1.0], [15.0, 1.0]],
+  "overscan": 1.0,
+  "xf": 0.0
+}
