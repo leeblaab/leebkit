@@ -1023,6 +1023,7 @@ $('#tplgrid').addEventListener('click',async e=>{
   const c=e.target.closest('[data-tpl]');if(!c)return;
   try{
     const proj=await api('/api/template/'+encodeURIComponent(c.dataset.tpl));
+    if(_stylePresetOverride)proj.preset=_stylePresetOverride;
     // same in-place mutation as project-load: handlers close over P by reference.
     Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,proj);
     if(!Array.isArray(P.shots))P.shots=[];
@@ -1096,6 +1097,7 @@ async function refreshProjects(){
   }catch(e){}
 }
 function loadProjectObj(proj,f){
+  _stylePresetOverride=null;
   selectedShot=0;playheadSeconds=0;
   // mutate P in place: every handler closes over the global P by reference
   Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,proj);
@@ -1138,7 +1140,9 @@ function hydrateControls(){
 // C4e (Yasser live test): after loading a project there was no way back to a
 // blank one short of restarting the server. Same in-place mutation as load;
 // defaults mirror the initial P literal, minus vo_lines (stale shot indices).
+let _stylePresetOverride=null;
 function startNewProject(preset='leebdark'){
+  _stylePresetOverride=(preset&&preset!=='leebdark')?preset:null;
   if(P.shots.length&&!confirm('Start a new project? Unsaved changes in the current one will be lost.'))return false;
   Object.keys(P).forEach(k=>delete P[k]);
   Object.assign(P,{schema:1,name:'my_promo',size:'1080x1920',width:1080,height:1920,fps:30,target:30,preset,music:{bed:'synthwave'},voice:'none',voice_speed:1.0,shots:[]});selectedShot=0;playheadSeconds=0;
@@ -1261,7 +1265,7 @@ $('#home-styles').addEventListener('click',e=>{
 });
 $('#home-templates').addEventListener('click',async e=>{
   const c=e.target.closest('[data-home-template]');if(!c)return;
-  try{const f=c.dataset.homeTemplate;const proj=await api('/api/template/'+encodeURIComponent(f));loadProjectObj(proj,f);openStudio();toast('template loaded — rewrite the copy, then Save');}
+  try{const f=c.dataset.homeTemplate;const proj=await api('/api/template/'+encodeURIComponent(f));const selectedStyle=_stylePresetOverride;if(selectedStyle)proj.preset=selectedStyle;loadProjectObj(proj,f);_stylePresetOverride=selectedStyle;openStudio();toast('template loaded — rewrite the copy, then Save');}
   catch(err){toast('template: '+err.message)}
 });
 
