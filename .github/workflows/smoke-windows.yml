@@ -1,8 +1,10 @@
 name: smoke (windows weekly)
 
-# The shipping platform. Weekly so Windows minutes aren't burned per push;
-# catches interpreter-discovery / ffmpeg-path drift on the real target (audit Bug B).
+# The shipping platform. Weekly + feature-branch validation; catches
+# interpreter-discovery / ffmpeg-path drift on the real target (audit Bug B).
 on:
+  push:
+    branches: [codex/pro-dashboard-editor-01]
   schedule:
     - cron: "0 6 * * 1"   # Monday 06:00 UTC
   workflow_dispatch:
