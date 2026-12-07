@@ -1,0 +1,15 @@
+{
+  "name": "LUXE — editorial restraint",
+  "description": "Elegant typography, warm ivory highlights and restrained gold accents.",
+  "category": "Editorial",
+  "colors": { "bg": "#070707", "white": "#f4efe6", "accent": "#c8a96b", "dim": "#b9b0a2", "panel": "#11100e", "pink": "#d6b77b" },
+  "fonts": { "display": "Syne-Variable.ttf", "body": "Inter-var.ttf", "mono": "JetBrainsMono-var.ttf" },
+  "sizes": { "logo": 142, "h1": 126, "body": 54, "small": 44, "mono": 42, "mono_s": 34, "big": 292 },
+  "tracking": { "logo": 8, "sub": 16 },
+  "panel_alpha": 232,
+  "term_alpha": 242,
+  "grain_points": 0,
+  "camera_zoom_keyframes": [[0.0, 1.0], [15.0, 1.025]],
+  "overscan": 1.0,
+  "xf": 0.0
+}
