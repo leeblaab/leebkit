@@ -389,6 +389,24 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
     <p class="style-note">Changes are saved with this project and applied by the render engine. Use Storyboard preview to inspect the actual frames. All font choices are bundled, free-to-use OFL fonts.</p>
   </details>
 
+  <details class="style-editor" id="composition-editor" open>
+    <summary><span>Shot composition</span><span style="font:9px var(--mono);color:var(--dim)">POSITION · SAFE AREA</span></summary>
+    <div class="style-note" id="composition-target">Adjusting selected shot. These controls change layout anchors, not font sizes or animation timing.</div>
+    <div class="style-grid">
+      <div class="style-field"><label>Headline vertical position</label><input type="range" min="5" max="95" step="1" data-layout-key="title_frac"><output data-layout-output="title_frac"></output></div>
+      <div class="style-field"><label>Accent word position</label><input type="range" min="5" max="95" step="1" data-layout-key="accent_frac"><output data-layout-output="accent_frac"></output></div>
+      <div class="style-field"><label>Subtitle / chip position</label><input type="range" min="5" max="95" step="1" data-layout-key="small_frac"><output data-layout-output="small_frac"></output></div>
+      <div class="style-field"><label>Call-to-action position</label><input type="range" min="5" max="95" step="1" data-layout-key="cta_frac"><output data-layout-output="cta_frac"></output></div>
+      <div class="style-field"><label>Kicker position</label><input type="range" min="5" max="95" step="1" data-layout-key="kicker_frac"><output data-layout-output="kicker_frac"></output></div>
+      <div class="style-field"><label>Large type / burst position</label><input type="range" min="5" max="95" step="1" data-layout-key="burst_frac"><output data-layout-output="burst_frac"></output></div>
+      <div class="style-field"><label>Handle position</label><input type="range" min="5" max="95" step="1" data-layout-key="handle_frac"><output data-layout-output="handle_frac"></output></div>
+      <div class="style-field"><label>Caption lines position</label><input type="range" min="5" max="95" step="1" data-layout-key="caplines_frac"><output data-layout-output="caplines_frac"></output></div>
+      <div class="style-field" style="grid-column:1/-1"><label>Left safe inset</label><input type="range" min="0" max="320" step="2" data-layout-key="left_inset"><output data-layout-output="left_inset"></output></div>
+    </div>
+    <div class="style-actions"><button type="button" id="layout-reset">Reset selected shot</button><button type="button" id="layout-copy">Apply to all shots</button></div>
+    <p class="style-note">Changes are stored per shot. Run Storyboard to inspect the actual rendered composition. The engine enforces safe canvas bounds.</p>
+  </details>
+
     <div class="row"><label>Voice</label><select id="voice"></select><button id="voiceprev" title="Audition this voice (first try takes ~10s — it starts the offline voice engine)" style="padding:0 12px">&#9654;</button></div>
     <div class="row"><label>VO Speed</label><select id="vospeed"><option value="0.8">Slow (0.8&times;)</option><option value="1.0" selected>Normal</option><option value="1.25">Fast (1.25&times;)</option></select></div>
     <div class="row"><label>Music</label><select id="music"></select><button id="musicprev" title="Audition this music bed (8s)" style="padding:0 12px">&#9654;</button></div>
@@ -599,6 +617,7 @@ function renderShots(){
   _motionShot=selectedShot;_animShot=selectedShot;
   renderAnimList();
   renderMotion();
+  paintCompositionControls();
   // s.image is media-relative (upload returns "uploads/x.png"); the file
   // mount is /media, and old saved projects may still carry a "media/"
   // prefix — strip it so the thumb survives both. (live-test bug #1:
@@ -660,7 +679,7 @@ function fmtTime(v){const n=Math.max(0,Number(v)||0),m=Math.floor(n/60),sec=n-m*
 function selectShot(i,scroll=true){
   if(!P.shots.length){selectedShot=0;renderTimeline();return}
   selectedShot=Math.max(0,Math.min(P.shots.length-1,i));
-  _motionShot=selectedShot;_animShot=selectedShot;renderAnimList();renderMotion();
+  _motionShot=selectedShot;_animShot=selectedShot;renderAnimList();renderMotion();paintCompositionControls();
   playheadSeconds=P.shots.slice(0,selectedShot).reduce((a,x)=>a+(+x.t||0),0);
   $$('.card').forEach((c,j)=>c.classList.toggle('timeline-active',j===selectedShot));
   renderTimeline();
@@ -1168,6 +1187,49 @@ $('#projfile').onchange=async e=>{
   catch(err){toast('load: '+err.message)}
   e.target.value='';
 };
+const LAYOUT_BASE={title_frac:.38,accent_frac:.415,small_frac:.615,cta_frac:.545,kicker_frac:.30,burst_frac:.44,handle_frac:.73,caplines_frac:.60};
+function layoutInsetMax(){
+  const [w,h]=String(P.size||'1080x1920').split('x').map(Number);
+  return Math.max(0,Math.floor(Math.min(w||1080,h||1920)*.25));
+}
+function layoutInsetBase(){
+  const [w,h]=String(P.size||'1080x1920').split('x').map(Number);
+  return Math.round(80*Math.min(w||1080,h||1920)/1920);
+}
+function paintCompositionControls(){
+  const shot=P.shots[selectedShot],layout=(shot&&shot.layout)||{};
+  $('#composition-target').textContent=shot?'Editing shot '+(selectedShot+1)+' of '+P.shots.length+' · changes affect this shot only.':'Add a shot to enable composition controls.';
+  document.querySelectorAll('[data-layout-key]').forEach(el=>{
+    const key=el.dataset.layoutKey;
+    const base=key==='left_inset'?layoutInsetBase():LAYOUT_BASE[key];
+    const value=layout[key]!==undefined?layout[key]:base;
+    el.max=key==='left_inset'?layoutInsetMax():95;
+    el.value=key.endsWith('_frac')?Math.round(value*100):Math.min(+el.max,value);
+    const out=document.querySelector('[data-layout-output="'+key+'"]');
+    if(out)out.textContent=key==='left_inset'?el.value+' px':el.value+'%';
+    el.disabled=!shot;
+  });
+  $('#layout-reset').disabled=!shot;
+  $('#layout-copy').disabled=!shot||P.shots.length<2;
+}
+function updateLayoutToken(el){
+  const shot=P.shots[selectedShot];if(!shot)return;
+  const key=el.dataset.layoutKey;
+  if(!shot.layout)shot.layout={};
+  const value=key==='left_inset'?Number(el.value):Number(el.value)/100;
+  const base=key==='left_inset'?layoutInsetBase():LAYOUT_BASE[key];
+  if(Math.abs(value-base)<0.0001)delete shot.layout[key];else shot.layout[key]=value;
+  if(!Object.keys(shot.layout).length)delete shot.layout;
+  const out=document.querySelector('[data-layout-output="'+key+'"]');
+  if(out)out.textContent=key==='left_inset'?el.value+' px':el.value+'%';
+}
+document.querySelectorAll('#composition-editor [data-layout-key]').forEach(el=>{
+  el.addEventListener('input',()=>updateLayoutToken(el));
+  el.addEventListener('change',()=>updateLayoutToken(el));
+});
+$('#layout-reset').onclick=()=>{const shot=P.shots[selectedShot];if(shot){delete shot.layout;paintCompositionControls();toast('shot composition reset')}};
+$('#layout-copy').onclick=()=>{const shot=P.shots[selectedShot];if(!shot)return;P.shots.forEach((s,i)=>{if(i===selectedShot)return;if(shot.layout)s.layout=JSON.parse(JSON.stringify(shot.layout));else delete s.layout});toast('composition applied to all shots')};
+
 function styleBaseValue(section,key){
   const base=(META&&META.preset_details&&META.preset_details[P.preset])||{};
   if(section==='weights')return (base.font_weights||{})[key]??({display:800,body:700,mono:700}[key]);
@@ -1217,7 +1279,7 @@ function hydrateControls(){
   opt($('#music'),(P.music&&P.music.bed)||'none');
   $('#bpm').value=P.bpm??'';bpmHint();
   $('#targetslider').value=P.target;$('#targetval').textContent=P.target+'s';$('#target').textContent=(+P.target).toFixed(1)+'s';
-  renderShots();renderAnimList();updateTotals();loadGallery();
+  renderShots();renderAnimList();updateTotals();paintCompositionControls();loadGallery();
 }
 // C4e (Yasser live test): after loading a project there was no way back to a
 // blank one short of restarting the server. Same in-place mutation as load;
