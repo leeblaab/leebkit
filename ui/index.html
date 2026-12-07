@@ -549,9 +549,9 @@ function renderShots(){
       <button data-up="${i}" style="padding:4px 8px">↑</button><button data-dn="${i}" style="padding:4px 8px">↓</button></div>
   </div>`).join('');
   updateTotals();
-  $$$('.card').forEach((c,i)=>c.classList.toggle('timeline-active',i===selectedShot));
+  $$('.card').forEach((c,i)=>c.classList.toggle('timeline-active',i===selectedShot));
   renderTimeline();
-  $$$('.card').forEach(c=>{c.addEventListener('click',e=>{if(e.target.closest('button,input,textarea,select'))return;selectShot(+c.dataset.i,false)});c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.i);c.classList.add('dragging')};
+  $$('.card').forEach(c=>{c.addEventListener('click',e=>{if(e.target.closest('button,input,textarea,select'))return;selectShot(+c.dataset.i,false)});c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.i);c.classList.add('dragging')};
     c.ondragend=()=>c.classList.remove('dragging');
     c.ondragover=e=>e.preventDefault();
     c.ondrop=async e=>{e.preventDefault();e.stopPropagation();
@@ -574,9 +574,9 @@ function selectShot(i,scroll=true){
   selectedShot=Math.max(0,Math.min(P.shots.length-1,i));
   _motionShot=selectedShot;_animShot=selectedShot;renderAnimList();renderMotion();
   playheadSeconds=P.shots.slice(0,selectedShot).reduce((a,x)=>a+(+x.t||0),0);
-  $$$('.card').forEach((c,j)=>c.classList.toggle('timeline-active',j===selectedShot));
+  $$('.card').forEach((c,j)=>c.classList.toggle('timeline-active',j===selectedShot));
   renderTimeline();
-  if(scroll){const card=$$$('.card')[selectedShot];if(card)card.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  if(scroll){const card=$$('.card')[selectedShot];if(card)card.scrollIntoView({behavior:'smooth',block:'nearest'});}
 }
 function renderTimeline(){
   const track=$('#timeline-track');if(!track)return;
