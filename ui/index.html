@@ -593,7 +593,7 @@ function renderTimeline(){
       const thumb=gen?'':'<img src="/media/'+esc(String(sh.image||'').replace(/^media\\//,''))+'" alt="">';
       return '<div class="timeline-block '+(i===selectedShot?'selected':'')+'" draggable="true" data-timeline-shot="'+i+'" style="width:'+w+'px"><div class="timeline-art">'+thumb+'</div><span class="timeline-index">'+String(i+1).padStart(2,'0')+'</span><span class="timeline-kind">'+(gen?'GENERATED':'IMAGE')+'</span><span class="timeline-name">'+esc(label)+'</span><span class="timeline-duration">'+(+sh.t||0).toFixed(1)+' SEC</span></div>';
     }).join('');
-    $PLACEHOLDER$(el=>{
+    $$('#timeline-track [data-timeline-shot]').forEach(el=>{
       el.addEventListener('click',()=>selectShot(+el.dataset.timelineShot));
       el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',el.dataset.timelineShot);e.dataTransfer.effectAllowed='move';el.classList.add('dragging')});
       el.addEventListener('dragend',()=>el.classList.remove('dragging'));
