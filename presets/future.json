@@ -1,0 +1,15 @@
+{
+  "name": "FUTURE — signal distortion",
+  "description": "High-energy red typography, dark technical surfaces and sharp contrast.",
+  "category": "Experimental",
+  "colors": { "bg": "#030407", "white": "#f4f5f7", "accent": "#ff2448", "dim": "#9ca4b2", "panel": "#0b0d13", "pink": "#ff315d", "cyan": "#61e8ff" },
+  "fonts": { "display": "Anton-Regular.ttf", "body": "Sora-Variable.ttf", "mono": "JetBrainsMono-var.ttf" },
+  "sizes": { "logo": 170, "h1": 154, "body": 54, "small": 44, "mono": 46, "mono_s": 36, "big": 330 },
+  "tracking": { "logo": 3, "sub": 12 },
+  "panel_alpha": 220,
+  "term_alpha": 238,
+  "grain_points": 0,
+  "camera_zoom_keyframes": [[0.0, 1.0], [7.5, 1.035], [15.0, 1.0]],
+  "overscan": 1.0,
+  "xf": 0.0
+}

@@ -60,6 +60,10 @@ PREVIEW_DIR = os.path.join(ROOT, "output", "_previews")
 VOPREV_DIR = os.path.join(ROOT, "output", "_voprev")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 os.makedirs(PROJECTS_DIR, exist_ok=True)
+# Fresh clones have no gitignored output/ directory. Create it before mounting
+# StaticFiles so the server starts without a manual first-run workaround.
+OUTPUT_DIR = os.path.join(ROOT, "output")
+os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 PREVIEW_MAX = 200   # prune preview caches (audit #7: they grew forever)
 
@@ -98,6 +102,7 @@ def _proj_engine(proj):
 def meta():
     presets = [{"id": f[:-5], "label": load_preset(f).get("name", f[:-5])}
                for f in sorted(os.listdir(os.path.join(ROOT, "presets"))) if f.endswith(".json")]
+    preset_details = {p["id"]: load_preset(p["id"]) for p in presets}
     # C4e obs #2 (Yasser): the dropdown showed raw ids/file names — pass the
     # friendly label from scan_music through to the UI.
     music = [{"id": m if isinstance(m, str) else m["id"],
@@ -106,7 +111,7 @@ def meta():
              for m in (A.scan_music() or ["synthwave", "pulse"])
              for m in [dict(m) if isinstance(m, dict) else {"id": m}]]
     return {"app": APP_MARKER,   # B4c: start.bat identity probe (UI ignores it)
-            "presets": presets, "music": music, "voices": A.list_voices(),
+            "presets": presets, "preset_details": preset_details, "music": music, "voices": A.list_voices(),
             # v1.36 obs #2: ship each generator preset's designed palette so the
             # UI picker can show colour chips — the user could not tell what a
             # gen shot would look like before rendering it.
@@ -777,7 +782,7 @@ async def progress(ws: WebSocket):
 # ---------------------------------------------------------------- static UI
 app.mount("/assets", StaticFiles(directory=os.path.join(ROOT, "assets")), name="assets")
 app.mount("/media", StaticFiles(directory=os.path.join(ROOT, "media")), name="media")
-app.mount("/output", StaticFiles(directory=os.path.join(ROOT, "output")), name="output")
+app.mount("/output", StaticFiles(directory=OUTPUT_DIR), name="output")
 os.makedirs(os.path.join(ROOT, "music"), exist_ok=True)  # fresh install has no music/ — mounting a missing dir crashed startup
 app.mount("/music", StaticFiles(directory=os.path.join(ROOT, "music")), name="music")
 

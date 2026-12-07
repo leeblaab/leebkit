@@ -1,8 +1,10 @@
 name: smoke (windows weekly)
 
-# The shipping platform. Weekly so Windows minutes aren't burned per push;
-# catches interpreter-discovery / ffmpeg-path drift on the real target (audit Bug B).
+# The shipping platform. Weekly + feature-branch validation; catches
+# interpreter-discovery / ffmpeg-path drift on the real target (audit Bug B).
 on:
+  push:
+    branches: [codex/pro-dashboard-editor-01]
   schedule:
     - cron: "0 6 * * 1"   # Monday 06:00 UTC
   workflow_dispatch:
@@ -19,6 +21,12 @@ jobs:
         run: choco install ffmpeg -y
       - name: Install deps
         run: pip install -r requirements.txt
+      - name: Visual styles + bundled font license checks
+        run: python tests/test_style_presets.py
+      - name: Project style override unit tests
+        run: python -m unittest discover -s tests -p test_style_overrides.py
+      - name: Per-shot composition layout tests
+        run: python -m unittest discover -s tests -p test_layout_overrides.py
       - name: Smoke test (headless render + ffprobe gate)
         shell: cmd
         run: python scripts/smoke_test.py

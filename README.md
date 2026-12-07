@@ -1,3 +1,4 @@
+
 # LEEBKIT — by LEEBLAAB
 
 **Kinetic promo videos. No cloud. No API. No subscription.**
@@ -32,9 +33,11 @@ stills (Ken Burns), kinetic text, transitions, voiceover and music with auto-duc
 rendered entirely on your machine by Python + ffmpeg. Double-click `start.bat`, open the
 webUI, get an MP4.
 
-**Status: v1.6 — November 2026.** Everything listed below is built and in daily use.
+**Status: v1.6 + Visual Style Gallery foundation.** The editor now includes four new art-directed looks: LUXE, FUTURE, EDITORIAL and BRUTAL. They are selectable from the Home dashboard and remain compatible with the existing template and rendering pipeline.
 Full 47s v1.5 release video (voiceover + music, all real photos):
-`https://github.com/leeblaab/leebkit/releases/download/v1.5/release_v15.mp4`
+
+https://github.com/user-attachments/assets/615afa7e-9174-495b-89d9-3cbe689b2c13
+
 (project JSON: `samples/release_v15.json`, reproducible with the one command below).
 v1.5 adds: **caption placement** — `place: top|middle|bottom` or an explicit
 `y:` fraction on kinetic captions (burst/slam_v2/pump/wipe/trackin/kicker/small/cta/
@@ -68,7 +71,7 @@ hardening (all project-supplied image paths are confined to `media/`, absolute/t
 rejected, 32MB upload cap + magic-byte sniff), missing-image abort instead of black frames,
 one-click `LEEBKIT-setup.bat`, and this README's benchmark block. Project JSON image paths
 are relative to `media/` from v1.2 on (e.g. `"uploads/x.png"`).
-License: AGPL-3.0-only (code) — presets and commercial content packs stay proprietary to LEEBLAAB.
+License: AGPL-3.0-only (code) — presets and commercial content packs stay proprietary to LEEBLAAB. Bundled media licenses are tracked separately in `ASSET_LICENSES.md`.
 
 ---
 
@@ -92,9 +95,7 @@ same project JSON you'd get from `samples/promo_v12.json`:
 - **Storyboard** — one instant frame per shot to check composition before rendering;
   plus pre-render red-flag checks: VO longer than its shot window, caption wider than
   safe width at the chosen font, empty image slot.
-- **Voiceover** — local Piper TTS (offline neural voices, ~170MB one-time download via
-  `setup_vo.bat`, SHA256-verified), per-line preview (~1s), "no VO" option; auto-fit
-  durations when VO runs long.
+- **Voiceover** — optional local Piper TTS 1.8.0 (GPL-3.0-or-later, installed separately; offline neural voices; "no VO" remains the default). The installer offers only the Kristin public-domain-source voice and Alba CC BY 4.0 voice, and keeps each model card beside its download. License details and attribution: `vo/ATTRIBUTIONS.md`.
 - **Music** — procedural soundtrack generator (numpy synthwave bed — no audio files
   shipped) + your own MP3/WAV beds in `music/`; automatic ducking under VO (~45%, 0.12s ramps).
 - **Terminal-bar shot type** — a fake terminal scene whose progress bar animates 0→100%
@@ -102,8 +103,7 @@ same project JSON you'd get from `samples/promo_v12.json`:
 - **Title auto-wrap** — big display titles AND small caption/sub lines measure themselves and
   wrap/scale to stay inside the frame; hard cuts render cleanly with zero overlay bleed
   between shots.
-- **Presets** — seven looks: `leebdark` (LEEBLAAB house style), `neonlight`, `volt`,
-  `signal`, `chrome`, `onyx`, plus format variants; all JSON hand-editable. `drafts/`
+- **Presets** — existing house/technical looks plus four Visual Style Gallery identities: `luxe`, `future`, `editorial`, `brutal`. All are JSON-driven and use bundled OFL fonts. `ASSET_LICENSES.md` records font/music provenance. `drafts/`
   ships working template projects showing every kinetic kind in action.
 - **Render queue** — background job, live frame-counter progress over websocket; every
   render ends with an ffprobe both-streams duration gate, so a mux desync fails loudly.
@@ -114,6 +114,33 @@ same project JSON you'd get from `samples/promo_v12.json`:
   a missing shot image aborts the render with a clear error instead of black frames.
 - **Projects are files** — one human-readable JSON per promo in `projects/` (`"schema": 1`;
   old project files stay loadable forever). No database.
+
+## Per-shot composition
+
+The Studio Project panel exposes safe per-shot layout controls for the headline,
+accent word, subtitle/chip, call-to-action, kicker, burst typography, handle,
+caption lines, and left safe inset. Changes are stored on each shot in its
+existing `layout` object, so they remain local to that shot and survive
+project save/load. **Apply to all** copies the selected shot's composition;
+**Reset shot** removes its overrides. **Preview frames** runs the actual
+storyboard renderer so the user can inspect the resulting compositions.
+
+Only supported layout anchors and bounded safe-area values are accepted by the
+engine. Font sizes, motion constants, and arbitrary layout keys cannot be
+overridden through shot JSON.
+
+## Visual style customization
+
+The Studio Project panel includes **Customize this style** controls for the
+display/body/mono font families, variable-font weight, headline/body size,
+tracking, and the core palette. Overrides are stored inside each schema-1
+project as `style_custom`; the renderer merges them over the selected preset.
+Only bundled font files, approved color keys, and bounded numeric values are
+accepted. Reset Style removes project overrides and restores the preset.
+
+The storyboard preview button uses the actual frame renderer, rather than a
+CSS-only mockup. Style overrides are preserved when saving, reopening, or
+exporting a project.
 
 ## Use LEEBKIT with ChatGPT / Claude
 
@@ -129,10 +156,10 @@ terms, and every unknown value in the JSON fails loudly at save time with the ex
 Write me a LEEBKIT promo project as a single JSON object — no markdown fences, no commentary.
 Contract:
 
-- Top level: `"schema": 1` (exactly), `"name"`, `"preset"` (one of `leebdark`, `neonlight`, `volt`, `signal`, `chrome`, `onyx`),
+- Top level: `"schema": 1` (exactly), `"name"`, `"preset"` (one of `leebdark`, `neonlight`, `volt`, `signal`, `chrome`, `onyx`, `luxe`, `future`, `editorial`, `brutal`),
   `"size"` (`"720x1280"`, `"1080x1920"` or `"1440x2560"` for vertical; square/landscape like
   `"1080x1080"`, `"1920x1080"` also fine), `"target"` (total seconds, e.g. 30.0), `"fps"` (24 or 30).
-- Optional voiceover: `"voice"` (e.g. `"en_US-lessac-medium"`) and `"vo_lines"`:
+- Optional voiceover: `"voice"` (e.g. `"en_US-kristin-medium"` or `"en_GB-alba-medium"`) and `"vo_lines"`:
   `[{"shot": <shot index>, "offset": <seconds into that shot>, "text": "..."}]`. Keep each line
   short enough to speak inside its shot (roughly 3 words/second).
 - Optional music: `"music": {"mode": "procedural", "bed": "<bed>"}` where bed is one of

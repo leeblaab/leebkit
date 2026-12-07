@@ -4,43 +4,45 @@
 <meta charset="utf-8">
 <title>LEEBKIT by LEEBLAAB</title>
 <style>
+@font-face{font-family:'Anton';src:url('/assets/fonts/Anton-Regular.ttf')}
 @font-face{font-family:'Archivo Black';src:url('/assets/fonts/ArchivoBlack-Regular.ttf')}
+@font-face{font-family:'Bebas Neue';src:url('/assets/fonts/BebasNeue-Regular.ttf')}
+@font-face{font-family:'Oswald';src:url('/assets/fonts/Oswald-Variable.ttf') format('truetype-variations');font-weight:200 700}
+@font-face{font-family:'Sora';src:url('/assets/fonts/Sora-Variable.ttf') format('truetype-variations');font-weight:100 900}
+@font-face{font-family:'Syne';src:url('/assets/fonts/Syne-Variable.ttf') format('truetype-variations');font-weight:400 800}
 @font-face{font-family:'Inter';src:url('/assets/fonts/Inter-var.ttf') format('truetype-variations');font-weight:100 900}
 @font-face{font-family:'JetBrains Mono';src:url('/assets/fonts/JetBrainsMono-var.ttf') format('truetype-variations');font-weight:100 800}
-:root{--bg:#0a0f0f;--panel:#141a1a;--panel2:#1c2626;--line:#2a3838;--txt:#f0f5f5;--dim:#94a8a8;
---acc:#14b8a6;--acc2:#06b6d4;--err:#ef4444;--ok:#10b981;--warn:#fbbf24;--mono:'JetBrains Mono',monospace}
+:root{--bg:#0a0a0e;--panel:#12121a;--panel2:#181824;--line:#23233a;--txt:#e8e8f0;--dim:#8a8aa0;
+--acc:#00e5ff;--acc2:#00b8cc;--err:#ff5060;--ok:#3ddc84;--mono:'JetBrains Mono',monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;font-size:14px;min-height:100vh}
-header{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:50}
-.logo{font-family:'Archivo Black';font-size:18px;letter-spacing:.02em}
+header{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:50}
+.logo{font-family:'Archivo Black';font-size:20px;letter-spacing:.04em}
 .logo b{color:var(--acc)}
 .brand-sub{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.18em;text-transform:uppercase}
 header .spacer{flex:1}
-button{font-family:'Inter';background:var(--panel2);color:var(--txt);border:1px solid var(--line);
-padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
-button:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-1px)}
-button.primary{background:var(--acc);color:#001318;border-color:var(--acc);font-weight:600}
-button.primary:hover{background:#4df0ff;color:#001318;transform:translateY(-1px)}
+button{font-family:'Archivo Black';background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+padding:9px 16px;border-radius:4px;cursor:pointer;font-size:13px;letter-spacing:.03em;transition:all .15s}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button.primary{background:var(--acc);color:#001318;border-color:var(--acc)}
+button.primary:hover{background:#4df0ff;color:#001318}
 button:disabled{opacity:.35;cursor:not-allowed}
 kbd{font-family:var(--mono);font-size:10px;background:rgba(0,0,0,.4);padding:2px 6px;border-radius:3px;margin-left:8px}
-main{display:grid;grid-template-columns:320px minmax(0,1fr) 340px;gap:16px;padding:16px 24px;width:100%;margin:0}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
-.panel h3{font-family:'Archivo Black';font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+main{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:20px;padding:20px 24px;width:100%;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.panel h3{font-family:'Archivo Black';font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
 /* drop zone */
-#drop{border:2px dashed var(--line);border-radius:10px;padding:32px;text-align:center;color:var(--dim);cursor:pointer;transition:all .2s;background:rgba(20,184,166,.02)}
-#drop:hover{border-color:var(--acc);color:var(--acc);background:rgba(20,184,166,.05)}
-#drop.hot{border-color:var(--acc);color:var(--acc);background:rgba(20,184,166,.08);animation:pulse 1.5s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+#drop{border:2px dashed var(--line);border-radius:8px;padding:26px;text-align:center;color:var(--dim);cursor:pointer;transition:all .2s}
+#drop.hot{border-color:var(--acc);color:var(--acc);background:rgba(0,229,255,.05)}
 /* shot cards */
 #shots{display:flex;flex-direction:column;gap:10px;margin-top:14px}
-.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;
-grid-template-columns:auto 120px 1fr auto;gap:14px;align-items:start;cursor:grab;transition:all .15s}
-.card:hover{border-color:#3a4848;transform:translateY(-1px)}
-.card.selected{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc), 0 4px 16px rgba(20,184,166,.25)}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;
+grid-template-columns:auto 96px 1fr auto;gap:12px;align-items:start;cursor:grab;transition:border-color .15s}
+.card:hover{border-color:#34345a}
 .card.dragging{opacity:.4}
 .card.flagged{border-color:var(--err)}
 .grip{font-family:var(--mono);color:var(--dim);padding-top:6px;user-select:none}
-.thumbwrap{position:relative;width:120px;height:213px;border-radius:8px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.thumbwrap{position:relative;width:96px;height:170px;border-radius:4px;overflow:hidden;background:#000;border:1px solid var(--line)}
 .thumbwrap img{width:100%;height:100%;object-fit:cover}
 .thumbwrap .rm{position:absolute;top:0;right:0;width:34px;height:34px;display:flex;align-items:center;
 justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-size:19px;line-height:1;cursor:pointer;
@@ -49,8 +51,8 @@ border-bottom-left-radius:6px;z-index:5;-webkit-app-region:no-drag}
 .card:hover .rm{background:rgba(255,80,96,.75)}
 .thumbwrap.drophot{outline:2px dashed var(--acc);outline-offset:-2px}
 .fields label{display:block;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin:8px 0 3px}
-.fields input,.fields textarea,.fields select{width:100%;background:#0c1212;border:1px solid var(--line);color:var(--txt);
-border-radius:6px;padding:7px 10px;font-family:'Inter';font-size:13px;transition:border-color .15s}
+.fields input,.fields textarea,.fields select{width:100%;background:#0c0c14;border:1px solid var(--line);color:var(--txt);
+border-radius:4px;padding:7px 9px;font-family:'Inter';font-size:13px}
 .fields textarea{resize:vertical;min-height:40px}
 .fields input:focus,.fields textarea:focus{outline:none;border-color:var(--acc)}
 .durchips{display:flex;gap:6px;margin-top:8px}
@@ -64,8 +66,8 @@ button.durchip.on{background:var(--acc);color:#001318;border-color:var(--acc)}
 .rail{display:flex;flex-direction:column;gap:16px}
 .row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .row label{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;width:74px}
-.row select,.row input[type=number]{flex:1;min-width:0;background:#0c1212;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:7px 10px;font-size:13px}
-#animlist .abox{display:flex;align-items:center;gap:8px;background:#0c1212;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-family:var(--mono);font-size:11.5px}
+.row select,.row input[type=number]{flex:1;min-width:0;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px;font-size:13px}
+#animlist .abox{display:flex;align-items:center;gap:8px;background:#0c0c14;border:1px solid var(--line);border-radius:4px;padding:6px 9px;font-family:var(--mono);font-size:11.5px}
 #animlist .abox b{color:var(--acc);font-weight:600}
 #animlist .abox span{flex:1;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #animlist .abox i{cursor:pointer;color:var(--dim);font-style:normal;padding:0 4px}
@@ -81,7 +83,7 @@ button.durchip.on{background:var(--acc);color:#001318;border-color:var(--acc)}
 #stripwrap img{max-width:100%;border-radius:4px;border:1px solid var(--line)}
 /* progress */
 #prog{display:none;margin-top:12px}
-.bar{height:6px;background:#0c1212;border-radius:3px;overflow:hidden;border:1px solid var(--line)}
+.bar{height:6px;background:#0c0c14;border-radius:3px;overflow:hidden;border:1px solid var(--line)}
 .bar i{display:block;height:100%;background:var(--acc);width:0%;transition:width .3s}
 .pstate{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:6px}
 #outputs{display:flex;flex-direction:column;gap:8px}
@@ -105,154 +107,335 @@ font-size:10px;color:var(--ok);background:rgba(0,0,0,.55);padding:2px 6px;border
 /* v1.36 obs #2: generator look picker — animated thumb per preset, palette
    gradient as the pre-fetch fallback so colours are visible even cold */
 .genpick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-.genpick button{position:relative;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;width:52px;background:#0c1212;text-align:left}
+.genpick button{position:relative;padding:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;width:52px;background:#0c0c14;text-align:left}
 .genpick button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .genpick img,.genpick .gpal{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
 .genpick .gnm{display:block;font-family:var(--mono);font-size:8.5px;line-height:1.2;padding:2px 3px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .genpick button.on .gnm{color:var(--acc)}
 /* ---- v1.4 C4b templates gallery (left rail, below Animations) ---- */
 #tplgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
-.tcard{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;
-transition:all .15s;display:flex;flex-direction:column;gap:8px}
-.tcard:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 4px 12px rgba(20,184,166,.2)}
-.tpal{display:block;width:100%;aspect-ratio:9/16;border-radius:6px}
-.tmeta{font-family:'Inter';font-size:12px;color:var(--txt);line-height:1.35;text-align:center;font-weight:500}
-.tsub{font-family:var(--mono);font-size:10px;color:var(--dim);text-align:center;margin-top:-4px}
-/* ---- v2.0 UI restyle: left rail tab bar ---- */
-#lefttabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
-#lefttabs button{flex:1;padding:10px 16px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;
-color:var(--dim);font-family:'Inter';font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
-#lefttabs button:hover{border-color:var(--acc);color:var(--txt)}
-#lefttabs button.on{background:var(--acc);color:#001318;border-color:var(--acc);font-weight:600}
-.lefttabpanel{display:none}
-.lefttabpanel.active{display:block}
+.tcard{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px;cursor:pointer;
+transition:border-color .15s;display:flex;flex-direction:column;gap:7px}
+.tcard:hover{border-color:var(--acc)}
+.tpal{display:block;width:100%;aspect-ratio:9/16;border-radius:4px}
+.tmeta{font-family:var(--mono);font-size:11px;color:var(--txt);line-height:1.35;text-align:center}
+.tsub{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-align:center;margin-top:-3px}
 @media(max-width:1100px){main{grid-template-columns:1fr}}
-/* ---- v2.0 UI restyle: center stage (preview player + timeline + shot cards) ---- */
-.centerstage{display:flex;flex-direction:column;gap:16px}
-/* preview player */
-#pvplayer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
-#pvcanvas{width:100%;aspect-ratio:9/16;max-height:400px;background:#000;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--dim);font-family:var(--mono);font-size:12px;overflow:hidden}
-#pvcanvas img{width:100%;height:100%;object-fit:contain}
-#pvcontrols{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;color:var(--dim)}
-#pvplaybtn{padding:8px 16px;background:var(--acc);color:#001318;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;transition:all .15s}
-#pvplaybtn:hover{background:#4df0ff;transform:translateY(-1px)}
-#pvscrub{flex:1;height:6px;background:#0c1212;border-radius:3px;border:1px solid var(--line);overflow:hidden;cursor:pointer}
-#pvscrubfill{display:block;height:100%;background:var(--acc);width:0%;transition:width .1s linear}
-#pvtimecode{font-family:var(--mono);font-size:12px;color:var(--acc);min-width:56px;text-align:right}
-/* timeline strip */
-#tlwrap{margin-top:14px}
-.tlhead{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
-.tlhead .tltot{margin-left:auto;color:var(--acc);letter-spacing:0}
-#tlstrip{display:flex;gap:6px;min-height:80px;padding:10px;background:#0c1212;border-radius:8px}
-#tlruler{display:flex;gap:4px;margin-bottom:6px;font-family:var(--mono);font-size:10px;color:var(--dim)}
-.tltick{flex:1 1 26px;display:flex;align-items:center;justify-content:center;padding:4px 0;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-.tltick span{font-size:9px}
-.tlblock{position:relative;background:var(--panel2);border:2px solid var(--line);border-radius:8px;
-height:80px;min-width:40px;display:flex;align-items:center;padding:8px 10px;cursor:pointer;user-select:none;
-transition:all .15s;overflow:hidden}
-.tlblock:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 4px 12px rgba(20,184,166,.2)}
-.tlblock.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc), 0 4px 16px rgba(20,184,166,.3)}
-.tlblock.dragging{opacity:.4}
-.tlblock.droptarget{outline:2px dashed var(--acc);outline-offset:-2px}
-.tlblock.over{border-color:var(--err)}
-.tlbnum{font-family:var(--mono);font-size:10px;color:var(--dim)}
-.tlbdur{position:absolute;bottom:5px;right:7px;font-family:var(--mono);font-size:10.5px;color:var(--acc)}
-.tlbgrip{position:absolute;top:0;right:0;width:9px;height:100%;cursor:ew-resize;background:rgba(255,255,255,.06)}
-.tlblock:hover .tlbgrip{background:var(--acc)}
-#tldraft{margin-top:8px}
-#tldraft img{max-width:100%;max-height:420px;border-radius:4px;border:1px solid var(--line);display:block}
-.tlsub{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:6px}
+
+/* LEEBKIT Studio refresh — Home + Studio shell. Engine/API untouched. */
+:root{--bg:#090b10;--panel:#111722;--panel2:#172130;--line:#263447;--txt:#edf3fa;--dim:#8d9bad;--acc:#69d8f2;--acc2:#39b9dc;--ok:#8bdda9;--warm:#f2b66d;--mono:'JetBrains Mono',monospace}
+body{background:radial-gradient(ellipse at 50% -20%,#16283a 0%,#090b10 48%);color:var(--txt)}
+header{padding:12px 22px;background:rgba(9,11,16,.94);backdrop-filter:blur(16px);border-bottom:1px solid #263447}
+.logo{font-size:19px;letter-spacing:.08em}.brand-sub{letter-spacing:.12em}
+button{font-family:'Inter',sans-serif;font-weight:650;border-radius:7px;padding:9px 14px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#07131a}
+button:hover{transform:translateY(-1px)}
+main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 20px;max-width:1800px;margin:0 auto;align-items:start}
+.panel{background:linear-gradient(160deg,rgba(20,29,42,.98),rgba(14,20,30,.98));border:1px solid var(--line);border-radius:11px;padding:15px;box-shadow:0 12px 30px rgba(0,0,0,.13)}
+.panel h3{font-family:'Inter',sans-serif;font-size:11px;font-weight:750;letter-spacing:.13em;color:#a9b8ca}
+.card,.acard,.tcard{border-radius:9px}.card{background:#121d2a;border-color:#2a3a4e;padding:11px}
+.fields input,.fields textarea,.fields select,.row select,.row input[type=number]{background:#0b111a;border-color:#2b3a4e;border-radius:7px}
+#drop{border-radius:10px;background:rgba(105,216,242,.025);padding:30px}
+.thumbwrap{border-radius:7px}.tcard{background:#121d2a;border-color:#2a3a4e}
+.acard{background:#121d2a;border-color:#2a3a4e}
+#animgrid{gap:8px}
+#totals{font-size:25px}
+#studio-view[hidden],#home-view[hidden]{display:none!important}
+#studio-nav{display:flex;align-items:center;gap:8px}
+#home-nav{font-family:'Inter',sans-serif;font-weight:700}
+#studio-title{font-size:12px;color:var(--dim);font-weight:600;margin-left:8px}
+.local-status{display:inline-flex;align-items:center;gap:7px;margin-left:10px;padding:6px 9px;border:1px solid #2b4052;border-radius:999px;color:#9fb4c6;font:9px var(--mono);letter-spacing:.1em;white-space:nowrap}.local-status i{width:6px;height:6px;border-radius:50%;background:#77d9a2;box-shadow:0 0 8px rgba(119,217,162,.55)}
+@media(max-width:800px){.local-status{display:none}#studio-title{display:none}}
+#studio-intro{max-width:1800px;margin:14px auto 0;padding:0 20px;display:flex;align-items:center;gap:12px}
+#studio-intro .crumb{font:11px var(--mono);color:var(--acc);letter-spacing:.12em;text-transform:uppercase}
+#studio-intro .hint{font-size:12px;color:var(--dim)}
+/* Home dashboard */
+#home-view{max-width:1500px;margin:0 auto;padding:42px 34px 64px}
+.home-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:32px}
+.home-eyebrow{font:11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+.home-title{font-size:clamp(30px,4vw,48px);letter-spacing:-.045em;line-height:1.04;font-weight:760}
+.home-copy{color:var(--dim);font-size:14px;margin-top:12px;max-width:560px;line-height:1.65}
+.home-actions{display:flex;gap:10px;flex-wrap:wrap}
+.home-primary{padding:12px 18px!important;background:var(--acc)!important;color:#07131a!important;border:1px solid var(--acc)!important}
+.home-secondary{padding:12px 18px!important;background:#172130!important;border:1px solid #34465c!important}
+.home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:30px}
+.home-stat{background:linear-gradient(145deg,#141e2c,#101722);border:1px solid #29394d;border-radius:11px;padding:17px 19px}
+.home-stat .k{font:10px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.home-stat .v{font-size:26px;font-weight:750;letter-spacing:-.03em;margin-top:8px}
+.home-section{margin-top:28px}
+.home-section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.home-section-head h2{font-size:15px;font-weight:750;letter-spacing:-.01em}
+.home-section-head span{font:10px var(--mono);color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.home-refresh{font:10px var(--mono)!important;letter-spacing:.08em;padding:6px 9px!important;border:1px solid #34485d!important;background:#142131!important;color:#b9d3e3!important}.home-refresh:hover{border-color:var(--acc)!important;color:var(--acc)!important}
+.home-projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.home-card{min-width:0;border:1px solid #29394d;background:linear-gradient(155deg,#151f2d,#101722);border-radius:11px;padding:16px;cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
+.home-card:hover{transform:translateY(-3px);border-color:#5abbd5;background:#172536}
+.home-card .project-mark{height:88px;border-radius:7px;background:linear-gradient(135deg,#19364b,#172033 55%,#28334c);display:flex;align-items:center;justify-content:center;font-size:26px;color:#8be3f4;margin-bottom:14px}
+.home-card .project-name{font-weight:720;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-card .project-meta{font:10px var(--mono);color:var(--dim);margin-top:7px}
+.home-card .project-open{font-size:11px;color:var(--acc);margin-top:15px;font-weight:700}
+.home-empty{border:1px dashed #34465a;border-radius:11px;padding:24px;color:var(--dim);font-size:13px;line-height:1.6}
+.home-template-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.home-template{min-width:0;border:1px solid #29394d;border-radius:10px;background:#121c29;padding:10px;cursor:pointer;text-align:left;transition:border-color .16s,transform .16s,box-shadow .16s}
+.home-template:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.home-template .swatch{height:132px;border-radius:7px;margin-bottom:11px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:12px;background:#080808;color:#f4efe6}
+.home-template .swatch:before{content:"";position:absolute;inset:12% 7%;border:1px solid currentColor;opacity:.22;transform:skew(-12deg)}
+.home-template .swatch .tpl-kicker,.home-template .swatch strong,.home-template .swatch .tpl-foot{position:relative;z-index:1}
+.home-template .swatch .tpl-kicker,.home-template .swatch .tpl-foot{font:8px var(--mono);letter-spacing:.13em;text-transform:uppercase;opacity:.82}
+.home-template .swatch strong{font-size:clamp(18px,2vw,27px);line-height:.88;letter-spacing:-.045em;text-transform:uppercase;max-width:90%;font-weight:900}
+.home-template[data-theme="luxe"] .swatch{background:radial-gradient(circle at 82% 82%,#594624 0,transparent 34%),#080808;color:#f4efe6}
+.home-template[data-theme="luxe"] .swatch strong{font-family:'Syne',sans-serif;font-weight:500}
+.home-template[data-theme="future"] .swatch{background:linear-gradient(130deg,#030407 0 55%,#21101a);color:#ff2448}
+.home-template[data-theme="future"] .swatch:before{border:1px solid #ff2448;box-shadow:0 0 0 7px rgba(255,36,72,.12)}
+.home-template[data-theme="future"] .swatch strong{font-family:'Anton',sans-serif;transform:skew(-7deg)}
+.home-template[data-theme="editorial"] .swatch{background:linear-gradient(90deg,#f4f1e9 0 72%,#e21b2d 72%);color:#171717}
+.home-template[data-theme="editorial"] .swatch:before{inset:auto 0 0 auto;width:28%;height:34%;background:#171717;border:0;border-radius:100% 0 0 0;opacity:1;transform:none}
+.home-template[data-theme="editorial"] .swatch strong{font-family:'Archivo Black',sans-serif;max-width:72%}
+.home-template[data-theme="editorial"] .swatch .tpl-foot{color:#e21b2d;opacity:1}
+.home-template[data-theme="brutal"] .swatch{background:#050505;color:#f04438}
+.home-template[data-theme="brutal"] .swatch:before{transform:rotate(-7deg);border-color:#f04438;opacity:.8}
+.home-template[data-theme="brutal"] .swatch strong{font-family:'Bebas Neue',sans-serif;font-size:34px;transform:rotate(-4deg);transform-origin:left center}
+.home-template .tpl-title{font-size:12px;font-weight:750;line-height:1.35}
+.home-template small{display:flex;justify-content:space-between;gap:6px;color:var(--dim);font:9px var(--mono);margin-top:7px;text-transform:uppercase}
+.home-template small em{font-style:normal;color:var(--acc)}
+.home-step{display:flex;align-items:center;gap:9px}
+.home-step .step-no{font:10px var(--mono);color:var(--acc);border:1px solid #365064;border-radius:5px;padding:5px 7px}
+.home-section-intro{font-size:11px;color:var(--dim);margin:-5px 0 13px;line-height:1.5}
+.home-style-card[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 2px rgba(91,199,224,.16),0 12px 28px rgba(0,0,0,.25)}
+.home-style-card[aria-pressed="true"]:after{content:"SELECTED THEME";display:block;color:var(--acc);font:9px var(--mono);letter-spacing:.1em;margin:9px 2px 0}
+.home-footer{margin-top:34px;padding-top:17px;border-top:1px solid #263447;display:flex;justify-content:space-between;color:#718196;font:10px var(--mono);letter-spacing:.06em}
+#home-outputs{display:flex;gap:9px;flex-wrap:wrap}
+.home-output{font:10px var(--mono);color:#a9b8ca;background:#111b28;border:1px solid #2a3a4e;border-radius:6px;padding:8px 10px}
+@media(max-width:1100px){main{grid-template-columns:1fr}.home-projects{grid-template-columns:repeat(2,minmax(0,1fr))}.home-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#home-view{padding:28px 16px}.home-top{display:block}.home-actions{margin-top:20px}.home-stats{grid-template-columns:1fr}.home-projects{grid-template-columns:1fr}.home-template-grid{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}.brand-sub{display:none}main{padding:12px}}
+
+
+
+/* Sequence timeline — visual editor layer only; project JSON remains canonical. */
+.timeline-wrap{max-width:1800px;margin:0 auto 28px;padding:18px 20px 20px;background:linear-gradient(155deg,#121c29,#0e151f);border:1px solid #29394d;border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.2)}
+.timeline-head{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:17px}
+.timeline-eyebrow{font:10px var(--mono);letter-spacing:.16em;color:var(--acc);text-transform:uppercase}
+.timeline-head h2{font-size:18px;letter-spacing:-.02em;margin:4px 0}
+.timeline-head p{font-size:12px;color:var(--dim);margin:0}
+.timeline-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.timeline-tools button{background:#1a2938;border:1px solid #354b60;color:#dbe9f5;padding:7px 10px;font-size:11px}
+.timeline-total{font:11px var(--mono);color:#b7c8d9;margin-right:8px}
+.timeline-ruler{display:flex;justify-content:space-between;color:#74879b;font:9px var(--mono);letter-spacing:.08em;padding:0 2px 7px}
+.timeline-track-scroll{overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px;scrollbar-color:#344a60 #0d141e;scrollbar-width:thin}
+.timeline-track{display:flex;align-items:stretch;gap:7px;min-width:100%;width:max-content;min-height:91px;position:relative}.timeline-playhead{position:absolute;z-index:5;top:-2px;bottom:0;width:2px;background:var(--acc);box-shadow:0 0 9px rgba(105,216,242,.7);pointer-events:none}.timeline-playhead:before{content:'';position:absolute;top:0;left:-4px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--acc)}
+.timeline-block{position:relative;flex:0 0 auto;min-width:112px;max-width:360px;height:86px;border:1px solid #34485c;border-radius:8px;overflow:hidden;cursor:grab;background:linear-gradient(135deg,#1a3446,#172033 65%,#34405a);transition:border-color .14s,transform .14s,box-shadow .14s}
+.timeline-block:active{cursor:grabbing}.timeline-block.selected{border:2px solid var(--acc);box-shadow:0 0 0 2px rgba(105,216,242,.12),0 8px 18px rgba(0,0,0,.22)}
+.timeline-block.dragging{opacity:.4;transform:scale(.97)}.timeline-block .timeline-art{position:absolute;inset:0;background:linear-gradient(135deg,rgba(8,14,21,.1),rgba(8,14,21,.78))}
+.timeline-block .timeline-art img{width:100%;height:100%;object-fit:cover;opacity:.48}
+.timeline-block .timeline-index{position:absolute;top:7px;left:8px;font:10px var(--mono);color:#eaf6ff;text-shadow:0 1px 5px #000}
+.timeline-block .timeline-name{position:absolute;left:9px;right:8px;bottom:25px;font-size:11px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px #000}
+.timeline-block .timeline-duration{position:absolute;left:9px;bottom:7px;font:9px var(--mono);color:#b6d4e2}
+.timeline-block .timeline-kind{position:absolute;right:7px;top:7px;border-radius:4px;background:rgba(4,10,16,.68);padding:3px 5px;font:8px var(--mono);color:#b5eafa}
+.timeline-empty{width:100%;min-width:300px;border:1px dashed #34495e;border-radius:8px;padding:27px;text-align:center;color:#8798aa;font-size:12px}
+.timeline-scrub{display:flex;align-items:center;gap:12px;border-top:1px solid #253447;padding-top:12px}
+.timeline-label{font:9px var(--mono);letter-spacing:.12em;color:#7f93a8}.timeline-scrub input{flex:1;accent-color:var(--acc);min-width:80px}
+.timeline-scrub output{font:11px var(--mono);color:#d6e8f2;min-width:54px;text-align:right}
+.timeline-foot{display:flex;justify-content:space-between;gap:12px;margin-top:9px;font-size:10px;color:#75899d}
+.timeline-foot #timeline-selected{color:#a8c4d5}.card.timeline-active{border-color:var(--acc)!important;box-shadow:0 0 0 1px rgba(105,216,242,.15)}
+@media(max-width:700px){.timeline-wrap{margin:0 10px 18px;padding:14px}.timeline-head{align-items:flex-start;flex-direction:column}.timeline-foot{flex-direction:column;gap:5px}}
+
+
+.studio-preview-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.studio-preview-head span{font:9px var(--mono);letter-spacing:.16em;color:var(--acc)}
+.studio-preview-head h3{font-size:15px;letter-spacing:-.02em;margin:4px 0}
+.studio-preview-head p{font-size:11px;color:var(--dim)}
+.studio-preview-head button{background:#1a2a39;border:1px solid #3b586c;color:#d9f6ff;font-size:11px;padding:8px 11px}
+.studio-preview{min-height:150px;max-height:285px;overflow:auto;display:flex;align-items:center;justify-content:flex-start;background:linear-gradient(135deg,#080e16,#101a26);border:1px solid #29394d;border-radius:9px;padding:12px;scrollbar-color:#344a60 #0d141e}
+.studio-preview img{display:block;height:245px;width:auto;max-width:none;object-fit:contain;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.studio-preview-empty{width:100%;min-height:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#8fa2b5;text-align:center}
+.studio-preview-empty .preview-glyph{font-size:25px;color:var(--acc);opacity:.8}
+.studio-preview-empty b{font-size:12px;color:#d9e8f4}
+.studio-preview-empty small{max-width:360px;font-size:10px;line-height:1.55}
+
+
+/* Visual Style Gallery — art-directed previews built from CSS and bundled fonts. */
+.home-style-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.home-style-card{min-width:0;overflow:hidden;border:1px solid #29394d;background:linear-gradient(155deg,#151f2d,#101722);border-radius:11px;padding:10px;cursor:pointer;text-align:left;transition:transform .16s,border-color .16s,box-shadow .16s}
+.home-style-card:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.home-style-art{height:190px;position:relative;overflow:hidden;border-radius:7px;display:flex;flex-direction:column;justify-content:space-between;padding:13px}
+.home-style-art .art-kicker{font:9px var(--mono);letter-spacing:.16em;position:relative;z-index:2}
+.home-style-art .art-title{font-weight:900;line-height:.88;letter-spacing:-.055em;position:relative;z-index:2}
+.home-style-art .art-foot{font:8px var(--mono);letter-spacing:.12em;position:relative;z-index:2}
+.home-style-art.luxe{background:radial-gradient(circle at 80% 85%,#40331d 0,transparent 32%),#080808;color:#f4efe6}
+.home-style-art.luxe .art-title{font-family:'Syne',sans-serif;font-size:37px;font-weight:500;letter-spacing:-.04em}
+.home-style-art.luxe .art-title em{color:#c8a96b;font-style:normal}
+.home-style-art.future{background:linear-gradient(130deg,#030407 0 55%,#171018);color:#f4f5f7}
+.home-style-art.future:before{content:"";position:absolute;width:190px;height:150px;right:-50px;top:22px;border:1px solid #ff2448;transform:skew(-20deg);box-shadow:0 0 0 8px rgba(255,36,72,.12),0 0 0 18px rgba(255,36,72,.08)}
+.home-style-art.future .art-title{font-family:'Anton',sans-serif;font-size:48px;color:#ff2448;transform:skew(-8deg)}
+.home-style-art.editorial{background:#f4f1e9;color:#171717}
+.home-style-art.editorial:before{content:"";position:absolute;right:0;top:0;width:34%;height:72%;background:#e21b2d}
+.home-style-art.editorial:after{content:"";position:absolute;right:7%;bottom:-50px;width:105px;height:105px;border-radius:50%;background:#171717}
+.home-style-art.editorial .art-title{font-family:'Archivo Black',sans-serif;font-size:35px;max-width:78%}
+.home-style-art.editorial .art-title em{display:block;color:#e21b2d;font-style:normal}
+.home-style-art.brutal{background:#050505;color:#f5f3ee}
+.home-style-art.brutal:before{content:"";position:absolute;inset:38px 12px 28px;border:1px solid #f04438;transform:rotate(-7deg)}
+.home-style-art.brutal .art-title{font-family:'Bebas Neue',sans-serif;font-size:51px;letter-spacing:-.04em;color:#f04438;transform:rotate(-5deg)}
+.home-style-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px}
+.home-style-meta b{font-size:12px;letter-spacing:.02em}
+.home-style-meta small{font:9px var(--mono);color:var(--dim);letter-spacing:.08em}
+.home-style-desc{font-size:10px;line-height:1.5;color:var(--dim);margin-top:6px;min-height:30px}
+@media(max-width:1100px){.home-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.home-style-grid{grid-template-columns:1fr 1fr}.home-style-art{height:150px}.home-style-art .art-title{font-size:32px!important}}
+
+
+/* Project style editor — all controls map to schema-1 style_custom tokens. */
+.style-editor{margin-top:10px;border:1px solid #2b4052;border-radius:8px;background:#0e1722;padding:10px}
+.style-editor summary{cursor:pointer;list-style:none;font-size:11px;font-weight:750;color:#b9d3e3;display:flex;justify-content:space-between}
+.style-editor summary::-webkit-details-marker{display:none}
+.style-editor summary:after{content:'＋';font-family:var(--mono);color:var(--acc)}
+.style-editor[open] summary:after{content:'−'}
+.style-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.style-field{min-width:0}.style-field label{display:block;font:9px var(--mono);letter-spacing:.09em;color:var(--dim);margin-bottom:4px;text-transform:uppercase}
+.style-field select,.style-field input[type=number]{width:100%;min-width:0;background:#09111a;color:var(--txt);border:1px solid #304357;border-radius:5px;padding:6px;font:11px 'Inter',sans-serif}
+.style-field input[type=color]{width:100%;height:31px;border:1px solid #304357;border-radius:5px;background:#09111a;padding:3px}
+.style-field input[type=range]{width:100%;accent-color:var(--acc)}
+.style-field output{display:block;text-align:right;color:var(--acc);font:9px var(--mono)}
+.style-editor .style-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.style-editor .style-actions button{font-size:10px;padding:6px 8px}
+.style-note{font-size:10px;color:var(--dim);line-height:1.45;margin-top:9px}
+
 </style>
 </head>
 <body>
+
+<section id="home-view">
+  <div class="home-top">
+    <div><div class="home-eyebrow">LEEBKIT / LOCAL CREATIVE STUDIO</div>
+      <h1 class="home-title">Make every frame<br>feel intentional.</h1>
+      <p class="home-copy">Your offline workspace for kinetic promos, typography-led stories and polished short-form video. No accounts. No cloud. Just your tools and your ideas.</p>
+    </div>
+    <div class="home-actions"><button class="home-primary" id="home-new">＋ New project</button><button class="home-secondary" id="home-open">Open project file</button></div>
+  </div>
+  <div class="home-stats">
+    <div class="home-stat"><div class="k">Saved projects</div><div class="v" id="home-project-count">—</div></div>
+    <div class="home-stat"><div class="k">Ready-made templates</div><div class="v" id="home-template-count">—</div></div>
+    <div class="home-stat"><div class="k">Recent exports</div><div class="v" id="home-output-count">—</div></div>
+  </div>
+  <section class="home-section"><div class="home-section-head"><h2>Recent projects</h2><button class="home-refresh" id="home-refresh" type="button" title="Reload local projects, templates and exports">↻ Refresh dashboard</button></div><div id="home-projects" class="home-projects"><div class="home-empty">Loading your local projects…</div></div></section>
+  <section class="home-section"><div class="home-section-head"><h2><span class="home-step"><i class="step-no">01</i> Choose a visual theme</span></h2><span id="home-theme-status">SELECTED · LUXE</span></div>
+    <div id="home-styles" class="home-style-grid">
+      <button class="home-style-card" type="button" aria-pressed="true" data-style-preset="luxe"><div class="home-style-art luxe"><span class="art-kicker">01 / LEEBKIT STYLE</span><div class="art-title">LESS<br>IS <em>MORE.</em></div><span class="art-foot">LUXE · RESTRAINED · TIMELESS</span></div><div class="home-style-meta"><b>LUXE</b><small>01 / 04</small></div><div class="home-style-desc">Elegant type, warm ivory and restrained gold</div></button>
+      <button class="home-style-card" type="button" aria-pressed="false" data-style-preset="future"><div class="home-style-art future"><span class="art-kicker">02 / SIGNAL FOUND</span><div class="art-title">FUTURE<br>IS NOW</div><span class="art-foot">NEON · GRID · MOTION</span></div><div class="home-style-meta"><b>FUTURE</b><small>02 / 04</small></div><div class="home-style-desc">Red signal, technical surfaces and sharp contrast</div></button>
+      <button class="home-style-card" type="button" aria-pressed="false" data-style-preset="editorial"><div class="home-style-art editorial"><span class="art-kicker">MUSEUM / 1920—1935</span><div class="art-title">NEW<br>VISUAL <em>ORDER.</em></div><span class="art-foot">SWISS MODERN · EDITORIAL</span></div><div class="home-style-meta"><b>EDITORIAL</b><small>03 / 04</small></div><div class="home-style-desc">Paper canvas, disciplined hierarchy and red accents</div></button>
+      <button class="home-style-card" type="button" aria-pressed="false" data-style-preset="brutal"><div class="home-style-art brutal"><span class="art-kicker">03:07 / RAW SYSTEM</span><div class="art-title">BREAK<br>THE<br>GRID</div><span class="art-foot">BRUTAL · TYPE · IMPACT</span></div><div class="home-style-meta"><b>BRUTAL</b><small>04 / 04</small></div><div class="home-style-desc">Raw poster energy and uncompromising contrast</div></button>
+    </div>
+    <p class="home-section-intro">Choose the look first, then pick a format. Your selected theme is applied to the template and carried into Studio; you can change it later without rebuilding the shot structure.</p>
+  </section>
+  <section class="home-section"><div class="home-section-head"><h2><span class="home-step"><i class="step-no">02</i> Choose a template</span></h2><span>CONTENT & STRUCTURE</span></div><div id="home-templates" class="home-template-grid"><div class="home-empty">Loading templates…</div></div></section>
+
+  <section class="home-section"><div class="home-section-head"><h2>Recent exports</h2><span>Rendered locally</span></div><div id="home-outputs"><span class="home-empty">No exports yet.</span></div></section>
+  <div class="home-footer"><span>LEEBKIT · DESKTOP VIDEO WORKFLOW</span><span>LOCAL FIRST / NO API DEPENDENCIES</span></div>
+</section>
+<div id="studio-view" hidden>
+  <div id="studio-intro"><span class="crumb">STUDIO / EDITOR</span><span class="hint">Build the story shot by shot. Your project stays on this device.</span></div>
 <header>
-  <div class="logo">LEEBKIT<b>.</b></div>
+  <div id="studio-nav"><button id="home-nav" title="Return to Home">← Home</button><span class="logo">LEEBKIT<b>.</b></span></div>
   <div class="brand-sub">by LEEBLAAB &middot; offline kinetic promos</div>
+  <span id="studio-title" aria-live="polite">my_promo</span>
+  <span class="local-status"><i></i> LOCAL / OFFLINE</span>
   <div class="spacer"></div>
   <button id="btn-save">Save project</button>
   <button id="btn-new" title="Start a fresh blank project (current work is kept only if you saved it)" style="font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 10px">New project</button>
-  <select id="btn-load" title="Load a recent project (newest first)" style="font-family:var(--mono);font-size:12px;background:#0c1212;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 10px"><option value="">Load project…</option><option value="__folder__">Load from folder…</option></select>
+  <select id="btn-load" title="Load a recent project (newest first)" style="font-family:var(--mono);font-size:12px;background:#0c0c14;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 10px"><option value="">Load project…</option><option value="__folder__">Load from folder…</option></select>
   <input type="file" id="projfile" accept=".json" hidden>
   <button id="btn-preview">Storyboard<span style="color:var(--acc)"> ⚑</span></button>
   <button id="btn-render" class="primary">Render MP4<kbd>Ctrl+Enter</kbd></button>
   <!-- v1.4 C5: optional share teaser encoded from the same render (caps are
        server-enforced: GIF 640px/6s/12fps, WebP 960px/8s — teaser, not master) -->
-  <select id="share-fmt" title="Also export a share teaser alongside the MP4" style="font-family:var(--mono);font-size:12px;background:#0c1212;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 10px"><option value="">share: none</option><option value="gif">share GIF (640px/6s)</option><option value="webp">share WebP (960px/8s)</option></select>
+  <select id="share-fmt" title="Also export a share teaser alongside the MP4" style="font-family:var(--mono);font-size:12px;background:#0c0c14;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 10px"><option value="">share: none</option><option value="gif">share GIF (640px/6s)</option><option value="webp">share WebP (960px/8s)</option></select>
 </header>
 
 <main>
 <section class="rail" id="animcol">
-  <!-- v2.0 UI restyle: tab bar for Images | Templates | Animations -->
-  <div id="lefttabs">
-    <button data-tab="images" class="on">Images</button>
-    <button data-tab="templates">Templates</button>
-    <button data-tab="animations">Animations</button>
+  <div class="panel">
+    <h3>Animations</h3>
+    <div class="row"><label>Apply to shot</label><select id="animapplyshot"></select></div>
+    <div id="acatrail"></div>
+    <div id="animgrid"><span class="noflags">pick images first — tiles show each move on a blank background</span></div>
+    <div class="totsub" style="margin-top:8px">Click a card to apply it to the selected shot. A transition belongs to the NEXT shot (it's how that shot arrives); camera moves act on the shot itself. Tiles are live previews — they loop.</div>
   </div>
-  
-  <!-- Images tab (default active) -->
-  <div class="lefttabpanel active" id="tab-images">
-    <div class="panel">
-      <h3>Images — drop, or click to pick</h3>
-      <div id="drop">Drop images here (1–10) &mdash; they become shots in order<br>
-        <span style="font-size:11px;color:var(--dim)">to replace a shot: drag a new image onto its card thumbnail</span></div>
-      <input type="file" id="filepick" multiple accept="image/*" hidden>
-      <button id="btn-addgen" style="width:100%;margin-top:8px;font-family:var(--mono);padding:8px 12px;font-size:13px">+ Generator shot (no image needed)</button>
-    </div>
-  </div>
-  
-  <!-- Templates tab -->
-  <div class="lefttabpanel" id="tab-templates">
-    <div class="panel">
-      <h3>Templates</h3>
-      <div id="tplgrid"><span class="noflags">loading…</span></div>
-      <div class="totsub" style="margin-top:8px">Ready-made skeletons over generator backgrounds — no images needed. Click one to load it into the editor; rewrite the copy in place, then Save (it saves as your own project, the template stays untouched).</div>
-    </div>
-  </div>
-  
-  <!-- Animations tab -->
-  <div class="lefttabpanel" id="tab-animations">
-    <div class="panel">
-      <h3>Animations</h3>
-      <div class="row"><label>Apply to shot</label><select id="animapplyshot"></select></div>
-      <div id="acatrail"></div>
-      <div id="animgrid"><span class="noflags">pick images first — tiles show each move on a blank background</span></div>
-      <div class="totsub" style="margin-top:8px">Click a card to apply it to the selected shot. A transition belongs to the NEXT shot (it's how that shot arrives); camera moves act on the shot itself. Tiles are live previews — they loop.</div>
-    </div>
+  <div class="panel">
+    <h3>Templates</h3>
+    <div id="tplgrid"><span class="noflags">loading…</span></div>
+    <div class="totsub" style="margin-top:8px">Ready-made skeletons over generator backgrounds — no images needed. Click one to load it into the editor; rewrite the copy in place, then Save (it saves as your own project, the template stays untouched).</div>
   </div>
 </section>
 
-<!-- v2.0 UI restyle: center stage (preview player + timeline + shot cards) -->
-<section class="centerstage">
-  <!-- Commit 4: dedicated preview player at top -->
-  <div id="pvplayer">
-    <div id="pvcanvas"><span style="font-size:13px">select a shot to preview</span></div>
-    <div id="pvcontrols">
-      <button id="pvplaybtn" title="Play/pause draft preview">▶ Play</button>
-      <div id="pvscrub"><i id="pvscrubfill"></i></div>
-      <span id="pvtimecode">0.0s / 0.0s</span>
+<section>
+  <div class="panel">
+    <div class="studio-preview-head"><div><span>VISUAL REVIEW</span><h3>Storyboard preview</h3><p>Settled frame from every shot · generated locally</p></div><button id="preview-run-inline" type="button">Run storyboard ↗</button></div>
+    <div class="studio-preview" id="studio-preview">
+      <div class="studio-preview-empty" id="studio-preview-empty"><span class="preview-glyph">▤</span><b>Your sequence, at a glance.</b><small>Add shots, then run Storyboard to inspect composition and layout across the full sequence.</small></div>
+      <img id="studio-preview-img" alt="Storyboard preview strip" hidden>
     </div>
   </div>
-  <div id="tlwrap">
-    <div class="tlhead"><span>Timeline</span><span style="text-transform:none;letter-spacing:0">drag edge = duration · drag block = reorder · click = live draft preview</span><span class="tltot" id="tltot"></span></div>
-    <div id="tlruler"></div>
-    <div id="tlstrip"></div>
-    <div id="tldraft"></div>
+  <div class="panel">
+    <h3>Images — drop, or click to pick</h3>
+    <div id="drop">Drop images here (1–10) &mdash; they become shots in order<br>
+      <span style="font-size:11px;color:var(--dim)">to replace a shot: drag a new image onto its card thumbnail</span></div>
+    <input type="file" id="filepick" multiple accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden>
+    <button id="btn-addgen" style="width:100%;margin-top:8px;font-family:var(--mono);padding:8px 12px;font-size:13px">+ Generator shot (no image needed)</button>
+    <div id="shots"></div>
   </div>
-  <div id="shots"></div>
 </section>
 
 <aside class="rail">
   <div class="panel">
     <h3>Project</h3>
-    <div class="row"><label>Name</label><input id="pname" value="my_promo" style="flex:1;background:#0c1212;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px"></div>
+    <div class="row"><label>Name</label><input id="pname" value="my_promo" style="flex:1;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px"></div>
     <div class="row"><label>Format</label><select id="format"><option value="1080x1920">9:16 portrait FHD (Reels / Shorts / TikTok)</option><option value="720x1280">9:16 portrait 720p (fast drafts, small files)</option><option value="1440x2560">9:16 portrait 2K (crisp, slower render)</option><option value="1080x1080">1:1 square (feed post)</option><option value="1920x1080">16:9 landscape (YouTube / web)</option></select></div>
     <div class="totsub" id="formathint">9:16 is the native LEEBKIT look; square and landscape auto-adapt the layout.</div>
   <div class="row"><label>Preset</label><select id="preset"></select></div>
+  <details class="style-editor" id="style-editor">
+    <summary><span>Customize this style</span><span style="font:9px var(--mono);color:var(--dim)">FONTS · COLOR · TYPE</span></summary>
+    <div class="style-grid">
+      <div class="style-field"><label>Display font</label><select data-style-section="fonts" data-style-key="display"><option value="Anton-Regular.ttf">Anton</option><option value="ArchivoBlack-Regular.ttf">Archivo Black</option><option value="BebasNeue-Regular.ttf">Bebas Neue</option><option value="Inter-var.ttf">Inter</option><option value="Oswald-Variable.ttf">Oswald</option><option value="Sora-Variable.ttf">Sora</option><option value="Syne-Variable.ttf">Syne</option></select></div>
+      <div class="style-field"><label>Body font</label><select data-style-section="fonts" data-style-key="body"><option value="Inter-var.ttf">Inter</option><option value="Oswald-Variable.ttf">Oswald</option><option value="Sora-Variable.ttf">Sora</option><option value="Syne-Variable.ttf">Syne</option><option value="ArchivoBlack-Regular.ttf">Archivo Black</option></select></div>
+      <div class="style-field"><label>Mono font</label><select data-style-section="fonts" data-style-key="mono"><option value="JetBrainsMono-var.ttf">JetBrains Mono</option><option value="Inter-var.ttf">Inter</option><option value="Sora-Variable.ttf">Sora</option></select></div>
+      <div class="style-field"><label>Display weight</label><input type="range" min="100" max="900" step="50" data-style-section="weights" data-style-key="display"><output data-style-output="weights.display"></output></div>
+      <div class="style-field"><label>Body weight</label><input type="range" min="100" max="900" step="50" data-style-section="weights" data-style-key="body"><output data-style-output="weights.body"></output></div>
+      <div class="style-field"><label>Headline size</label><input type="range" min="60" max="260" step="2" data-style-section="sizes" data-style-key="h1"><output data-style-output="sizes.h1"></output></div>
+      <div class="style-field"><label>Body size</label><input type="range" min="24" max="120" step="2" data-style-section="sizes" data-style-key="body"><output data-style-output="sizes.body"></output></div>
+      <div class="style-field"><label>Logo tracking</label><input type="range" min="-10" max="30" step="1" data-style-section="tracking" data-style-key="logo"><output data-style-output="tracking.logo"></output></div>
+      <div class="style-field"><label>Subtitle tracking</label><input type="range" min="-10" max="40" step="1" data-style-section="tracking" data-style-key="sub"><output data-style-output="tracking.sub"></output></div>
+      <div class="style-field"><label>Background</label><input type="color" data-style-section="colors" data-style-key="bg"></div>
+      <div class="style-field"><label>Main text</label><input type="color" data-style-section="colors" data-style-key="white"></div>
+      <div class="style-field"><label>Accent</label><input type="color" data-style-section="colors" data-style-key="accent"></div>
+      <div class="style-field"><label>Muted text</label><input type="color" data-style-section="colors" data-style-key="dim"></div>
+      <div class="style-field"><label>Panel</label><input type="color" data-style-section="colors" data-style-key="panel"></div>
+    </div>
+    <div class="style-actions"><button type="button" id="style-reset">Reset style</button><button type="button" class="primary" id="style-preview">Storyboard preview</button></div>
+    <p class="style-note">Changes are saved with this project and applied by the render engine. Use Storyboard preview to inspect the actual frames. All font choices are bundled, free-to-use OFL fonts.</p>
+  </details>
+
+  <details class="style-editor" id="composition-editor" open>
+    <summary><span>Shot composition</span><span style="font:9px var(--mono);color:var(--dim)">POSITION · SAFE AREA</span></summary>
+    <div class="style-note" id="composition-target">Adjusting selected shot. These controls change layout anchors, not font sizes or animation timing.</div>
+    <div class="style-grid">
+      <div class="style-field"><label>Headline vertical position</label><input type="range" min="5" max="95" step="1" data-layout-key="title_frac"><output data-layout-output="title_frac"></output></div>
+      <div class="style-field"><label>Accent word position</label><input type="range" min="5" max="95" step="1" data-layout-key="accent_frac"><output data-layout-output="accent_frac"></output></div>
+      <div class="style-field"><label>Subtitle / chip position</label><input type="range" min="5" max="95" step="1" data-layout-key="small_frac"><output data-layout-output="small_frac"></output></div>
+      <div class="style-field"><label>Call-to-action position</label><input type="range" min="5" max="95" step="1" data-layout-key="cta_frac"><output data-layout-output="cta_frac"></output></div>
+      <div class="style-field"><label>Kicker position</label><input type="range" min="5" max="95" step="1" data-layout-key="kicker_frac"><output data-layout-output="kicker_frac"></output></div>
+      <div class="style-field"><label>Large type / burst position</label><input type="range" min="5" max="95" step="1" data-layout-key="burst_frac"><output data-layout-output="burst_frac"></output></div>
+      <div class="style-field"><label>Handle position</label><input type="range" min="5" max="95" step="1" data-layout-key="handle_frac"><output data-layout-output="handle_frac"></output></div>
+      <div class="style-field"><label>Caption lines position</label><input type="range" min="5" max="95" step="1" data-layout-key="caplines_frac"><output data-layout-output="caplines_frac"></output></div>
+      <div class="style-field" style="grid-column:1/-1"><label>Left safe inset</label><input type="range" min="0" max="320" step="2" data-layout-key="left_inset"><output data-layout-output="left_inset"></output></div>
+    </div>
+    <div class="style-actions"><button type="button" id="layout-reset">Reset shot</button><button type="button" id="layout-copy">Apply to all</button><button type="button" class="primary" id="layout-preview">Preview frames</button></div>
+    <p class="style-note">Changes are stored per shot. Run Storyboard to inspect the actual rendered composition. The engine enforces safe canvas bounds.</p>
+  </details>
+
     <div class="row"><label>Voice</label><select id="voice"></select><button id="voiceprev" title="Audition this voice (first try takes ~10s — it starts the offline voice engine)" style="padding:0 12px">&#9654;</button></div>
     <div class="row"><label>VO Speed</label><select id="vospeed"><option value="0.8">Slow (0.8&times;)</option><option value="1.0" selected>Normal</option><option value="1.25">Fast (1.25&times;)</option></select></div>
     <div class="row"><label>Music</label><select id="music"></select><button id="musicprev" title="Audition this music bed (8s)" style="padding:0 12px">&#9654;</button></div>
     <div class="row" style="margin-top:2px"><label></label><input type="file" id="musicfile" accept=".mp3,.wav,.m4a,.ogg" title="Optional: upload your own music bed (mp3/wav/m4a/ogg, max 32 MB)" style="flex:1;color:var(--dim);font-size:12px"></div>
-    <div class="row"><label>Tempo</label><input id="bpm" type="number" min="30" max="240" step="0.5" placeholder="auto from track" style="flex:1;background:#0c1212;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px"><button id="bpmauto" title="Clear the override — tempo comes from the bed's measured BPM table" style="padding:0 12px">auto</button></div>
+    <div class="row"><label>Tempo</label><input id="bpm" type="number" min="30" max="240" step="0.5" placeholder="auto from track" style="flex:1;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px"><button id="bpmauto" title="Clear the override — tempo comes from the bed's measured BPM table" style="padding:0 12px">auto</button></div>
     <div class="totsub" id="bpmhint">Beat-synced visuals (slam v2, EQ bars, glitch FX) lock to this tempo. Empty = automatic from the music bed.</div>
     <div class="row"><label>FPS</label><select id="fps"><option value="30">30 fps (smooth)</option><option value="24">24 fps (filmic, faster render)</option></select></div>
     <div class="totsub" id="fpshint"></div>
@@ -307,7 +490,7 @@ transition:all .15s;overflow:hidden}
     <h3>Storyboard &amp; red flags</h3>
     <div id="flags"><span class="noflags">Run Storyboard to check layout, timing, slots &amp; VO.</span></div>
     <div id="stripwrap"></div>
-    <div id="prog"><div class="bar"><i id="barfill"></i></div><div class="pstate" id="pstate"></div><button id="btn-cancel-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;color:#ff6b6b">✕ cancel this render</button><button id="btn-resume-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px">↻ resume render (skip done frames)</button></div>
+    <div id="prog"><div class="bar"><i id="barfill"></i></div><div class="pstate" id="pstate"></div><button id="btn-cancel-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;color:#ff6b6b">✕ cancel this render</button></div>
   </div>
 
   <div class="panel">
@@ -316,6 +499,17 @@ transition:all .15s;overflow:hidden}
   </div>
 </aside>
 </main>
+
+<section class="timeline-wrap" id="timeline-wrap">
+  <div class="timeline-head"><div><div class="timeline-eyebrow">SEQUENCE / EDIT</div><h2>Timeline</h2><p>Reorder shots, adjust duration and move the playhead between shots.</p></div>
+    <div class="timeline-tools"><span class="timeline-total" id="timeline-total">00:00 / 00:00</span><button id="timeline-shorter" title="Shorten selected shot by half a second">− 0.5s</button><button id="timeline-longer" title="Lengthen selected shot by half a second">+ 0.5s</button></div>
+  </div>
+  <div class="timeline-ruler" id="timeline-ruler"><span>00:00</span><span>SEQUENCE</span><span id="timeline-end">00:00</span></div>
+  <div class="timeline-track-scroll"><div class="timeline-track" id="timeline-track"><div class="timeline-empty">Add images or a generator shot to begin building your sequence.</div></div></div>
+  <div class="timeline-scrub"><span class="timeline-label">PLAYHEAD</span><input id="timeline-scrubber" type="range" min="0" max="300" step="1" value="0" aria-label="Timeline playhead"><output id="timeline-time">00:00.0</output></div>
+  <div class="timeline-foot"><span id="timeline-selected">No shot selected</span><span>Drag blocks to reorder · Select a block to edit its shot</span></div>
+</section>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -333,6 +527,7 @@ async function ensureGenThumbs(){
 }
 const PRESET_SHORT={leebdark:'LEEBLAAB house style'};  // keep dropdown rows short
 let P={schema:1,name:'my_promo',size:'1080x1920',fps:30,target:30,preset:'leebdark',music:{bed:'synthwave'},voice:'none',voice_speed:1.0,vo_lines:[],shots:[]};
+let selectedShot=0,playheadSeconds=0;
 
 // toast: one-shot (done/error fire ONCE per job id; polling re-applies the
 // same terminal job every 800ms and used to reset the hide timer forever)
@@ -359,9 +554,9 @@ async function boot(){
 }
 
 // ---------- shots ----------
-function addShot(img){P.shots.push({image:img,t:4.0,transition:'cut',captions:[],vo:''});renderShots()}
+function addShot(img){P.shots.push({image:img,t:4.0,transition:'cut',captions:[],vo:''});selectedShot=P.shots.length-1;playheadSeconds=P.shots.slice(0,-1).reduce((a,x)=>a+(+x.t||0),0);renderShots()}
 // v1.4 C4: generator-only shot — no image needed (D1: both sources first-class)
-function addGenShot(){P.shots.push({fill:'gen:'+((META.generators||[])[0]?.id||'midnight_drift'),motion:'normal',t:4.0,transition:'cut',captions:[],vo:''});renderShots();ensureGenThumbs()}
+function addGenShot(){P.shots.push({fill:'gen:'+((META.generators||[])[0]?.id||'midnight_drift'),motion:'normal',t:4.0,transition:'cut',captions:[],vo:''});selectedShot=P.shots.length-1;playheadSeconds=P.shots.slice(0,-1).reduce((a,x)=>a+(+x.t||0),0);renderShots();ensureGenThumbs()}
 const CAP_DEFAULTS={
   panel_top:{kind:'panel_top',at:0.2,lines:['NEW LINE']},
   panel_mid:{kind:'panel_mid',at:0.2,lines:['MID LINE']},
@@ -416,12 +611,12 @@ function _sel(i,j,field,opts,cur,labels){
 }
 function capMotionOptions(i,j){
   const c=P.shots[i].captions[j];
-  const sel='style="flex:1;background:#0c1212;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px 7px;font-size:12px"';
+  const sel='style="flex:1;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px"';
   const row=(lab,inner)=>`<div class="row" style="margin-top:6px"><label style="min-width:52px">${lab}</label>${inner}</div>`;
   let h='';
   if(c.kind==='eq_bars'){
-    h+=row('Bars',`<input type="number" min="1" max="7" step="1" data-akind="${i}:${j}" data-afield="n" value="${esc(c.n??5)}" style="width:56px;background:#0c1212;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px">`);
-    h+=row('Width',`<input type="number" min="0.05" max="1" step="0.05" data-akind="${i}:${j}" data-afield="w" value="${esc(c.w??0.32)}" style="width:64px;background:#0c1212;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px"><span style="font-size:11px;color:var(--dim)">fraction of bar slot</span>`);
+    h+=row('Bars',`<input type="number" min="1" max="7" step="1" data-akind="${i}:${j}" data-afield="n" value="${esc(c.n??5)}" style="width:56px;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px">`);
+    h+=row('Width',`<input type="number" min="0.05" max="1" step="0.05" data-akind="${i}:${j}" data-afield="w" value="${esc(c.w??0.32)}" style="width:64px;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px"><span style="font-size:11px;color:var(--dim)">fraction of bar slot</span>`);
   }
   const ex=(META.exit_kinds||['rise','wipe','scale']);
   h+=row('Exit',`<select data-akind="${i}:${j}" data-afield="exit" ${sel}><option value="">none (stays on screen)</option>${_sel(i,j,'exit',ex,c.exit,{rise:'fade up',wipe:'reverse wipe out',scale:'shrink away'})}</select>`);
@@ -436,14 +631,17 @@ function capMotionOptions(i,j){
   if(placeKinds.includes(c.kind)){
     const pl=(META.place_names||['top','middle','bottom']);
     h+=row('Band',`<select data-akind="${i}:${j}" data-afield="place" ${sel}><option value="">default height</option>${_sel(i,j,'place',pl,c.place,{top:'top band',middle:'middle (default)',bottom:'bottom band'})}</select>`);
-    h+=row('Y fine',`<input type="number" min="0" max="1" step="0.02" data-akind="${i}:${j}" data-afield="y" value="${esc(c.y??'')}" placeholder="0..1" style="width:64px;background:#0c1212;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px"><span style="font-size:11px;color:var(--dim)">exact height (0=top, 1=bottom)</span>`);
+    h+=row('Y fine',`<input type="number" min="0" max="1" step="0.02" data-akind="${i}:${j}" data-afield="y" value="${esc(c.y??'')}" placeholder="0..1" style="width:64px;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px"><span style="font-size:11px;color:var(--dim)">exact height (0=top, 1=bottom)</span>`);
   }
-  h+=row('Colors',`<input data-akind="${i}:${j}" data-afield="colors" value="${esc((c.colors||[]).join(', '))}" placeholder="word colors: accent, white…" style="flex:1;background:#0c1212;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px">`);
+  h+=row('Colors',`<input data-akind="${i}:${j}" data-afield="colors" value="${esc((c.colors||[]).join(', '))}" placeholder="word colors: accent, white…" style="flex:1;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px">`);
   return `<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px">${h}</div>`;
 }
 function renderShots(){
+  if(P.shots.length)selectedShot=Math.max(0,Math.min(P.shots.length-1,selectedShot));else selectedShot=0;
+  _motionShot=selectedShot;_animShot=selectedShot;
   renderAnimList();
   renderMotion();
+  paintCompositionControls();
   // s.image is media-relative (upload returns "uploads/x.png"); the file
   // mount is /media, and old saved projects may still carry a "media/"
   // prefix — strip it so the thumb survives both. (live-test bug #1:
@@ -464,8 +662,8 @@ function renderShots(){
         <button data-src="gen" data-i="${i}" class="durchip ${s.fill&&String(s.fill).startsWith('gen:')?'on':''}" style="flex:1;font-family:var(--mono);padding:5px 10px;font-size:12px;border-radius:3px">Generator</button>
       </div>
       ${s.fill&&String(s.fill).startsWith('gen:')?`<div style="display:flex;gap:6px;margin-bottom:6px">
-        <select data-gen="${i}" style="flex:1;min-width:0;background:#0c1212;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px;font-size:13px">${(META.generators||[]).map(g=>`<option value="gen:${g.id}" ${'gen:'+g.id===s.fill?'selected':''}>${g.label}</option>`).join('')}</select>
-        <select data-motion="${i}" style="min-width:0;background:#0c1212;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px;font-size:13px"><option value="normal" ${s.motion!=='subtle'?'selected':''}>Motion: Normal</option><option value="subtle" ${s.motion==='subtle'?'selected':''}>Motion: Subtle</option></select>
+        <select data-gen="${i}" style="flex:1;min-width:0;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px;font-size:13px">${(META.generators||[]).map(g=>`<option value="gen:${g.id}" ${'gen:'+g.id===s.fill?'selected':''}>${g.label}</option>`).join('')}</select>
+        <select data-motion="${i}" style="min-width:0;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px;font-size:13px"><option value="normal" ${s.motion!=='subtle'?'selected':''}>Motion: Normal</option><option value="subtle" ${s.motion==='subtle'?'selected':''}>Motion: Subtle</option></select>
       </div>
       <label style="font-size:11px">Look — click to switch (preview loops)</label>
       <div class="genpick" data-gp="${i}">${(META.generators||[]).map(g=>`<button data-genpick="${g.id}" title="${esc(g.label)}${GEN_THUMBS&&GEN_THUMBS[g.id]?' — click the card thumbnail to see it move':''}" class="${'gen:'+g.id===s.fill?'on':''}">${GEN_THUMBS&&GEN_THUMBS[g.id]?`<img src="${esc(GEN_THUMBS[g.id])}" alt="">`:`<span class="gpal" style="background:linear-gradient(135deg,${esc((g.palette||[]).join(','))})"></span>`}<span class="gnm">${esc(g.label)}</span></button>`).join('')}</div>`:''}
@@ -482,23 +680,80 @@ function renderShots(){
       <button data-up="${i}" style="padding:4px 8px">↑</button><button data-dn="${i}" style="padding:4px 8px">↓</button></div>
   </div>`).join('');
   updateTotals();
-  renderTimeline();   // v2 D2: strip mirrors the cards (single source: P.shots)
-  $$('.card').forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.i);c.classList.add('dragging')};
+  $$('.card').forEach((c,i)=>c.classList.toggle('timeline-active',i===selectedShot));
+  renderTimeline();
+  $$('.card').forEach(c=>{c.addEventListener('click',e=>{if(e.target.closest('button,input,textarea,select'))return;selectShot(+c.dataset.i,false)});c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.i);c.classList.add('dragging')};
     c.ondragend=()=>c.classList.remove('dragging');
     c.ondragover=e=>e.preventDefault();
     c.ondrop=async e=>{e.preventDefault();e.stopPropagation();
       const tw=c.querySelector('.thumbwrap');tw&&tw.classList.remove('drophot');
       if(e.dataTransfer.files.length){            // file dropped on a card = replace its image
         const i=+c.dataset.i, f=e.dataTransfer.files[0];
-        if(f.type.startsWith('image/')){const fd=new FormData();fd.append('file',f);
-          const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
-          if(r.ok){P.shots[i].image=j.path;renderShots();toast('shot '+(i+1)+' image replaced')}else toast('upload failed')}
+        if(isSupportedImage(f)){try{const j=await uploadImageFile(f);P.shots[i].image=j.path;renderShots();toast('shot '+(i+1)+' image replaced')}
+          catch(err){toast('image replacement failed: '+err.message)}}
+        else toast('use a PNG, JPG or WebP image')
         return}
       const f=+e.dataTransfer.getData('text/plain'),t=+c.dataset.i;   // card-on-card = reorder
-      if(f!==t&&Number.isInteger(f)){const[m]=P.shots.splice(f,1);P.shots.splice(t,0,m);renderShots()}}});
+      if(f!==t&&Number.isInteger(f)){const[m]=P.shots.splice(f,1);P.shots.splice(t,0,m);selectedShot=t;renderShots()}}});
   $$('.thumbwrap').forEach(tw=>{tw.ondragover=e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();tw.classList.add('drophot')}};
     tw.ondragleave=()=>tw.classList.remove('drophot')});
 }
+
+function fmtTime(v){const n=Math.max(0,Number(v)||0),m=Math.floor(n/60),sec=n-m*60;return String(m).padStart(2,'0')+':'+sec.toFixed(1).padStart(4,'0')}
+function selectShot(i,scroll=true){
+  if(!P.shots.length){selectedShot=0;renderTimeline();return}
+  selectedShot=Math.max(0,Math.min(P.shots.length-1,i));
+  _motionShot=selectedShot;_animShot=selectedShot;renderAnimList();renderMotion();paintCompositionControls();
+  playheadSeconds=P.shots.slice(0,selectedShot).reduce((a,x)=>a+(+x.t||0),0);
+  $$('.card').forEach((c,j)=>c.classList.toggle('timeline-active',j===selectedShot));
+  renderTimeline();
+  draftPreview(selectedShot);   // v2.0: per-shot draft preview on selection
+  if(scroll){const card=$$('.card')[selectedShot];if(card)card.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+function renderTimeline(){
+  const track=$('#timeline-track');if(!track)return;
+  const shots=P.shots||[],sum=shots.reduce((a,x)=>a+(+x.t||0),0);
+  playheadSeconds=Math.max(0,Math.min(sum,playheadSeconds));
+  if(selectedShot>=shots.length)selectedShot=Math.max(0,shots.length-1);
+  if(!shots.length){track.innerHTML='<div class="timeline-empty">Add images or a generator shot to begin building your sequence.</div>';}
+  else{
+    track.innerHTML=shots.map((sh,i)=>{
+      const gen=sh.fill&&String(sh.fill).startsWith('gen:');
+      const found=(META.generators||[]).find(g=>'gen:'+g.id===sh.fill);
+      const label=gen?(found?found.label:'Generator'):(String(sh.image||'Image').split('/').pop()||'Image');
+      const w=Math.max(64,Math.min(900,(+sh.t||4)*56));
+      const thumb=gen?'':'<img src="/media/'+esc(String(sh.image||'').replace(/^media\//,''))+'" alt="">';
+      return '<div class="timeline-block '+(i===selectedShot?'selected':'')+'" draggable="true" data-timeline-shot="'+i+'" style="width:'+w+'px"><div class="timeline-art">'+thumb+'</div><span class="timeline-index">'+String(i+1).padStart(2,'0')+'</span><span class="timeline-kind">'+(gen?'GENERATED':'IMAGE')+'</span><span class="timeline-name">'+esc(label)+'</span><span class="timeline-duration">'+(+sh.t||0).toFixed(1)+' SEC</span><span class="tlbgrip" data-tlg="'+i+'"></span></div>';
+    }).join('');
+    $$('#timeline-track [data-timeline-shot]').forEach(el=>{
+      el.addEventListener('click',()=>selectShot(+el.dataset.timelineShot));
+      el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',el.dataset.timelineShot);e.dataTransfer.effectAllowed='move';el.classList.add('dragging')});
+      el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+      el.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move'});
+      el.addEventListener('drop',e=>{
+        e.preventDefault();e.stopPropagation();
+        const from=+e.dataTransfer.getData('text/plain'),to=+el.dataset.timelineShot;
+        if(Number.isInteger(from)&&from>=0&&from<P.shots.length&&from!==to){
+          const [m]=P.shots.splice(from,1);P.shots.splice(to,0,m);selectedShot=to;renderShots();selectShot(to,false);
+        }
+      });
+    });
+  }
+  const scrub=$('#timeline-scrubber');
+  if(scrub){scrub.max=Math.max(1,Math.round(sum*10));scrub.value=Math.max(0,Math.min(+scrub.max,Math.round(playheadSeconds*10)));scrub.disabled=!shots.length;}
+  const marker=$('#timeline-playhead');
+  if(marker){
+    let before=0,idx=0;for(let i=0;i<shots.length;i++){const d=+shots[i].t||0;if(playheadSeconds<=before+d){idx=i;break;}before+=d;idx=i+1;}
+    const offset=shots.slice(0,idx).reduce((a,x)=>a+(+x.t||0)*56+7,0)+Math.max(0,playheadSeconds-before)*56;
+    marker.style.left=Math.max(0,offset)+'px';
+  }
+  $('#timeline-time').textContent=fmtTime(playheadSeconds);
+  $('#timeline-total').textContent=fmtTime(playheadSeconds)+' / '+fmtTime(sum);
+  renderTimecodeRuler();   // v2.0: keep ruler in sync with strip
+  $('#timeline-end').textContent=fmtTime(sum);
+  $('#timeline-selected').textContent=shots.length?'SELECTED · SHOT '+(selectedShot+1)+' / '+shots.length+' · '+(+shots[selectedShot].t||0).toFixed(1)+' SEC':'No shot selected';
+}
+
 function updateTotals(){
   const sum=P.shots.reduce((a,s)=>a+s.t,0);
   $('#totals').innerHTML=`${sum.toFixed(1)}s <span>/</span> <i style="font-style:normal;color:var(--dim)">${P.target.toFixed(1)}s</i>`;
@@ -508,122 +763,6 @@ function updateTotals(){
 // by the other replaces never double-escape. Project-authored strings reach
 // innerHTML templates everywhere — two chars are not enough.
 const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-
-// ---------- v2.0 Commit 5: timecode ruler above timeline strip ----------
-function renderTimecodeRuler(){
-  const ruler=$('#tlruler');if(!ruler)return;
-  const sum=P.shots.reduce((a,s)=>a+s.t,0)||1;
-  let html='',acc=0;
-  P.shots.forEach((s,i)=>{
-    const pct=(s.t/sum)*100;
-    html+=`<div class="tltick" style="flex:${s.t} 1 26px"><span>${acc.toFixed(1)}s</span></div>`;
-    acc+=s.t;
-  });
-  ruler.innerHTML=html;
-}
-
-// ---------- v2 D2: timeline strip (JSON stays the single source of truth) ----
-let TLSEL=-1;                       // selected shot index (-1 = none)
-function renderTimeline(){
-  const st=$('#tlstrip');if(!st)return;
-  const sum=P.shots.reduce((a,s)=>a+s.t,0)||1;
-  st.innerHTML=P.shots.map((s,i)=>`<div class="tlblock${i===TLSEL?' sel':''}${s.t>P.target+1e-9?' over':''}" data-tl="${i}" draggable="true" style="flex:${s.t} 1 26px">
-    <span class="tlbnum">${String(i+1).padStart(2,'0')}</span><span class="tlbdur">${s.t.toFixed(1)}s</span><span class="tlbgrip" data-tlg="${i}"></span></div>`).join('');
-  $('#tltot').textContent=sum.toFixed(1)+'s / '+P.target.toFixed(1)+'s';
-  renderTimecodeRuler();   // v2.0 Commit 5: keep ruler in sync with strip
-  $$('#tlstrip .tlblock').forEach(b=>{
-    b.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.dataset.tl);b.classList.add('dragging')};
-    b.ondragend=()=>b.classList.remove('dragging');
-    b.ondragover=e=>{if([...e.dataTransfer.types].includes('text/plain')){e.preventDefault();b.classList.add('droptarget')}};
-    b.ondragleave=()=>b.classList.remove('droptarget');
-    b.ondrop=e=>{e.preventDefault();b.classList.remove('droptarget');
-      const f=+e.dataTransfer.getData('text/plain'),t=+b.dataset.tl;   // block-on-block = reorder
-      if(f!==t&&Number.isInteger(f)){const[m]=P.shots.splice(f,1);P.shots.splice(t,0,m);TLSEL=t;renderShots();draftPreview()}}});
-}
-function tlPatch(i){               // cheap in-place repaint after a duration edit
-  const b=$(`#tlstrip .tlblock[data-tl="${i}"]`);if(!b)return;
-  b.style.flex=P.shots[i].t+' 1 26px';
-  b.querySelector('.tlbdur').textContent=P.shots[i].t.toFixed(1)+'s';
-  const sum=P.shots.reduce((a,s)=>a+s.t,0);
-  $('#tltot').textContent=sum.toFixed(1)+'s / '+P.target.toFixed(1)+'s';
-}
-// pointer-based edge drag (no HTML5 dnd on the grip: it fights block reorder).
-// The block is a scale of P.target, so px->seconds needs the live strip width.
-let _tlg=null;
-document.addEventListener('pointerdown',e=>{
-  const g=e.target.closest&&e.target.closest('[data-tlg]');if(!g)return;
-  e.preventDefault();
-  const i=+g.dataset.tlg,strip=$('#tlstrip'),b=g.closest('.tlblock');
-  _tlg={i,x0:e.clientX,w0:b.getBoundingClientRect().width,t0:P.shots[i].t,
-        per:(P.target*0.92)/Math.max(1,strip.clientWidth-P.shots.length*4)};
-  g.setPointerCapture(e.pointerId);
-});
-document.addEventListener('pointermove',e=>{
-  if(!_tlg)return;
-  const d=Math.round((_tlg.t0+(e.clientX-_tlg.x0)*_tlg.per)*2)/2;   // snap to 0.5s
-  P.shots[_tlg.i].t=Math.max(0.5,Math.min(15,d));
-  tlPatch(_tlg.i);updateTotals();
-});
-document.addEventListener('pointerup',()=>{
-  if(!_tlg)return;const i=_tlg.i;_tlg=null;
-  renderShots();draftPreview(i);   // full sync: card durtag/chips follow the strip
-});
-
-// ---------- v2 D2: per-shot draft preview (server caches by shot JSON) -------
-let _dpSeq=0;
-async function draftPreview(i){
-  if(i!=null)TLSEL=i;
-  if(TLSEL<0||TLSEL>=P.shots.length){$('#tldraft').innerHTML='';return}
-  renderTimeline();                // move the .sel highlight now, not after render
-  $$('.card').forEach((c,idx)=>c.classList.toggle('selected',idx===TLSEL));   // v2.0 Commit 6: sync card selection
-  const seq=++_dpSeq,box=$('#tldraft');
-  box.innerHTML='<div class="pstate">draft preview — shot '+(TLSEL+1)+' rendering…</div>';
-  try{
-    const d=await api('/api/shot_preview',{proj:P,shot:TLSEL});
-    if(seq!==_dpSeq)return;        // a newer selection won the race
-    box.innerHTML=`<img src="${esc(d.url)}?t=${Date.now()}" alt="">`+
-      `<div class="tlsub">draft ${esc(d.size)}, ${d.frames} frames — loops the whole shot window; the real render runs at project resolution</div>`;
-  }catch(e){if(seq===_dpSeq)box.innerHTML='<div class="pstate">draft preview: '+esc(e.message)+'</div>'}
-}
-
-// ---------- v2.0 Commit 4: dedicated preview player (top of center stage) -------
-let _pvPlaying=false,_pvTimer=null,_pvT=0;
-function pvUpdate(){
-  const s=P.shots[TLSEL];if(!s)return;
-  const dur=s.t||1,pct=Math.min(100,(_pvT/dur)*100);
-  $('#pvscrubfill').style.width=pct+'%';
-  $('#pvtimecode').textContent=_pvT.toFixed(1)+'s / '+dur.toFixed(1)+'s';
-}
-async function pvLoad(){
-  if(TLSEL<0||TLSEL>=P.shots.length){$('#pvcanvas').innerHTML='<span style="font-size:13px">select a shot to preview</span>';return}
-  $('#pvcanvas').innerHTML='<div class="pstate">loading draft…</div>';
-  try{
-    const d=await api('/api/shot_preview',{proj:P,shot:TLSEL});
-    if(TLSEL<0||TLSEL>=P.shots.length)return;   // selection changed while loading
-    $('#pvcanvas').innerHTML=`<img src="${esc(d.url)}?t=${Date.now()}" alt="">`;
-    _pvT=0;pvUpdate();
-  }catch(e){$('#pvcanvas').innerHTML='<div class="pstate">preview: '+esc(e.message)+'</div>'}
-}
-function pvPlay(){
-  if(TLSEL<0||TLSEL>=P.shots.length)return toast('select a shot first');
-  _pvPlaying=true;$('#pvplaybtn').textContent='⏸ Pause';
-  const dur=P.shots[TLSEL].t||1;
-  _pvTimer=setInterval(()=>{
-    _pvT+=0.1;if(_pvT>=dur)_pvT=0;   // loop the shot window
-    pvUpdate();
-  },100);
-}
-function pvPause(){_pvPlaying=false;$('#pvplaybtn').textContent='▶ Play';clearInterval(_pvTimer)}
-$('#pvplaybtn').onclick=()=>{_pvPlaying?pvPause():pvPlay()};
-$('#pvscrub').onclick=e=>{
-  const s=P.shots[TLSEL];if(!s)return;
-  const rect=e.currentTarget.getBoundingClientRect();
-  _pvT=Math.max(0,Math.min(s.t,(e.clientX-rect.left)/rect.width*s.t));
-  pvUpdate();
-};
-// hook into draftPreview: when a shot is selected, also load the player
-const _origDraft=draftPreview;
-draftPreview=async function(i){await _origDraft(i);if(TLSEL>=0)pvLoad()};
 
 // delegated events
 document.addEventListener('input',e=>{
@@ -663,9 +802,7 @@ document.addEventListener('click',async e=>{
     const card=gp.closest('.card');if(!card)return;
     P.shots[+card.dataset.i].fill='gen:'+gp.dataset.genpick;renderShots();return}
   const b=e.target;
-  const tlb=b.closest&&b.closest('.tlblock');     // v2 D2: click a strip block = select + draft
-  if(tlb){draftPreview(+tlb.dataset.tl);return}
-  if(b.dataset.rm!=null){P.shots.splice(+b.dataset.rm,1);renderShots();toast('shot removed')}
+  if(b.dataset.rm!=null){const gone=+b.dataset.rm;P.shots.splice(gone,1);if(selectedShot>gone)selectedShot--;else if(selectedShot===gone)selectedShot=Math.min(gone,P.shots.length-1);renderShots();toast('shot removed')}
   if(b.dataset.src!=null){                       // v1.4 C4 background-source toggle
     const i=+b.dataset.i,s=P.shots[i];
     if(b.dataset.src==='gen'){if(!s.fill||!String(s.fill).startsWith('gen:')){s.fill='gen:'+((META.generators||[])[0]?.id||'midnight_drift');s.motion=s.motion||'normal'}renderShots();ensureGenThumbs()}
@@ -674,9 +811,10 @@ document.addEventListener('click',async e=>{
       const pick=document.createElement('input');  // file picker right away, so a
       pick.type='file';pick.accept='image/*';      // solid-stage template shot gets
       pick.onchange=async()=>{if(!pick.files.length)return;  // its photo in one click
-        const fd=new FormData();fd.append('file',pick.files[0]);
-        const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
-        if(r.ok){P.shots[+b.dataset.i].image=j.path;renderShots();toast('shot '+(+b.dataset.i+1)+' background set')}else toast('upload failed')};
+        try{const j=await uploadImageFile(pick.files[0]);
+          P.shots[+b.dataset.i].image=j.path;renderShots();toast('shot '+(+b.dataset.i+1)+' background set')}
+        catch(err){toast('image upload failed: '+err.message)}
+        finally{pick.value=''}};
       pick.click()}}
   if(b.id==='btn-addgen'){addGenShot();toast('generator shot added — pick its preset in the card')}
   if(b.dataset.dur!=null){                        // patch in place: a full renderShots()
@@ -685,9 +823,9 @@ document.addEventListener('click',async e=>{
     const card=b.closest('.card');
     if(card){card.querySelectorAll('[data-dur]').forEach(x=>x.classList.toggle('on',+x.dataset.v===d));
       const tag=card.querySelector('.durtag');if(tag)tag.textContent=d.toFixed(1)+'s'}
-    tlPatch(i);updateTotals()}
-  if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0){const[m]=P.shots.splice(i,1);P.shots.splice(i-1,0,m);renderShots()}}
-  if(b.dataset.dn!=null){const i=+b.dataset.dn;if(i<P.shots.length-1){const[m]=P.shots.splice(i,1);P.shots.splice(i+1,0,m);renderShots()}}
+    updateTotals();renderTimeline()}
+  if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0){const[m]=P.shots.splice(i,1);P.shots.splice(i-1,0,m);selectedShot=i-1;renderShots();selectShot(i-1,false)}}
+  if(b.dataset.dn!=null){const i=+b.dataset.dn;if(i<P.shots.length-1){const[m]=P.shots.splice(i,1);P.shots.splice(i+1,0,m);selectedShot=i+1;renderShots();selectShot(i+1,false)}}
   if(b.dataset.voprev!=null)await voPreviewShot(+b.dataset.voprev,b);
   if(b.id==='btn-clear-outputs'){try{await api('/api/outputs_clear',{});refreshOutputs();toast('history cleared (files kept on disk)')}catch(e){toast('clear: '+e.message)}}
 });
@@ -715,19 +853,48 @@ $('#filepick').onchange=async e=>{await uploadFiles([...e.target.files]);e.targe
 ['dragover','dragenter'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.add('hot')}));
 ['dragleave','drop'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.remove('hot')}));
 $('#drop').addEventListener('drop',async e=>await uploadFiles([...e.dataTransfer.files]));
+const IMAGE_FILE_RE=/\.(png|jpe?g|webp)$/i;
+function isSupportedImage(file){return !!file&&IMAGE_FILE_RE.test(String(file.name||''))}
+async function uploadImageFile(file){
+  if(!isSupportedImage(file))throw Error('use a PNG, JPG or WebP image');
+  const fd=new FormData();fd.append('file',file);
+  let response;
+  try{response=await fetch('/api/upload',{method:'POST',body:fd})}
+  catch(err){throw Error('server connection failed — '+err.message)}
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:'server returned '+response.status);
+  if(!data.path)throw Error('server did not return the saved image path');
+  // Confirm the static /media URL really serves the new file before adding a
+  // shot. This prevents a broken thumbnail from looking like a successful add.
+  const previewUrl=data.url||('/media/'+String(data.path).replace(/^media\//,''));
+  await new Promise((resolve,reject)=>{
+    const probe=new Image();
+    probe.onload=resolve;
+    probe.onerror=()=>reject(Error('upload saved, but its preview URL could not load'));
+    probe.src=previewUrl+(previewUrl.includes('?')?'&':'?')+'t='+Date.now();
+  });
+  return data;
+}
 async function uploadFiles(files){
-  const imgs=files.filter(f=>f.type.startsWith('image/'));
-  for(const f of imgs){const fd=new FormData();fd.append('file',f);
-    const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
-    if(r.ok)addShot(j.path);else toast('upload failed: '+f.name)}
-  if(imgs.length)toast(imgs.length+' image'+(imgs.length>1?'s':'')+' added');
+  const imgs=files.filter(isSupportedImage),skipped=files.length-imgs.length,failed=[];
+  let added=0;
+  for(const file of imgs){
+    try{const data=await uploadImageFile(file);addShot(data.path);added++}
+    catch(err){failed.push(file.name+': '+err.message)}
+  }
+  const notes=[];
+  if(added)notes.push(added+' image'+(added===1?'':'s')+' added');
+  if(skipped)notes.push(skipped+' unsupported file'+(skipped===1?'':'s')+' skipped');
+  if(failed.length)notes.push(failed.length+' upload'+(failed.length===1?'':'s')+' failed — '+failed[0]);
+  if(notes.length)toast(notes.join(' · '));
 }
 
 // ---------- project config ----------
 var PORTRAIT_SIZES={'1080x1920':1,'720x1280':1,'1440x2560':1};  // v1.4 C1 tiers
 $('#format').onchange=e=>{P.size=e.target.value;const[w,h]=P.size.split('x').map(Number);P.width=w;P.height=h;
   $('#formathint').textContent=P.height>P.width?'9:16 is the native LEEBKIT look; square and landscape auto-adapt the layout.':
-    'Layout, panels and fonts auto-scale for this canvas — check the storyboard strip after switching.'};
+    'Layout, panels and fonts auto-scale for this canvas — check the storyboard strip after switching.';
+  paintCompositionControls()};
 $('#voice').onchange=e=>{P.voice=e.target.value;
   if(P.voice!=='none'&&!META.piper_ready)toast('Tip: pip install piper-tts — voice models found in vo/models/')}
 $('#vospeed').onchange=e=>{P.voice_speed=+e.target.value};
@@ -791,7 +958,6 @@ function updateTotals(){
   // slider rescale silently threw and died (v1.3 load-project test found this)
   $('#totals').innerHTML=`${sum.toFixed(1)}s <span>/</span> <i id="target" style="font-style:normal;color:var(--dim)">${P.target.toFixed(1)}s</i>`;
   $('#shotcount').textContent=P.shots.length+' shots'+(sum>P.target+1e-9?' — OVER TARGET':'');
-  const tt=$('#tltot');if(tt)tt.textContent=sum.toFixed(1)+'s / '+P.target.toFixed(1)+'s';  // v2 D2 strip header
 }
 $('#targetslider').oninput=e=>setTarget(e.target.value);
 
@@ -860,7 +1026,7 @@ function renderAnimList(){
       <i data-aprev="${i}:${j}" title="live preview of this animation" style="cursor:pointer">▶</i><i data-del="${i}:${j}" title="remove this box">×</i></div>`}).join('')
     :'<span class="noflags">no text boxes on this shot — pick a kind above</span>';
 }
-$('#animshot').onchange=e=>{_animShot=+e.target.value;renderAnimList();renderMotion()};
+$('#animshot').onchange=e=>selectShot(+e.target.value,false);
 
 // ---------- animations pane (left column, v1.35) ----------
 let _motionShot=0;          // shot selector shared by card clicks + old handlers
@@ -874,7 +1040,7 @@ function renderMotion(){
   if(P.shots.length){_motionShot=Math.min(_motionShot,P.shots.length-1);sel.value=_motionShot;}
   paintApplied();
 }
-$('#animapplyshot').onchange=e=>{_motionShot=+e.target.value;paintApplied()};
+$('#animapplyshot').onchange=e=>selectShot(+e.target.value,false);
 
 async function loadGallery(){
   const preset=P.preset;
@@ -923,7 +1089,7 @@ $('#animgrid').addEventListener('click',e=>{const c=e.target.closest('[data-anim
   applyAnim(c.dataset.anim,c.dataset.kind)});
 
 // tiles depend on the preset's colors/fonts: reload the gallery on switch
-$('#preset').onchange=e=>{P.preset=e.target.value;loadGallery()};
+$('#preset').onchange=e=>{P.preset=e.target.value;_stylePresetOverride=e.target.value!=='leebdark'?e.target.value:null;paintStyleControls();paintCompositionControls();loadGallery()};
 
 // ---------- templates gallery (v1.4 C4b) ----------
 let TPLS=[];
@@ -948,6 +1114,7 @@ $('#tplgrid').addEventListener('click',async e=>{
   const c=e.target.closest('[data-tpl]');if(!c)return;
   try{
     const proj=await api('/api/template/'+encodeURIComponent(c.dataset.tpl));
+    if(_stylePresetOverride)proj.preset=_stylePresetOverride;
     // same in-place mutation as project-load: handlers close over P by reference.
     Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,proj);
     if(!Array.isArray(P.shots))P.shots=[];
@@ -959,21 +1126,6 @@ $('#tplgrid').addEventListener('click',async e=>{
     hydrateControls();
     toast('template loaded — rewrite the copy, then Save');
   }catch(err){toast('template: '+err.message)}
-});
-
-// ---------- v2.0 UI restyle: left rail tab switching ----------
-$('#lefttabs').addEventListener('click',e=>{
-  const btn=e.target.closest('[data-tab]');if(!btn)return;
-  const tabId=btn.dataset.tab;
-  
-  // Update button states
-  document.querySelectorAll('#lefttabs button').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  
-  // Update panel visibility
-  document.querySelectorAll('.lefttabpanel').forEach(p=>p.classList.remove('active'));
-  const panel=document.getElementById('tab-'+tabId);
-  if(panel)panel.classList.add('active');
 });
 $('#animkind').onchange=e=>{
   const i=_animShot;const s=P.shots[i];if(!s)return toast('add images first');
@@ -1014,13 +1166,13 @@ function syncVoLines(){
 }
 
 // ---------- save / preview / render ----------
-$('#btn-save').onclick=async()=>{syncVoLines();try{const j=await api('/api/project',P);toast('saved → projects/'+j.file);refreshProjects()}catch(e){toast('save: '+e.message)}};
+$('#btn-save').onclick=async()=>{syncVoLines();try{const j=await api('/api/project',P);toast('saved → projects/'+j.file);syncStudioTitle();refreshProjects();refreshHome()}catch(e){toast('save: '+e.message)}};
 
 // ---------- load project (v1.3 live test: save existed, load did not) ----------
 // C4e (Yasser live test): the inline style used --card/--fg which do NOT
 // exist in this theme -> the OPENED dropdown kept Windows' default white
 // popup with white option text. Native <select> popups only take colors from
-// explicit `color`/`background` on the element itself; #0c1212 matches the
+// explicit `color`/`background` on the element itself; #0c0c14 matches the
 // .row select inputs everywhere else.
 async function refreshProjects(){
   try{const j=await api('/api/projects');
@@ -1036,10 +1188,13 @@ async function refreshProjects(){
   }catch(e){}
 }
 function loadProjectObj(proj,f){
+  _stylePresetOverride=null;
+  selectedShot=0;playheadSeconds=0;
   // mutate P in place: every handler closes over the global P by reference
   Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,proj);
   if(!Array.isArray(P.shots))P.shots=[];
   hydrateControls();
+  syncStudioTitle();
   toast('loaded '+f);
 }
 $('#btn-load').onchange=async e=>{
@@ -1059,9 +1214,94 @@ $('#projfile').onchange=async e=>{
   catch(err){toast('load: '+err.message)}
   e.target.value='';
 };
+const LAYOUT_BASE={title_frac:.38,accent_frac:.415,small_frac:.615,cta_frac:.545,kicker_frac:.30,burst_frac:.44,handle_frac:.73,caplines_frac:.60};
+function layoutInsetMax(){
+  const [w,h]=String(P.size||'1080x1920').split('x').map(Number);
+  return Math.max(0,Math.floor(Math.min(w||1080,h||1920)*.25));
+}
+function layoutInsetBase(){
+  const [w,h]=String(P.size||'1080x1920').split('x').map(Number);
+  const ww=w||1080,hh=h||1920,base=(META&&META.preset_details&&META.preset_details[P.preset])||{};
+  const landscapeScale=Number((base.landscape||{}).scale??0.62);
+  const scale=Math.min(ww,hh)/1920*(hh<=ww?landscapeScale:1);
+  return Math.round(80*scale);
+}
+function paintCompositionControls(){
+  const shot=P.shots[selectedShot],layout=(shot&&shot.layout)||{};
+  $('#composition-target').textContent=shot?'Editing shot '+(selectedShot+1)+' of '+P.shots.length+' · changes affect this shot only.':'Add a shot to enable composition controls.';
+  document.querySelectorAll('[data-layout-key]').forEach(el=>{
+    const key=el.dataset.layoutKey;
+    const base=key==='left_inset'?layoutInsetBase():LAYOUT_BASE[key];
+    const value=layout[key]!==undefined?layout[key]:base;
+    el.max=key==='left_inset'?layoutInsetMax():95;
+    el.value=key.endsWith('_frac')?Math.round(value*100):Math.min(+el.max,value);
+    const out=document.querySelector('[data-layout-output="'+key+'"]');
+    if(out)out.textContent=key==='left_inset'?el.value+' px':el.value+'%';
+    el.disabled=!shot;
+  });
+  $('#layout-reset').disabled=!shot;
+  $('#layout-copy').disabled=!shot||P.shots.length<2;
+}
+function updateLayoutToken(el){
+  const shot=P.shots[selectedShot];if(!shot)return;
+  const key=el.dataset.layoutKey;
+  if(!shot.layout)shot.layout={};
+  const value=key==='left_inset'?Number(el.value):Number(el.value)/100;
+  const base=key==='left_inset'?layoutInsetBase():LAYOUT_BASE[key];
+  if(Math.abs(value-base)<0.0001)delete shot.layout[key];else shot.layout[key]=value;
+  if(!Object.keys(shot.layout).length)delete shot.layout;
+  const out=document.querySelector('[data-layout-output="'+key+'"]');
+  if(out)out.textContent=key==='left_inset'?el.value+' px':el.value+'%';
+}
+document.querySelectorAll('#composition-editor [data-layout-key]').forEach(el=>{
+  el.addEventListener('input',()=>updateLayoutToken(el));
+  el.addEventListener('change',()=>updateLayoutToken(el));
+});
+$('#layout-reset').onclick=()=>{const shot=P.shots[selectedShot];if(shot){delete shot.layout;paintCompositionControls();toast('shot composition reset')}};
+$('#layout-preview').onclick=()=>$('#btn-preview').click();
+$('#layout-copy').onclick=()=>{const shot=P.shots[selectedShot];if(!shot)return;P.shots.forEach((s,i)=>{if(i===selectedShot)return;if(shot.layout)s.layout=JSON.parse(JSON.stringify(shot.layout));else delete s.layout});toast('composition applied to all shots')};
+
+function styleBaseValue(section,key){
+  const base=(META&&META.preset_details&&META.preset_details[P.preset])||{};
+  if(section==='weights')return (base.font_weights||{})[key]??({display:800,body:700,mono:700}[key]);
+  return ((base[section]||{})[key]);
+}
+function paintStyleControls(){
+  const custom=P.style_custom||{};
+  document.querySelectorAll('[data-style-section][data-style-key]').forEach(el=>{
+    const section=el.dataset.styleSection,key=el.dataset.styleKey;
+    const value=(custom[section]&&custom[section][key]!==undefined)?custom[section][key]:styleBaseValue(section,key);
+    if(value!==undefined&&value!==null)el.value=String(value);
+    const out=document.querySelector('[data-style-output="'+section+'.'+key+'"]');
+    if(out)out.textContent=String(el.value)+(section==='weights'?' / 900':section==='sizes'?' px':'');
+  });
+}
+function updateStyleToken(el){
+  const section=el.dataset.styleSection,key=el.dataset.styleKey;
+  if(!section||!key)return;
+  const base=styleBaseValue(section,key);
+  const value=el.type==='range'?Number(el.value):el.value;
+  if(!P.style_custom)P.style_custom={};
+  if(!P.style_custom[section])P.style_custom[section]={};
+  if(String(value)===String(base))delete P.style_custom[section][key];
+  else P.style_custom[section][key]=value;
+  if(!Object.keys(P.style_custom[section]).length)delete P.style_custom[section];
+  if(!Object.keys(P.style_custom).length)delete P.style_custom;
+  const out=document.querySelector('[data-style-output="'+section+'.'+key+'"]');
+  if(out)out.textContent=String(value)+(section==='weights'?' / 900':section==='sizes'?' px':'');
+}
+document.querySelectorAll('#style-editor [data-style-section]').forEach(el=>{
+  el.addEventListener('input',()=>updateStyleToken(el));
+  el.addEventListener('change',()=>updateStyleToken(el));
+});
+$('#style-reset').onclick=()=>{delete P.style_custom;paintStyleControls();toast('style overrides reset')};
+$('#style-preview').onclick=()=>$('#btn-preview').click();
+
 function hydrateControls(){
+  $('#pname').value=P.name||'my_promo';
   const opt=(sel,v)=>{if([...sel.options].some(o=>o.value===String(v)))sel.value=String(v)};
   opt($('#preset'),P.preset);
+  paintStyleControls();
   $('#format').value=P.size in {'1080x1920':1,'720x1280':1,'1440x2560':1,'1080x1080':1,'1920x1080':1}?P.size:'1080x1920';
   if(!('width'in P)){const[w,h]=String(P.size).split('x').map(Number);P.width=w;P.height=h;}
   opt($('#fps'),P.fps||30);fpsHint();
@@ -1070,19 +1310,24 @@ function hydrateControls(){
   opt($('#music'),(P.music&&P.music.bed)||'none');
   $('#bpm').value=P.bpm??'';bpmHint();
   $('#targetslider').value=P.target;$('#targetval').textContent=P.target+'s';$('#target').textContent=(+P.target).toFixed(1)+'s';
-  renderShots();renderAnimList();updateTotals();loadGallery();
+  renderShots();renderAnimList();updateTotals();paintCompositionControls();loadGallery();
 }
 // C4e (Yasser live test): after loading a project there was no way back to a
 // blank one short of restarting the server. Same in-place mutation as load;
 // defaults mirror the initial P literal, minus vo_lines (stale shot indices).
-$('#btn-new').onclick=()=>{
-  if(P.shots.length&&!confirm('Start a new project? Unsaved changes in the current one will be lost.'))return;
+let _stylePresetOverride=null;
+function startNewProject(preset='leebdark'){
+  if(P.shots.length&&!confirm('Start a new project? Unsaved changes in the current one will be lost.'))return false;
+  _stylePresetOverride=(preset&&preset!=='leebdark')?preset:null;
   Object.keys(P).forEach(k=>delete P[k]);
-  Object.assign(P,{schema:1,name:'my_promo',size:'1080x1920',width:1080,height:1920,fps:30,target:30,preset:'leebdark',music:{bed:'synthwave'},voice:'none',voice_speed:1.0,shots:[]});
+  Object.assign(P,{schema:1,name:'my_promo',size:'1080x1920',width:1080,height:1920,fps:30,target:30,preset,music:{bed:'synthwave'},voice:'none',voice_speed:1.0,shots:[]});selectedShot=0;playheadSeconds=0;
   hydrateControls();
-  toast('new blank project');
-};
+  syncStudioTitle();
+  return true;
+}
+$('#btn-new').onclick=()=>{if(startNewProject())toast('new blank project')};
 let _pvBusy=false;
+$('#preview-run-inline').onclick=()=>$('#btn-preview').click();
 $('#btn-preview').onclick=async()=>{
   if(_pvBusy){toast('storyboard check already running…');return}
   _pvBusy=true;const btn=$('#btn-preview'),old=btn.textContent;btn.disabled=true;btn.innerHTML='Checking…';
@@ -1090,6 +1335,7 @@ $('#btn-preview').onclick=async()=>{
   try{const j=await api('/api/preview',P);
     $('#flags').innerHTML=j.flags.length?j.flags.map(f=>`<div class="flag ${esc(f.severity)}">${esc(f.message)}</div>`).join(''):'<span class="noflags">✓ no flags — all clear</span>';
     $('#stripwrap').innerHTML=`<img src="${esc(j.strip)}?t=${Date.now()}">`;
+    $('#studio-preview-empty').hidden=true;$('#studio-preview-img').hidden=false;$('#studio-preview-img').src=j.strip+'?t='+Date.now();
     j.flags.forEach(f=>{const c=$(`.card[data-i="${f.shot}"]`);if(c)c.classList.add('flagged')});
   }catch(e){$('#flags').innerHTML=`<div class="flag">storyboard: ${esc(e.message)} — save the project, then try again</div>`}
   finally{_pvBusy=false;btn.disabled=false;btn.innerHTML='Storyboard<span style="color:var(--acc)"> ⚑</span>'}
@@ -1099,7 +1345,7 @@ $('#btn-render').onclick=async()=>{
   const body={...P};const sf=$('#share-fmt').value;if(sf)body.share_fmt=sf;
   try{const j=await api('/api/render',body);toast('render queued ('+j.job.id+')');$('#prog').style.display='block'}catch(e){toast(e.message)}
 };
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('#btn-render').click()});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('#btn-render').click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('#btn-save').click()}});
 
 // ---------- websocket progress (with HTTP polling fallback) ----------
 let ws=null,_wsDead=false;
@@ -1133,23 +1379,8 @@ function applyJob(j,list){
   _curJob=active.some(x=>x.id===j.id)?j.id:null;
   const cb=$('#btn-cancel-job');
   cb.style.display=_curJob?'inline-block':'none';cb.disabled=false;
-  // v2 D2 W2: a canceled render keeps its frames — offer resume (re-posts with
-  // resume:true; unchanged shots copy instead of re-draw). Only when the job
-  // itself carried nothing new AND it matches the editor's current project.
-  const rb=$('#btn-resume-job');
-  _resumeOk=!!(j.state==='canceled'&&j.resumable&&j.name===P.name);
-  rb.style.display=_resumeOk?'inline-block':'none';rb.disabled=false;
   if(j.state==='done'||j.state==='error'||j.state==='canceled'){refreshOutputs();if(j.state==='done')toast('✓ render complete: '+j.out,'done:'+j.id);else toast('render '+j.state,'err:'+j.id)}
 }
-let _resumeOk=false;
-$('#btn-resume-job').onclick=async e=>{
-  if(!_resumeOk)return;
-  e.target.disabled=true;
-  syncVoLines();
-  const body={...P,resume:true};const sf=$('#share-fmt').value;if(sf)body.share_fmt=sf;
-  try{const j=await api('/api/render',body);toast('resume queued — already-rendered shots are skipped');$('#prog').style.display='block'}
-  catch(err){toast('resume: '+err.message);e.target.disabled=false}
-};
 $('#btn-cancel-job').onclick=async e=>{
   if(!_curJob)return;
   e.target.disabled=true;
@@ -1160,7 +1391,158 @@ $('#btn-cancel-job').onclick=async e=>{
 async function refreshOutputs(){const j=await api('/api/outputs');
   $('#outputs').innerHTML=j.outputs.length?j.outputs.map(o=>`<div class="outrow"><a href="${esc(o.url)}" target="_blank">${esc(o.file)}</a><span style="color:var(--dim)">${(o.size/1048576).toFixed(1)} MB${(o.share||[]).map(s=>` · <a href="${esc(s.url)}" target="_blank" title="share teaser (caps enforced server-side)">${esc(s.file.split('.').pop())}</a>`).join('')}</span></div>`).join(''):'<span class="noflags">none yet</span>'}
 
-boot().then(()=>{setTarget(P.target,true);fpsHint()});renderShots();connectWS();
+
+/* Home / Studio navigation — uses only the existing local FastAPI endpoints. */
+function syncStudioTitle(){const n=(P.name||$('#pname')?.value||'Untitled project').trim();$('#studio-title').textContent=n||'Untitled project';}
+function openStudio(){ syncStudioTitle();$('#home-view').hidden=true; $('#studio-view').hidden=false; window.scrollTo(0,0); }
+function openHome(){ if(['luxe','future','editorial','brutal'].includes(P.preset))_homeSelectedTheme=P.preset; $('#studio-view').hidden=true; $('#home-view').hidden=false; window.scrollTo(0,0); paintHomeThemeSelection(); refreshHome(); }
+let _homeSelectedTheme='luxe';
+function paintHomeThemeSelection(){
+  $$('#home-styles [data-style-preset]').forEach(card=>{
+    const active=card.dataset.stylePreset===_homeSelectedTheme;
+    card.setAttribute('aria-pressed',active?'true':'false');
+  });
+  $('#home-theme-status').textContent='SELECTED · '+_homeSelectedTheme.toUpperCase();
+  $('#home-templates [data-home-template]').forEach(card=>{
+    card.dataset.theme=_homeSelectedTheme;
+    const kicker=card.querySelector('.tpl-kicker');
+    if(kicker)kicker.textContent=_homeSelectedTheme.toUpperCase()+' / '+String(card.dataset.homeTemplate||'').replace(/^tpl_/,'').replace(/\.json$/,'').replace(/_/g,' ');
+  });
+}
+function templatePreviewCopy(t){
+  const id=String(t.file||'').replace(/^tpl_/,'').replace(/\.json$/,'').replace(/_/g,' ');
+  const names={
+    countdown:['THE','COUNTDOWN'],product_drop:['NEW','ARRIVAL'],quote_card:['WORDS','THAT MOVE'],
+    stat_hit:['THE','NUMBERS'],stomp:['MAKE IT','HIT']
+  };
+  return names[id]||[String(t.label||t.name||'YOUR STORY').toUpperCase(),''];
+}
+function paintHomeTemplates(templates){
+  const host=$('#home-templates');
+  host.innerHTML=templates.length?templates.map(t=>{
+    const words=templatePreviewCopy(t),label=esc(t.label||t.name||t.file);
+    return `<button type="button" class="home-template" data-home-template="${esc(t.file)}" data-theme="${_homeSelectedTheme}">
+      <div class="swatch"><span class="tpl-kicker">${_homeSelectedTheme.toUpperCase()} / ${esc(String(t.file||'').replace(/^tpl_/,'').replace(/\.json$/,'').replace(/_/g,' '))}</span><strong>${esc(words[0])}<br>${esc(words[1])}</strong><span class="tpl-foot">LEEBKIT · MOTION STUDY</span></div>
+      <div class="tpl-title">${label}</div><small><span>${Number(t.shots)||0} SHOTS · ${Number(t.target)||0} SEC</span><em>USE THEME →</em></small></button>`;
+  }).join(''):'<div class="home-empty">No built-in templates found.</div>';
+}
+async function refreshHome(){
+  const projects=$('#home-projects'),outputs=$('#home-outputs');
+  try{
+    const [pj,tp,op]=await Promise.all([api('/api/projects'),api('/api/templates'),api('/api/outputs')]);
+    const ps=(pj.projects||[]).slice(0,6),ts=(tp.templates||[]).slice(0,8),os=(op.outputs||[]).slice(0,5);
+    $('#home-project-count').textContent=(pj.projects||[]).length;
+    $('#home-template-count').textContent=(tp.templates||[]).length;
+    $('#home-output-count').textContent=(op.outputs||[]).length;
+    projects.innerHTML=ps.length?ps.map(p=>`<article class="home-card" data-home-project="${esc(p.file)}"><div class="project-mark">▧</div><div class="project-name">${esc(p.name||p.file)}</div><div class="project-meta">${esc(p.file||'local project')}</div><div class="project-open">OPEN IN STUDIO →</div></article>`).join(''):'<div class="home-empty">No saved projects yet. Start a new project or open an existing JSON project file.</div>';
+    paintHomeTemplates(ts);
+    outputs.innerHTML=os.length?os.map(o=>`<a class="home-output" href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.file)}</a>`).join(''):'<span class="home-empty">Your locally rendered MP4s and share exports will appear here.</span>';
+    paintHomeThemeSelection();
+  }catch(e){projects.innerHTML='<div class="home-empty">Could not read local project data. Start the LEEBKIT local server, then refresh the dashboard.</div>';}
+}
+
+$('#timeline-scrubber').addEventListener('input',e=>{
+  playheadSeconds=(+e.target.value||0)/10;
+  $('#timeline-time').textContent=fmtTime(playheadSeconds);
+  $('#timeline-total').textContent=fmtTime(playheadSeconds)+' / '+fmtTime(P.shots.reduce((a,x)=>a+(+x.t||0),0));
+  let acc=0,idx=0;
+  for(let i=0;i<P.shots.length;i++){idx=i;if(playheadSeconds<acc+(+P.shots[i].t||0))break;acc+=(+P.shots[i].t||0)}
+  if(P.shots.length){selectedShot=idx;_motionShot=idx;_animShot=idx;$('#animshot').value=String(idx);$('#animapplyshot').value=String(idx);renderAnimList();renderMotion();$$('.timeline-block').forEach((b,i)=>b.classList.toggle('selected',i===idx));$$('.card').forEach((c,i)=>c.classList.toggle('timeline-active',i===idx));$('#timeline-selected').textContent='PLAYHEAD · SHOT '+(idx+1)+' / '+P.shots.length;paintCompositionControls();const marker=$('#timeline-playhead');if(marker){let before=0;for(let i=0;i<idx;i++)before+=(+P.shots[i].t||0);const offset=P.shots.slice(0,idx).reduce((a,x)=>a+(+x.t||0)*56+7,0)+Math.max(0,playheadSeconds-before)*56;marker.style.left=offset+'px';}}
+});
+$('#timeline-shorter').onclick=()=>{if(!P.shots.length)return;P.shots[selectedShot].t=Math.max(.5,Math.round(((+P.shots[selectedShot].t||4)-.5)*10)/10);renderShots()};
+$('#timeline-longer').onclick=()=>{if(!P.shots.length)return;P.shots[selectedShot].t=Math.min(60,Math.round(((+P.shots[selectedShot].t||4)+.5)*10)/10);renderShots()};
+
+// ---------- v2.0: Edge-drag duration (pointer-based) ----------
+let _tlg=null;
+
+function tlPatch(i){               // cheap in-place repaint after a duration edit
+  const b=$(`#timeline-track .timeline-block[data-timeline-shot="${i}"]`);if(!b)return;
+  const w=Math.max(64,Math.min(900,(+P.shots[i].t||4)*56));
+  b.style.width=w+'px';
+  b.querySelector('.timeline-duration').textContent=(+P.shots[i].t||0).toFixed(1)+' SEC';
+  const sum=P.shots.reduce((a,s)=>a+(+s.t||0),0);
+  $('#timeline-total').textContent=fmtTime(playheadSeconds)+' / '+fmtTime(sum);
+}
+
+document.addEventListener('pointerdown',e=>{
+  const g=e.target.closest&&e.target.closest('[data-tlg]');if(!g)return;
+  e.preventDefault();
+  const i=+g.dataset.tlg,track=$('#timeline-track'),b=g.closest('.timeline-block');
+  _tlg={i,x0:e.clientX,w0:b.getBoundingClientRect().width,t0:P.shots[i].t,
+        per:(P.target*0.92)/Math.max(1,track.clientWidth-P.shots.length*4)};
+  g.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove',e=>{
+  if(!_tlg)return;
+  const d=Math.round((_tlg.t0+(e.clientX-_tlg.x0)*_tlg.per)*2)/2;   // snap to 0.5s
+  P.shots[_tlg.i].t=Math.max(0.5,Math.min(15,d));
+  tlPatch(_tlg.i);
+});
+document.addEventListener('pointerup',()=>{
+  if(!_tlg)return;const i=_tlg.i;_tlg=null;
+  renderShots();draftPreview(i);   // full sync: card durtag/chips follow the strip
+});
+
+// ---------- v2.0: Dynamic timecode ruler ----------
+function renderTimecodeRuler(){
+  const ruler=$('#timeline-ruler');if(!ruler)return;
+  const sum=P.shots.reduce((a,s)=>a+(+s.t||0),0)||1;
+  let html='',acc=0;
+  P.shots.forEach((s,i)=>{
+    const w=Math.max(64,Math.min(900,(+s.t||4)*56));
+    html+=`<div class="tltick" style="width:${w}px"><span>${acc.toFixed(1)}s</span></div>`;
+    acc+=(+s.t||0);
+  });
+  ruler.innerHTML=html;
+}
+
+// ---------- v2.0: Per-shot draft preview (shot_preview endpoint) ----------
+let _dpSeq=0;
+async function draftPreview(i){
+  if(i!=null)selectedShot=i;
+  if(selectedShot<0||selectedShot>=P.shots.length)return;
+  const seq=++_dpSeq;
+  try{
+    const d=await api('/api/shot_preview',{proj:P,shot:selectedShot});
+    if(seq!==_dpSeq)return;        // a newer selection won the race
+    // Update storyboard preview with this shot's draft
+    const img=$('#studio-preview-img');
+    if(img){img.src=d.url+'?t='+Date.now();img.hidden=false;}
+    const empty=$('#studio-preview-empty');
+    if(empty)empty.style.display='none';
+  }catch(e){console.error('draftPreview:',e)}
+}
+
+$('#pname').addEventListener('input',syncStudioTitle);
+$('#home-refresh').onclick=refreshHome;
+$('#home-nav').onclick=openHome;
+$('#home-new').onclick=()=>{openStudio();$('#btn-new').click()};
+$('#home-open').onclick=()=>{openStudio();$('#projfile').click()};
+$('#home-projects').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-home-project]');if(!c)return;
+  try{const f=c.dataset.homeProject;const proj=await api('/api/project/'+encodeURIComponent(f));loadProjectObj(proj,f);openStudio();}
+  catch(err){toast('open project: '+err.message)}
+});
+$('#home-styles').addEventListener('click',e=>{
+  const card=e.target.closest('[data-style-preset]');if(!card)return;
+  _homeSelectedTheme=card.dataset.stylePreset;
+  paintHomeThemeSelection();
+});
+$('#home-templates').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-home-template]');if(!c)return;
+  try{
+    const f=c.dataset.homeTemplate;
+    const proj=await api('/api/template/'+encodeURIComponent(f));
+    proj.preset=_homeSelectedTheme;
+    loadProjectObj(proj,f);
+    _stylePresetOverride=_homeSelectedTheme;
+    openStudio();
+    toast((_homeSelectedTheme.toUpperCase())+' theme applied to '+(proj.name||c.querySelector('.tpl-title')?.textContent||'template')+' — structure preserved');
+  }catch(err){toast('template: '+err.message)}
+});
+
+boot().then(()=>{setTarget(P.target,true);fpsHint()});
+refreshHome();renderShots();connectWS();
 // hydrate Project rail from P (saved projects may carry a non-default format)
 $('#format').value=P.size in {'1080x1920':1,'720x1280':1,'1440x2560':1,'1080x1080':1,'1920x1080':1}?P.size:'1080x1920';
 if(!('width'in P)){const[w,h]=String(P.size).split('x').map(Number);P.width=w;P.height=h;}

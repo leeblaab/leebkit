@@ -1,0 +1,15 @@
+{
+  "name": "BRUTAL — hard type system",
+  "description": "Raw poster energy, condensed display type and uncompromising contrast.",
+  "category": "Experimental",
+  "colors": { "bg": "#050505", "white": "#f5f3ee", "accent": "#f04438", "dim": "#a6a19b", "panel": "#11100f", "pink": "#ff3158", "lime": "#d7ff38" },
+  "fonts": { "display": "BebasNeue-Regular.ttf", "body": "Oswald-Variable.ttf", "mono": "JetBrainsMono-var.ttf" },
+  "sizes": { "logo": 174, "h1": 158, "body": 56, "small": 44, "mono": 44, "mono_s": 34, "big": 330 },
+  "tracking": { "logo": 8, "sub": 12 },
+  "panel_alpha": 224,
+  "term_alpha": 238,
+  "grain_points": 0,
+  "camera_zoom_keyframes": [[0.0, 1.0], [15.0, 1.0]],
+  "overscan": 1.0,
+  "xf": 0.0
+}

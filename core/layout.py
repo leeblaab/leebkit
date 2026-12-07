@@ -18,6 +18,9 @@ Engine.build_layout() produces this from the merged preset; presets may add a
 """
 
 
+import math
+
+
 def build_layout(W, H, sizes, landscape=None):
     """sizes is the preset dict (keys: logo/h1/body/small/mono/mono_s/big).
     Returns a dict of plain ints/floats the engine reads instead of constants."""
@@ -144,21 +147,32 @@ LAYOUT_OVERRIDE_LIMITS = frozenset({
 
 
 def merge_layout(L, ov):
-    """Return a per-shot copy of the engine layout dict with `ov` merged over
-    it. Only *_frac anchors and whitelisted wrap limits are accepted; every
-    other key is ignored (warning) so the base layout stays intact. Passing
-    None/empty returns `L` itself — the shared dict — so projects without
-    overrides keep byte-identical behavior AND zero extra copies."""
+    """Return a per-shot copy of the engine layout dict with bounded overrides.
+    Unknown keys are ignored with a warning; invalid supported values fail
+    loudly so malformed project JSON cannot push captions off-canvas."""
     if not ov:
         return L
+    if not isinstance(ov, dict):
+        raise ValueError("shot layout must be an object")
     M = dict(L)
     for k, v in ov.items():
-        if (k.endswith(LAYOUT_OVERRIDE_FRAC_PREFIX) or k == "left_inset"
+        if not (k.endswith(LAYOUT_OVERRIDE_FRAC_PREFIX) or k == "left_inset"
                 or k in LAYOUT_OVERRIDE_LIMITS):
-            M[k] = float(v)
-        else:
             print("[layout] WARNING: ignoring unsupported layout override %r=%r "
                   "(only *_frac anchors and wrap limits are mergeable)" % (k, v))
+            continue
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            raise ValueError("shot layout %s must be numeric" % k)
+        value = float(v)
+        if not math.isfinite(value):
+            raise ValueError("shot layout %s must be finite" % k)
+        if k.endswith("_frac") and not 0.05 <= value <= 0.95:
+            raise ValueError("shot layout %s must be between 0.05 and 0.95" % k)
+        if k == "left_inset" and not 0 <= value <= min(L["W"], L["H"]) * 0.25:
+            raise ValueError("shot layout left_inset is outside the safe range")
+        if k in LAYOUT_OVERRIDE_LIMITS and not 160 <= value <= L["W"]:
+            raise ValueError("shot layout %s is outside the safe range" % k)
+        M[k] = value
     return M
 
 

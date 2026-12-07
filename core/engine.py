@@ -33,6 +33,7 @@ from .generators import (GEN_PRESETS, render as gen_render,
                          render_base as gen_base,
                          composite_grain as gen_grain)  # v1.4 C3 / C4d
 from . import captions as CAPTIONS   # per-kind draw (C3a); captions never imports engine
+from .styles import merge_style
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -136,6 +137,7 @@ def validate_project(proj):
     """Schema-1 validation; raises ValueError with a readable message."""
     if proj.get("schema") != 1:
         raise ValueError("project schema must be 1 (got %r)" % proj.get("schema"))
+    merge_style({}, proj.get("style_custom"))
     # v1.6 B3: friendly type gates BEFORE any .get() on shots/shot — a None shot
     # or a string `shots` previously crashed with AttributeError mid-validation.
     _shots_raw = proj.get("shots")
@@ -200,6 +202,9 @@ def validate_project(proj):
         if cam is not None and cam not in CAMERAS:
             raise ValueError("shot %d camera %r unknown (choices: %s)"
                              % (i, cam, ", ".join(sorted(CAMERAS))))
+        # Validate per-shot composition overrides at the same boundary as
+        # transitions/cameras, before save, preview, or render can consume them.
+        LAYOUT.merge_layout({"W": w, "H": h}, s.get("layout"))
         # v1.4 C3: fill="gen:<preset>" whitelist — an unknown generator name
         # fails LOUD at save/submit time (same rule as transitions/cameras),
         # not as a mid-render crash.
@@ -315,7 +320,7 @@ class Engine:
 
     def __init__(self, proj, preset=None, media_dir=None):
         self.proj = validate_project(dict(proj))
-        self.preset = preset or load_preset(self.proj.get("preset", "leebdark.json"))
+        self.preset = merge_style(preset or load_preset(self.proj.get("preset", "leebdark.json")), self.proj.get("style_custom"))
         self.media_dir = media_dir or os.path.join(ROOT, "media")
         self.W = int(self.proj.get("width", 1080))
         self.H = int(self.proj.get("height", 1920))
@@ -378,9 +383,17 @@ class Engine:
         def mk(fname, size, weight=None):
             path = os.path.join(FONTS_DIR, fname)
             f = ImageFont.truetype(path, size)
-            if weight:
+            if weight is not None:
                 try:
-                    f.set_variation_by_name(weight)
+                    axes = f.get_variation_axes()
+                    if axes:
+                        values = [a.get("default", 0) for a in axes]
+                        for i, axis in enumerate(axes):
+                            if "weight" in str(axis.get("name", "")).lower():
+                                values[i] = max(axis.get("minimum", 100), min(axis.get("maximum", 900), weight))
+                        f.set_variation_by_axes(values)
+                    else:
+                        f.set_variation_by_name("Bold" if weight >= 650 else "Regular")
                 except Exception:
                     pass
             return f
@@ -388,13 +401,14 @@ class Engine:
         self._mkfont = mk   # used later (title shrink-to-fit) outside __init__ scope
         self.SIZES = S      # preset pixel sizes dict (used by wrap layout math)
         FD = P["fonts"]
-        self.LOGO = mk(FD["display"], S["logo"])
-        self.H1 = mk(FD["display"], S["h1"])
-        self.BODY = mk(FD["body"], S["body"], "Bold")
-        self.MONO = mk(FD["mono"], S["mono"], "Bold")
-        self.MONOS = mk(FD["mono"], S["mono_s"])
-        self.SMALL = mk(FD["body"], S["small"])
-        self.BIG = mk(FD["display"], S["big"])
+        FW = P.get("font_weights", {})
+        self.LOGO = mk(FD["display"], S["logo"], FW.get("display", 600))
+        self.H1 = mk(FD["display"], S["h1"], FW.get("display", 800))
+        self.BODY = mk(FD["body"], S["body"], FW.get("body", 700))
+        self.MONO = mk(FD["mono"], S["mono"], FW.get("mono", 700))
+        self.MONOS = mk(FD["mono"], S["mono_s"], FW.get("mono", 400))
+        self.SMALL = mk(FD["body"], S["small"], FW.get("body", 400))
+        self.BIG = mk(FD["display"], S["big"], FW.get("display", 800))
 
         # ---- shots + start times ----
         self.shots = self.proj["shots"]
