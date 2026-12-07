@@ -13,7 +13,7 @@ if not exist "%PY311%" (
 )
 
 echo [LEEBKIT] installing piper-tts into Python 3.11...
-call "%PY311%" -m pip install -q piper-tts || (echo [LEEBKIT] ERROR: pip install piper-tts failed. & pause & exit /b 1)
+call "%PY311%" -m pip install -q piper-tts==1.8.0 || (echo [LEEBKIT] ERROR: pip install piper-tts failed. & pause & exit /b 1)
 
 if not exist vo\models mkdir vo\models
 pushd vo\models
