@@ -20,6 +20,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install deps
         run: pip install -r requirements.txt
+      - name: Visual styles + bundled font license checks
+        run: python tests/test_style_presets.py
       - name: Image upload + media preview integration
         run: python tests/test_upload_api.py
       - name: Smoke test (headless render + ffprobe gate; check count printed by the script)
