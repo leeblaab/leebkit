@@ -750,7 +750,7 @@ function renderTimeline(){
   $('#timeline-time').textContent=fmtTime(playheadSeconds);
   $('#timeline-total').textContent=fmtTime(playheadSeconds)+' / '+fmtTime(sum);
   renderTimecodeRuler();   // v2.0: keep ruler in sync with strip
-  $('#timeline-end').textContent=fmtTime(sum);
+  const endEl=$('#timeline-end');if(endEl)endEl.textContent=fmtTime(sum);
   $('#timeline-selected').textContent=shots.length?'SELECTED · SHOT '+(selectedShot+1)+' / '+shots.length+' · '+(+shots[selectedShot].t||0).toFixed(1)+' SEC':'No shot selected';
 }
 
@@ -1493,7 +1493,7 @@ function renderTimecodeRuler(){
     html+=`<div class="tltick" style="width:${w}px"><span>${acc.toFixed(1)}s</span></div>`;
     acc+=(+s.t||0);
   });
-  ruler.innerHTML=html;
+  ruler.innerHTML=html+'<span id="timeline-end">'+fmtTime(sum)+'</span>';   // keep the end label alive (was destroyed by v2.0 ruler rewrite)
 }
 
 // ---------- v2.0: Per-shot draft preview (shot_preview endpoint) ----------
