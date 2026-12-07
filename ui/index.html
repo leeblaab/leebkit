@@ -224,6 +224,36 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
 .studio-preview-empty b{font-size:12px;color:#d9e8f4}
 .studio-preview-empty small{max-width:360px;font-size:10px;line-height:1.55}
 
+
+/* Visual Style Gallery — art-directed previews built from CSS and bundled fonts. */
+.home-style-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.home-style-card{min-width:0;overflow:hidden;border:1px solid #29394d;background:linear-gradient(155deg,#151f2d,#101722);border-radius:11px;padding:10px;cursor:pointer;text-align:left;transition:transform .16s,border-color .16s,box-shadow .16s}
+.home-style-card:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.home-style-art{height:190px;position:relative;overflow:hidden;border-radius:7px;display:flex;flex-direction:column;justify-content:space-between;padding:13px}
+.home-style-art .art-kicker{font:9px var(--mono);letter-spacing:.16em;position:relative;z-index:2}
+.home-style-art .art-title{font-weight:900;line-height:.88;letter-spacing:-.055em;position:relative;z-index:2}
+.home-style-art .art-foot{font:8px var(--mono);letter-spacing:.12em;position:relative;z-index:2}
+.home-style-art.luxe{background:radial-gradient(circle at 80% 85%,#40331d 0,transparent 32%),#080808;color:#f4efe6}
+.home-style-art.luxe .art-title{font-family:Georgia,serif;font-size:37px;font-weight:500;letter-spacing:-.04em}
+.home-style-art.luxe .art-title em{color:#c8a96b;font-style:normal}
+.home-style-art.future{background:linear-gradient(130deg,#030407 0 55%,#171018);color:#f4f5f7}
+.home-style-art.future:before{content:"";position:absolute;width:190px;height:150px;right:-50px;top:22px;border:1px solid #ff2448;transform:skew(-20deg);box-shadow:0 0 0 8px rgba(255,36,72,.12),0 0 0 18px rgba(255,36,72,.08)}
+.home-style-art.future .art-title{font-family:Impact,'Arial Narrow',sans-serif;font-size:48px;color:#ff2448;transform:skew(-8deg)}
+.home-style-art.editorial{background:#f4f1e9;color:#171717}
+.home-style-art.editorial:before{content:"";position:absolute;right:0;top:0;width:34%;height:72%;background:#e21b2d}
+.home-style-art.editorial:after{content:"";position:absolute;right:7%;bottom:-50px;width:105px;height:105px;border-radius:50%;background:#171717}
+.home-style-art.editorial .art-title{font-family:Arial,sans-serif;font-size:35px;max-width:78%}
+.home-style-art.editorial .art-title em{display:block;color:#e21b2d;font-style:normal}
+.home-style-art.brutal{background:#050505;color:#f5f3ee}
+.home-style-art.brutal:before{content:"";position:absolute;inset:38px 12px 28px;border:1px solid #f04438;transform:rotate(-7deg)}
+.home-style-art.brutal .art-title{font-family:Impact,'Arial Narrow',sans-serif;font-size:51px;letter-spacing:-.04em;color:#f04438;transform:rotate(-5deg)}
+.home-style-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px}
+.home-style-meta b{font-size:12px;letter-spacing:.02em}
+.home-style-meta small{font:9px var(--mono);color:var(--dim);letter-spacing:.08em}
+.home-style-desc{font-size:10px;line-height:1.5;color:var(--dim);margin-top:6px;min-height:30px}
+@media(max-width:1100px){.home-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.home-style-grid{grid-template-columns:1fr 1fr}.home-style-art{height:150px}.home-style-art .art-title{font-size:32px!important}}
+
 </style>
 </head>
 <body>
@@ -243,6 +273,14 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
   </div>
   <section class="home-section"><div class="home-section-head"><h2>Recent projects</h2><button class="home-refresh" id="home-refresh" type="button" title="Reload local projects, templates and exports">↻ Refresh dashboard</button></div><div id="home-projects" class="home-projects"><div class="home-empty">Loading your local projects…</div></div></section>
   <section class="home-section"><div class="home-section-head"><h2>Start with a template</h2><span>Built-in · offline</span></div><div id="home-templates" class="home-template-grid"><div class="home-empty">Loading templates…</div></div></section>
+  <section class="home-section"><div class="home-section-head"><h2>Visual styles</h2><span>Art-directed · offline</span></div>
+    <div id="home-styles" class="home-style-grid">
+      <button class="home-style-card" type="button" data-style-preset="luxe"><div class="home-style-art luxe"><span class="art-kicker">01 / LEEBKIT STYLE</span><div class="art-title">LESS<br>IS <em>MORE.</em></div><span class="art-foot">LUXE · RESTRAINED · TIMELESS</span></div><div class="home-style-meta"><b>LUXE</b><small>01 / 04</small></div><div class="home-style-desc">Elegant type, warm ivory and restrained gold</div></button>
+      <button class="home-style-card" type="button" data-style-preset="future"><div class="home-style-art future"><span class="art-kicker">02 / SIGNAL FOUND</span><div class="art-title">FUTURE<br>IS NOW</div><span class="art-foot">NEON · GRID · MOTION</span></div><div class="home-style-meta"><b>FUTURE</b><small>02 / 04</small></div><div class="home-style-desc">Red signal, technical surfaces and sharp contrast</div></button>
+      <button class="home-style-card" type="button" data-style-preset="editorial"><div class="home-style-art editorial"><span class="art-kicker">MUSEUM / 1920—1935</span><div class="art-title">NEW<br>VISUAL <em>ORDER.</em></div><span class="art-foot">SWISS MODERN · EDITORIAL</span></div><div class="home-style-meta"><b>EDITORIAL</b><small>03 / 04</small></div><div class="home-style-desc">Paper canvas, disciplined hierarchy and red accents</div></button>
+      <button class="home-style-card" type="button" data-style-preset="brutal"><div class="home-style-art brutal"><span class="art-kicker">03:07 / RAW SYSTEM</span><div class="art-title">BREAK<br>THE<br>GRID</div><span class="art-foot">BRUTAL · TYPE · IMPACT</span></div><div class="home-style-meta"><b>BRUTAL</b><small>04 / 04</small></div><div class="home-style-desc">Raw poster energy and uncompromising contrast</div></button>
+    </div>
+  </section>
   <section class="home-section"><div class="home-section-head"><h2>Recent exports</h2><span>Rendered locally</span></div><div id="home-outputs"><span class="home-empty">No exports yet.</span></div></section>
   <div class="home-footer"><span>LEEBKIT · DESKTOP VIDEO WORKFLOW</span><span>LOCAL FIRST / NO API DEPENDENCIES</span></div>
 </section>
@@ -1100,14 +1138,15 @@ function hydrateControls(){
 // C4e (Yasser live test): after loading a project there was no way back to a
 // blank one short of restarting the server. Same in-place mutation as load;
 // defaults mirror the initial P literal, minus vo_lines (stale shot indices).
-$('#btn-new').onclick=()=>{
-  if(P.shots.length&&!confirm('Start a new project? Unsaved changes in the current one will be lost.'))return;
+function startNewProject(preset='leebdark'){
+  if(P.shots.length&&!confirm('Start a new project? Unsaved changes in the current one will be lost.'))return false;
   Object.keys(P).forEach(k=>delete P[k]);
-  Object.assign(P,{schema:1,name:'my_promo',size:'1080x1920',width:1080,height:1920,fps:30,target:30,preset:'leebdark',music:{bed:'synthwave'},voice:'none',voice_speed:1.0,shots:[]});selectedShot=0;playheadSeconds=0;
+  Object.assign(P,{schema:1,name:'my_promo',size:'1080x1920',width:1080,height:1920,fps:30,target:30,preset,music:{bed:'synthwave'},voice:'none',voice_speed:1.0,shots:[]});selectedShot=0;playheadSeconds=0;
   hydrateControls();
   syncStudioTitle();
-  toast('new blank project');
-};
+  return true;
+}
+$('#btn-new').onclick=()=>{if(startNewProject())toast('new blank project')};
 let _pvBusy=false;
 $('#preview-run-inline').onclick=()=>$('#btn-preview').click();
 $('#btn-preview').onclick=async()=>{
@@ -1212,6 +1251,13 @@ $('#home-projects').addEventListener('click',async e=>{
   const c=e.target.closest('[data-home-project]');if(!c)return;
   try{const f=c.dataset.homeProject;const proj=await api('/api/project/'+encodeURIComponent(f));loadProjectObj(proj,f);openStudio();}
   catch(err){toast('open project: '+err.message)}
+});
+$('#home-styles').addEventListener('click',e=>{
+  const card=e.target.closest('[data-style-preset]');if(!card)return;
+  const preset=card.dataset.stylePreset;
+  if(!startNewProject(preset))return;
+  openStudio();
+  toast('style loaded: '+preset.toUpperCase()+' — add a template or build your shots');
 });
 $('#home-templates').addEventListener('click',async e=>{
   const c=e.target.closest('[data-home-template]');if(!c)return;
