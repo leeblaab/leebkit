@@ -1055,6 +1055,7 @@ $('#projfile').onchange=async e=>{
   e.target.value='';
 };
 function hydrateControls(){
+  $('#pname').value=P.name||'my_promo';
   const opt=(sel,v)=>{if([...sel.options].some(o=>o.value===String(v)))sel.value=String(v)};
   opt($('#preset'),P.preset);
   $('#format').value=P.size in {'1080x1920':1,'720x1280':1,'1440x2560':1,'1080x1080':1,'1920x1080':1}?P.size:'1080x1920';
