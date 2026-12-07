@@ -259,6 +259,23 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
 @media(max-width:1100px){.home-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.home-style-grid{grid-template-columns:1fr 1fr}.home-style-art{height:150px}.home-style-art .art-title{font-size:32px!important}}
 
+
+/* Project style editor — all controls map to schema-1 style_custom tokens. */
+.style-editor{margin-top:10px;border:1px solid #2b4052;border-radius:8px;background:#0e1722;padding:10px}
+.style-editor summary{cursor:pointer;list-style:none;font-size:11px;font-weight:750;color:#b9d3e3;display:flex;justify-content:space-between}
+.style-editor summary::-webkit-details-marker{display:none}
+.style-editor summary:after{content:'＋';font-family:var(--mono);color:var(--acc)}
+.style-editor[open] summary:after{content:'−'}
+.style-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.style-field{min-width:0}.style-field label{display:block;font:9px var(--mono);letter-spacing:.09em;color:var(--dim);margin-bottom:4px;text-transform:uppercase}
+.style-field select,.style-field input[type=number]{width:100%;min-width:0;background:#09111a;color:var(--txt);border:1px solid #304357;border-radius:5px;padding:6px;font:11px 'Inter',sans-serif}
+.style-field input[type=color]{width:100%;height:31px;border:1px solid #304357;border-radius:5px;background:#09111a;padding:3px}
+.style-field input[type=range]{width:100%;accent-color:var(--acc)}
+.style-field output{display:block;text-align:right;color:var(--acc);font:9px var(--mono)}
+.style-editor .style-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.style-editor .style-actions button{font-size:10px;padding:6px 8px}
+.style-note{font-size:10px;color:var(--dim);line-height:1.45;margin-top:9px}
+
 </style>
 </head>
 <body>
@@ -350,6 +367,28 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
     <div class="row"><label>Format</label><select id="format"><option value="1080x1920">9:16 portrait FHD (Reels / Shorts / TikTok)</option><option value="720x1280">9:16 portrait 720p (fast drafts, small files)</option><option value="1440x2560">9:16 portrait 2K (crisp, slower render)</option><option value="1080x1080">1:1 square (feed post)</option><option value="1920x1080">16:9 landscape (YouTube / web)</option></select></div>
     <div class="totsub" id="formathint">9:16 is the native LEEBKIT look; square and landscape auto-adapt the layout.</div>
   <div class="row"><label>Preset</label><select id="preset"></select></div>
+  <details class="style-editor" id="style-editor">
+    <summary><span>Customize this style</span><span style="font:9px var(--mono);color:var(--dim)">FONTS · COLOR · TYPE</span></summary>
+    <div class="style-grid">
+      <div class="style-field"><label>Display font</label><select data-style-section="fonts" data-style-key="display"><option value="Anton-Regular.ttf">Anton</option><option value="ArchivoBlack-Regular.ttf">Archivo Black</option><option value="BebasNeue-Regular.ttf">Bebas Neue</option><option value="Inter-var.ttf">Inter</option><option value="Oswald-Variable.ttf">Oswald</option><option value="Sora-Variable.ttf">Sora</option><option value="Syne-Variable.ttf">Syne</option></select></div>
+      <div class="style-field"><label>Body font</label><select data-style-section="fonts" data-style-key="body"><option value="Inter-var.ttf">Inter</option><option value="Oswald-Variable.ttf">Oswald</option><option value="Sora-Variable.ttf">Sora</option><option value="Syne-Variable.ttf">Syne</option><option value="ArchivoBlack-Regular.ttf">Archivo Black</option></select></div>
+      <div class="style-field"><label>Mono font</label><select data-style-section="fonts" data-style-key="mono"><option value="JetBrainsMono-var.ttf">JetBrains Mono</option><option value="Inter-var.ttf">Inter</option><option value="Sora-Variable.ttf">Sora</option></select></div>
+      <div class="style-field"><label>Display weight</label><input type="range" min="100" max="900" step="50" data-style-section="weights" data-style-key="display"><output data-style-output="weights.display"></output></div>
+      <div class="style-field"><label>Body weight</label><input type="range" min="100" max="900" step="50" data-style-section="weights" data-style-key="body"><output data-style-output="weights.body"></output></div>
+      <div class="style-field"><label>Headline size</label><input type="range" min="60" max="260" step="2" data-style-section="sizes" data-style-key="h1"><output data-style-output="sizes.h1"></output></div>
+      <div class="style-field"><label>Body size</label><input type="range" min="24" max="120" step="2" data-style-section="sizes" data-style-key="body"><output data-style-output="sizes.body"></output></div>
+      <div class="style-field"><label>Logo tracking</label><input type="range" min="-10" max="30" step="1" data-style-section="tracking" data-style-key="logo"><output data-style-output="tracking.logo"></output></div>
+      <div class="style-field"><label>Subtitle tracking</label><input type="range" min="-10" max="40" step="1" data-style-section="tracking" data-style-key="sub"><output data-style-output="tracking.sub"></output></div>
+      <div class="style-field"><label>Background</label><input type="color" data-style-section="colors" data-style-key="bg"></div>
+      <div class="style-field"><label>Main text</label><input type="color" data-style-section="colors" data-style-key="white"></div>
+      <div class="style-field"><label>Accent</label><input type="color" data-style-section="colors" data-style-key="accent"></div>
+      <div class="style-field"><label>Muted text</label><input type="color" data-style-section="colors" data-style-key="dim"></div>
+      <div class="style-field"><label>Panel</label><input type="color" data-style-section="colors" data-style-key="panel"></div>
+    </div>
+    <div class="style-actions"><button type="button" id="style-reset">Reset style</button><button type="button" class="primary" id="style-preview">Storyboard preview</button></div>
+    <p class="style-note">Changes are saved with this project and applied by the render engine. Use Storyboard preview to inspect the actual frames. All font choices are bundled, free-to-use OFL fonts.</p>
+  </details>
+
     <div class="row"><label>Voice</label><select id="voice"></select><button id="voiceprev" title="Audition this voice (first try takes ~10s — it starts the offline voice engine)" style="padding:0 12px">&#9654;</button></div>
     <div class="row"><label>VO Speed</label><select id="vospeed"><option value="0.8">Slow (0.8&times;)</option><option value="1.0" selected>Normal</option><option value="1.25">Fast (1.25&times;)</option></select></div>
     <div class="row"><label>Music</label><select id="music"></select><button id="musicprev" title="Audition this music bed (8s)" style="padding:0 12px">&#9654;</button></div>
