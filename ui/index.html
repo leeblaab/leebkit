@@ -1195,7 +1195,9 @@ function layoutInsetMax(){
 }
 function layoutInsetBase(){
   const [w,h]=String(P.size||'1080x1920').split('x').map(Number);
-  const ww=w||1080,hh=h||1920,scale=Math.min(ww,hh)/1920*(hh<=ww?0.62:1);
+  const ww=w||1080,hh=h||1920,base=(META&&META.preset_details&&META.preset_details[P.preset])||{};
+  const landscapeScale=Number((base.landscape||{}).scale??0.62);
+  const scale=Math.min(ww,hh)/1920*(hh<=ww?landscapeScale:1);
   return Math.round(80*scale);
 }
 function paintCompositionControls(){
