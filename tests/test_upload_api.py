@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Dashboard Foundation 1.0 — image upload integration regression gate.
+"""Dashboard Foundation 1.0 — image upload + static preview regression gate.
 
-Exercises the same multipart upload + /media static-file path used by the
-browser editor. Run with: python tests/test_upload_api.py
+Exercises the upload endpoint and the exact StaticFiles lookup used by the
+browser's /media preview URL. No optional HTTP client dependency is required.
+Run with: python tests/test_upload_api.py
 """
+import asyncio
 import io
 import os
 import sys
@@ -13,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from PIL import Image
-from starlette.testclient import TestClient
+from fastapi import HTTPException, UploadFile
 
 import app as A
 
@@ -28,6 +30,12 @@ def check(name, condition, detail=""):
     if not condition:
         raise AssertionError("%s: %s" % (name, detail))
     print("PASS %s" % name)
+
+
+def upload(name, payload):
+    return asyncio.run(A.upload(UploadFile(
+        filename=name, file=io.BytesIO(payload)
+    )))
 
 
 def main():
@@ -46,57 +54,44 @@ def main():
         media_mount.directory = media_dir
         media_mount.all_directories = [media_dir]
         try:
-            client = TestClient(A.app)
-            headers = {"host": "127.0.0.1:8735"}
             payload = png_bytes()
+            data = upload("dashboard-test.png", payload)
 
-            first = client.post(
-                "/api/upload",
-                files={"file": ("dashboard-test.png", payload, "image/png")},
-                headers=headers,
-            )
-            check("upload endpoint accepts a valid PNG", first.status_code == 200,
-                  first.text[:200])
-            data = first.json()
-            check("upload response uses media-relative path",
-                  data.get("path") == "uploads/dashboard-test.png", repr(data))
+            check("upload endpoint accepts a valid PNG", data.get("path") ==
+                  "uploads/dashboard-test.png", repr(data))
             check("upload response returns matching static URL",
                   data.get("url") == "/media/uploads/dashboard-test.png", repr(data))
-            check("uploaded file exists on disk",
-                  os.path.isfile(os.path.join(upload_dir, "dashboard-test.png")))
 
-            preview = client.get(data["url"], headers=headers)
-            check("uploaded image is immediately served by /media",
-                  preview.status_code == 200 and preview.content == payload,
-                  "status=%d bytes=%d" % (preview.status_code, len(preview.content)))
+            # StaticFiles resolves the URL path against the mounted media root.
+            resolved, stat = media_mount.lookup_path("uploads/dashboard-test.png")
+            check("uploaded image is reachable through /media static mapping",
+                  bool(stat) and os.path.abspath(resolved) ==
+                  os.path.abspath(os.path.join(upload_dir, "dashboard-test.png")),
+                  resolved)
+            with open(resolved, "rb") as fh:
+                check("served image bytes match the uploaded image",
+                      fh.read() == payload)
 
-            duplicate = client.post(
-                "/api/upload",
-                files={"file": ("dashboard-test.png", payload, "image/png")},
-                headers=headers,
-            )
+            duplicate = upload("dashboard-test.png", payload)
             check("duplicate filenames are kept distinct",
-                  duplicate.status_code == 200 and
-                  duplicate.json().get("path") == "uploads/dashboard-test_1.png",
-                  duplicate.text[:200])
+                  duplicate.get("path") == "uploads/dashboard-test_1.png",
+                  repr(duplicate))
 
-            bad_extension = client.post(
-                "/api/upload",
-                files={"file": ("not-an-image.svg", payload, "image/svg+xml")},
-                headers=headers,
-            )
-            check("unsupported image extensions are rejected with 400",
-                  bad_extension.status_code == 400,
-                  "status=%d" % bad_extension.status_code)
+            try:
+                upload("not-an-image.svg", payload)
+                check("unsupported extensions are rejected with 400", False,
+                      "no HTTPException raised")
+            except HTTPException as exc:
+                check("unsupported extensions are rejected with 400",
+                      exc.status_code == 400, str(exc.detail))
 
-            bad_content = client.post(
-                "/api/upload",
-                files={"file": ("fake.png", b"not a real image", "image/png")},
-                headers=headers,
-            )
-            check("image bytes are verified by the server",
-                  bad_content.status_code == 400,
-                  "status=%d" % bad_content.status_code)
+            try:
+                upload("fake.png", b"not a real image")
+                check("image bytes are verified by the server", False,
+                      "no HTTPException raised")
+            except HTTPException as exc:
+                check("image bytes are verified by the server",
+                      exc.status_code == 400, str(exc.detail))
         finally:
             A.ROOT = old_root
             A.UPLOAD_DIR = old_upload
