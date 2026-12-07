@@ -18,6 +18,11 @@ call "%PY311%" -m pip install -q piper-tts || (echo [LEEBKIT] ERROR: pip install
 if not exist vo\models mkdir vo\models
 pushd vo\models
 
+rem Remove the two legacy installer voices whose source-data terms are not
+rem suitable for commercial use: Lessac is research-only; Ryan is NC-SA.
+del /q en_US-lessac-medium.onnx en_US-lessac-medium.onnx.json en_US-lessac-medium.MODEL_CARD 2>nul
+del /q en_US-ryan-high.onnx en_US-ryan-high.onnx.json en_US-ryan-high.MODEL_CARD 2>nul
+
 rem --- Only voices with commercial-use-compatible source terms are offered.
 rem Kristin uses LibriVox public-domain recordings; Alba uses CC BY 4.0.
 rem Lessac (research-only) and Ryan (CC BY-NC-SA) are deliberately excluded.
