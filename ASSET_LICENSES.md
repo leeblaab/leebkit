@@ -21,8 +21,9 @@ subject to its terms. The font binaries are in `assets/fonts/`.
 | Syne | `Syne-Variable.ttf` | SIL OFL-1.1 | https://github.com/google/fonts/tree/main/ofl/syne |
 
 The corresponding upstream OFL text was checked against the Google Fonts
-repository on 2026-12-07. Keep the upstream license and any required copyright
-notices with redistributed font binaries when packaging releases.
+repository on 2026-12-07. Exact OFL text files are bundled in
+`assets/fonts/licenses/` for each family, alongside the font binaries. Keep
+these license and copyright notices together when packaging releases.
 
 ## Music and sound
 
