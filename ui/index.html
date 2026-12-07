@@ -424,9 +424,9 @@ async function boot(){
 }
 
 // ---------- shots ----------
-function addShot(img){P.shots.push({image:img,t:4.0,transition:'cut',captions:[],vo:''});selectedShot=P.shots.length-1;renderShots()}
+function addShot(img){P.shots.push({image:img,t:4.0,transition:'cut',captions:[],vo:''});selectedShot=P.shots.length-1;playheadSeconds=P.shots.slice(0,-1).reduce((a,x)=>a+(+x.t||0),0);renderShots()}
 // v1.4 C4: generator-only shot — no image needed (D1: both sources first-class)
-function addGenShot(){P.shots.push({fill:'gen:'+((META.generators||[])[0]?.id||'midnight_drift'),motion:'normal',t:4.0,transition:'cut',captions:[],vo:''});selectedShot=P.shots.length-1;renderShots();ensureGenThumbs()}
+function addGenShot(){P.shots.push({fill:'gen:'+((META.generators||[])[0]?.id||'midnight_drift'),motion:'normal',t:4.0,transition:'cut',captions:[],vo:''});selectedShot=P.shots.length-1;playheadSeconds=P.shots.slice(0,-1).reduce((a,x)=>a+(+x.t||0),0);renderShots();ensureGenThumbs()}
 const CAP_DEFAULTS={
   panel_top:{kind:'panel_top',at:0.2,lines:['NEW LINE']},
   panel_mid:{kind:'panel_mid',at:0.2,lines:['MID LINE']},
@@ -690,8 +690,8 @@ document.addEventListener('click',async e=>{
     if(card){card.querySelectorAll('[data-dur]').forEach(x=>x.classList.toggle('on',+x.dataset.v===d));
       const tag=card.querySelector('.durtag');if(tag)tag.textContent=d.toFixed(1)+'s'}
     updateTotals();renderTimeline()}
-  if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0){const[m]=P.shots.splice(i,1);P.shots.splice(i-1,0,m);selectedShot=i-1;renderShots()}}
-  if(b.dataset.dn!=null){const i=+b.dataset.dn;if(i<P.shots.length-1){const[m]=P.shots.splice(i,1);P.shots.splice(i+1,0,m);selectedShot=i+1;renderShots()}}
+  if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0){const[m]=P.shots.splice(i,1);P.shots.splice(i-1,0,m);selectedShot=i-1;renderShots();selectShot(i-1,false)}}
+  if(b.dataset.dn!=null){const i=+b.dataset.dn;if(i<P.shots.length-1){const[m]=P.shots.splice(i,1);P.shots.splice(i+1,0,m);selectedShot=i+1;renderShots();selectShot(i+1,false)}}
   if(b.dataset.voprev!=null)await voPreviewShot(+b.dataset.voprev,b);
   if(b.id==='btn-clear-outputs'){try{await api('/api/outputs_clear',{});refreshOutputs();toast('history cleared (files kept on disk)')}catch(e){toast('clear: '+e.message)}}
 });
