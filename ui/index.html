@@ -867,7 +867,8 @@ async function uploadFiles(files){
 var PORTRAIT_SIZES={'1080x1920':1,'720x1280':1,'1440x2560':1};  // v1.4 C1 tiers
 $('#format').onchange=e=>{P.size=e.target.value;const[w,h]=P.size.split('x').map(Number);P.width=w;P.height=h;
   $('#formathint').textContent=P.height>P.width?'9:16 is the native LEEBKIT look; square and landscape auto-adapt the layout.':
-    'Layout, panels and fonts auto-scale for this canvas — check the storyboard strip after switching.'};
+    'Layout, panels and fonts auto-scale for this canvas — check the storyboard strip after switching.';
+  paintCompositionControls()};
 $('#voice').onchange=e=>{P.voice=e.target.value;
   if(P.voice!=='none'&&!META.piper_ready)toast('Tip: pip install piper-tts — voice models found in vo/models/')}
 $('#vospeed').onchange=e=>{P.voice_speed=+e.target.value};
@@ -1194,7 +1195,8 @@ function layoutInsetMax(){
 }
 function layoutInsetBase(){
   const [w,h]=String(P.size||'1080x1920').split('x').map(Number);
-  return Math.round(80*Math.min(w||1080,h||1920)/1920);
+  const ww=w||1080,hh=h||1920,scale=Math.min(ww,hh)/1920*(hh<=ww?0.62:1);
+  return Math.round(80*scale);
 }
 function paintCompositionControls(){
   const shot=P.shots[selectedShot],layout=(shot&&shot.layout)||{};
