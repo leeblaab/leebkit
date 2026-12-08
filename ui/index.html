@@ -490,7 +490,7 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
     <h3>Storyboard &amp; red flags</h3>
     <div id="flags"><span class="noflags">Run Storyboard to check layout, timing, slots &amp; VO.</span></div>
     <div id="stripwrap"></div>
-    <div id="prog"><div class="bar"><i id="barfill"></i></div><div class="pstate" id="pstate"></div><button id="btn-cancel-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;color:#ff6b6b">✕ cancel this render</button></div>
+    <div id="prog"><div class="bar"><i id="barfill"></i></div><div class="pstate" id="pstate"></div><button id="btn-cancel-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;color:#ff6b6b">✕ cancel this render</button><button id="btn-resume" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;border-color:var(--acc);color:var(--acc)">↻ resume render (keeps cached frames)</button></div>
   </div>
 
   <div class="panel">
@@ -1379,6 +1379,9 @@ function applyJob(j,list){
   _curJob=active.some(x=>x.id===j.id)?j.id:null;
   const cb=$('#btn-cancel-job');
   cb.style.display=_curJob?'inline-block':'none';cb.disabled=false;
+  // v2 D2 W2: canceled-before-encode jobs keep their frames — offer resume
+  const rb=$('#btn-resume');
+  if(rb)rb.style.display=(j.state==='canceled'&&j.resumable)?'inline-block':'none';
   if(j.state==='done'||j.state==='error'||j.state==='canceled'){refreshOutputs();if(j.state==='done')toast('✓ render complete: '+j.out,'done:'+j.id);else toast('render '+j.state,'err:'+j.id)}
 }
 $('#btn-cancel-job').onclick=async e=>{
@@ -1386,6 +1389,13 @@ $('#btn-cancel-job').onclick=async e=>{
   e.target.disabled=true;
   try{await api('/api/job/'+_curJob+'/cancel',{});toast('cancel requested — stops at the current frame')}
   catch(err){toast('cancel: '+err.message);e.target.disabled=false}
+};
+// v2 D2 W2: resume a canceled-before-encode job — backend skips frames whose
+// per-shot fingerprint matches the cancel-kept dir (core/queue.py).
+$('#btn-resume').onclick=async()=>{
+  syncVoLines();
+  const body={...P,resume:true};const sf=$('#share-fmt').value;if(sf)body.share_fmt=sf;
+  try{const j=await api('/api/render',body);toast('resume queued ('+j.job.id+') — cached frames reused');$('#prog').style.display='block';$('#btn-resume').style.display='none'}catch(e){toast(e.message)}
 };
 
 async function refreshOutputs(){const j=await api('/api/outputs');
@@ -1403,7 +1413,7 @@ function paintHomeThemeSelection(){
     card.setAttribute('aria-pressed',active?'true':'false');
   });
   $('#home-theme-status').textContent='SELECTED · '+_homeSelectedTheme.toUpperCase();
-  $('#home-templates [data-home-template]').forEach(card=>{
+  $$('#home-templates [data-home-template]').forEach(card=>{
     card.dataset.theme=_homeSelectedTheme;
     const kicker=card.querySelector('.tpl-kicker');
     if(kicker)kicker.textContent=_homeSelectedTheme.toUpperCase()+' / '+String(card.dataset.homeTemplate||'').replace(/^tpl_/,'').replace(/\.json$/,'').replace(/_/g,' ');

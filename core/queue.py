@@ -121,6 +121,7 @@ def _frame_chunk(args):
     # v2 D2 W2: optional 4th element = set of frame indices already copied from
     # a resume dir — the pool workers skip them (no re-draw). None on normal runs.
     skip = args[3] if len(args) > 3 else None
+    written = 0
     for idx in range(a, b):
         if skip is not None and idx in skip:
             continue
@@ -131,7 +132,8 @@ def _frame_chunk(args):
         # ~63% bigger temp files (freed post-encode). Lossless either way.
         _FW["eng"].compose_frame(idx).save(
             os.path.join(frames_dir, "f_%04d.png" % idx), compress_level=1)
-    return b - a
+        written += 1
+    return written
 
 
 _SPAWN_OK = None
@@ -458,6 +460,18 @@ class Queue:
                     hashlib.sha256(j.id.encode()).hexdigest()[:12]))
                 frames_dir = None
                 return
+            # Pre-encode guard: if the frames dir is missing any expected PNG
+            # (resume copy failure, external deletion, race), fail FAST with a
+            # clear message instead of encoding a truncated MP4 that verify_durations
+            # catches minutes later. Count files once; cheap vs encode time.
+            actual_frames = sum(1 for f in os.listdir(frames_dir)
+                                if f.startswith("f_") and f.endswith(".png"))
+            if actual_frames < j.frames_total:
+                missing = j.frames_total - actual_frames
+                raise RuntimeError(
+                    "frames incomplete: %d/%d PNGs present (%d missing) — "
+                    "resume copy or render failed; check output/_keep_* dirs"
+                    % (actual_frames, j.frames_total, missing))
             out_mp4 = os.path.join(out_dir, "%s.mp4" % name)
             wav = A.build_audio(j.proj, media_dir=j.media_dir, scratch=audio_dir)
             if j.cancel_requested:
