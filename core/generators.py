@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""v1.4 C3 — procedural background generators (the six locked presets).
+"""v1.5 — procedural background generators (the six presets, modernized).
 
 Design decisions this module enforces (docs/v1.4_plan.md D2/D4/D5/D6):
   * Fixed DESIGNED palettes per preset (D2) — a generator's colors never
@@ -36,44 +36,58 @@ import math
 import numpy as np
 from PIL import Image
 
+from .noise import simplex_2d, fbm_2d, domain_warp_2d, flow_noise_2d
+
 # ---------------------------------------------------------------- presets
 # Six locked names (v1.4 decision). Each spec is fully self-contained:
 # the palette is part of the preset identity.
 GEN_PRESETS = {
     "midnight_drift": {
         "label": "Midnight Drift",
-        "palette": ("#0b1020", "#16213e", "#3a5f8f", "#7fb3d5"),  # bg, mid, glow, highlight
-        "waves": 3,            # drifting sine ridge layers
-        "grain_gain": 10,
+        "palette": ("#060a18", "#0f1b3d", "#2e5484", "#8ec5e8"),
+        "algorithm": "fbm_warp",      # FBM with domain warping
+        "octaves": 5,
+        "warp_strength": 0.18,
+        "grain_gain": 8,
     },
     "grid_pulse": {
         "label": "Grid Pulse",
-        "palette": ("#0a0f0c", "#123524", "#2e7d4f", "#8ce0b0"),
-        "grid_step": 64,       # px at FHD reference height
-        "grain_gain": 8,
+        "palette": ("#04080a", "#0c1e2e", "#1a5c7a", "#6ecce0"),
+        "algorithm": "flow_grid",     # Flow noise masked by grid lattice
+        "grid_step": 64,
+        "octaves": 4,
+        "grain_gain": 6,
     },
     "paper_grain": {
         "label": "Paper Grain",
-        "palette": ("#17150f", "#2a2419", "#6b5d3f", "#c9b98c"),
-        "grain_gain": 26,      # the hero texture of this preset
+        "palette": ("#1a1710", "#302a1e", "#7a6b4a", "#e8d8a8"),
+        "algorithm": "fbm_fiber",     # Fine fiber texture via high-freq FBM
+        "octaves": 6,
+        "grain_gain": 14,
     },
     "ember_flow": {
         "label": "Ember Flow",
-        "palette": ("#140b06", "#3a1608", "#a34a1c", "#f0a35e"),
-        "blobs": 4,            # soft warm blobs on lissajous paths
-        "grain_gain": 9,
+        "palette": ("#0f0704", "#301206", "#c45a20", "#f8b870"),
+        "algorithm": "flow_blobs",    # Flow noise + warm blob accumulation
+        "blobs": 6,
+        "octaves": 4,
+        "grain_gain": 7,
     },
     "deep_current": {
         "label": "Deep Current",
-        "palette": ("#04121a", "#0a2e3b", "#1f6f78", "#5fd0c2"),
-        "waves": 4,
-        "grain_gain": 7,
+        "palette": ("#020e16", "#082838", "#1a7880", "#6ee0d4"),
+        "algorithm": "fbm_waves",     # Multi-layer FBM waves
+        "waves": 5,
+        "octaves": 5,
+        "grain_gain": 6,
     },
     "signal_field": {
         "label": "Signal Field",
-        "palette": ("#0d0d12", "#1c1e2a", "#4b5375", "#9aa6d8"),
-        "cells": 24,           # dot lattice count along the width
-        "grain_gain": 9,
+        "palette": ("#08080e", "#14162a", "#3d4a7a", "#b8c4f0"),
+        "algorithm": "dot_lattice",   # Noise-driven dot lattice with glow
+        "cells": 32,
+        "octaves": 3,
+        "grain_gain": 7,
     },
 }
 
@@ -129,18 +143,24 @@ def _static_layers(name, W, H):
     X, Y, R = _grids(W, H)
     p = spec["palette"]
 
-    # base: vertical two-tone gradient between palette[0] and palette[1]
+    # base: vertical two-tone gradient between palette[0] and palette[1],
+    # plus a soft radial glow from palette[2] for depth (v1.5).
     gy = (Y * 0.5 + 0.5)[..., None]
     c0, c1 = _hex(p[0])[None, None], _hex(p[1])[None, None]
     base = c0 + (c1 - c0) * gy
+    glow = np.exp(-(R ** 2) * 2.5)[..., None].astype(np.float32) * 0.18
+    base += _hex(p[2])[None, None] * glow
 
     # pattern field: scalar in [0,1] built from coordinate grids only.
     kind = name
     if kind == "grid_pulse":
+        # v1.5: soft glowing dot lattice instead of hard wireframe lines —
+        # reads as a modern data-grid backdrop, not an 80s screensaver.
         step = spec["grid_step"] * (H / 1920.0)
-        gx = np.abs(((X + 1.0) * W / 2.0) % step - step / 2.0)
-        gy2 = np.abs(((Y + 1.0) * H / 2.0) % step - step / 2.0)
-        field = (np.minimum(gx, gy2) < max(1.0, step * 0.03)).astype(np.float32)
+        gx = ((X + 1.0) * W / 2.0) % step - step / 2.0
+        gy2 = ((Y + 1.0) * H / 2.0) % step - step / 2.0
+        d2 = (gx ** 2 + gy2 ** 2) / (step * step)
+        field = np.exp(-d2 * 9.0).astype(np.float32)   # soft round nodes
     elif kind == "signal_field":
         n = spec["cells"]
         u = (X + 1.0) * 0.5 * n
@@ -151,6 +171,12 @@ def _static_layers(name, W, H):
         field = np.exp(-d2 * 34.0).astype(np.float32)
     else:
         field = None  # wave/blob presets compute their field per frame
+
+    # paper_grain v1.5: warm light wash from the top so the texture has a
+    # focal direction instead of reading as uniform noise.
+    if name == "paper_grain":
+        wash = np.clip(0.5 - Y * 0.5, 0.0, 1.0) ** 1.6
+        base += (_hex(p[3])[None, None] - base) * (wash * 0.22)[..., None]
 
     # grain: ONE static noise texture on a fixed-seed power-of-two tile,
     # sampled with modular wrap so the drift never exposes an edge and the
@@ -168,7 +194,7 @@ def _static_layers(name, W, H):
     vig = (1.0 - 0.38 * (R ** 2)).astype(np.float32)[..., None]
 
     layers = {"base": base.astype(np.float32), "field": field,
-              "grain": grain_t, "vig": vig, "X": X, "Y": Y}
+              "grain": grain_t, "vig": vig, "X": X, "Y": Y, "R": R}
     _LAYER_CACHE[key] = layers
     return layers
 
@@ -237,6 +263,81 @@ def composite_grain(img, name, W, H, offset, amp=1.0):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
 
 
+def _render_noise_field(name, W, H, offset, amp):
+    """v2.0: Compute animated noise field for each preset algorithm.
+    Returns scalar accumulation layer in [0,1] range."""
+    spec = GEN_PRESETS[name]
+    algo = spec.get("algorithm", "fbm_warp")
+    
+    # Shared driver (D4): slow cycle, scaled by amplitude
+    drv = float(offset) * 2.0 * math.pi * 0.10
+    pmul = drv * MULT_PATTERN * float(amp)
+    
+    X, Y, R = _grids(W, H)
+    
+    if algo == "fbm_warp":
+        # Domain-warped FBM: organic fluid motion
+        wx, wy = domain_warp_2d(X, Y, t=pmul * 0.3, strength=spec.get("warp_strength", 0.15))
+        n = fbm_2d(wx, wy, octaves=spec.get("octaves", 5))
+        # Map from [-1,1] to [0,1] and apply contrast curve
+        acc = np.clip((n + 1.0) * 0.5, 0.0, 1.0) ** 1.3
+        
+    elif algo == "flow_grid":
+        # Flow noise masked by grid lattice
+        flow = flow_noise_2d(X, Y, t=pmul * 0.4, octaves=spec.get("octaves", 4))
+        field = _static_layers(name, W, H)["field"]
+        if field is not None:
+            # Modulate grid brightness with flow noise
+            acc = field * (0.5 + 0.5 * np.clip(flow, -1.0, 1.0))
+        else:
+            acc = np.clip((flow + 1.0) * 0.5, 0.0, 1.0)
+            
+    elif algo == "fbm_fiber":
+        # High-frequency FBM for paper fiber texture
+        n = fbm_2d(X * 2.0, Y * 2.0, octaves=spec.get("octaves", 6))
+        acc = np.clip((n + 1.0) * 0.5, 0.0, 1.0) ** 0.8
+        
+    elif algo == "flow_blobs":
+        # Flow noise + warm blob accumulation for ember effect
+        flow = flow_noise_2d(X, Y, t=pmul * 0.35, octaves=spec.get("octaves", 4))
+        # Add moving blobs driven by flow
+        n_blobs = spec.get("blobs", 6)
+        blob_acc = np.zeros((H, W), dtype=np.float32)
+        for k in range(n_blobs):
+            a = pmul * (1.0 + 0.2 * k) + k * 2.1
+            cx = 0.55 * math.cos(a * 0.7 + k)
+            cy = 0.45 * math.sin(a * 0.9 + k * 1.3)
+            d2 = (X - cx) ** 2 + (Y - cy) ** 2
+            size = 6.0 + 2.0 * math.sin(k * 1.3)
+            inten = 0.22 + 0.10 * math.cos(k * 2.1)
+            blob_acc += np.exp(-d2 * size) * inten
+        # Combine flow and blobs
+        acc = np.clip(blob_acc + 0.3 * np.clip(flow, -1.0, 1.0), 0.0, 1.0)
+        
+    elif algo == "fbm_waves":
+        # Multi-layer FBM waves for deep current effect
+        n = fbm_2d(X * 1.5, Y * 1.5 + pmul * 0.2, octaves=spec.get("octaves", 5))
+        # Add directional wave component
+        wave = np.sin(Y * 3.0 * math.pi + X * 2.0 + pmul * 1.5)
+        acc = np.clip((n * 0.7 + wave * 0.3 + 1.0) * 0.5, 0.0, 1.0) ** 1.1
+        
+    elif algo == "dot_lattice":
+        # Noise-driven dot lattice with glow
+        field = _static_layers(name, W, H)["field"]
+        if field is not None:
+            # Modulate dots with subtle noise for organic feel
+            n = simplex_2d(X * 3.0 + pmul * 0.1, Y * 3.0)
+            acc = field * (0.7 + 0.3 * np.clip(n, -1.0, 1.0))
+        else:
+            acc = np.zeros((H, W), dtype=np.float32)
+    else:
+        # Fallback: simple FBM
+        n = fbm_2d(X, Y, octaves=4)
+        acc = np.clip((n + 1.0) * 0.5, 0.0, 1.0)
+    
+    return acc.astype(np.float32)
+
+
 def render_base(name, W, H, offset, amp=1.0):
     """Grain-free generator frame (base + pattern + vignette) for the Engine
     path (C4d): the engine upscales this via the Ken-Burns crop path and
@@ -246,39 +347,20 @@ def render_base(name, W, H, offset, amp=1.0):
                          % (name, ", ".join(sorted(GEN_PRESETS))))
     spec = GEN_PRESETS[name]
     L = _static_layers(name, W, H)
-    X, Y = L["X"], L["Y"]
     p = spec["palette"]
     acc_glow = _hex(p[2])
 
-    drv = float(offset) * 2.0 * math.pi * 0.10
-    pmul = drv * MULT_PATTERN * float(amp)
-
-    acc = np.zeros((H, W), dtype=np.float16)
-    if name in ("midnight_drift", "deep_current"):
-        for k in range(spec["waves"]):
-            w = 0.9 + 0.35 * k
-            ph = pmul * (1.0 + 0.25 * k) + k * 1.7
-            ridge = np.sin(Y * (2.2 + k) * math.pi + X * 1.4 * w + ph,
-                           dtype=np.float16)
-            np.maximum(ridge, 0, out=ridge)
-            acc += ridge ** 6 * np.float16(0.35 / (1 + 0.5 * k))
-    elif name == "ember_flow":
-        for k in range(spec["blobs"]):
-            a = pmul * (1.0 + 0.2 * k) + k * 2.1
-            cx = 0.55 * math.cos(a * 0.7 + k)
-            cy = 0.45 * math.sin(a * 0.9 + k * 1.3)
-            d2 = (X - cx) ** 2 + (Y - cy) ** 2
-            acc += np.exp(-d2 * 6.0, dtype=np.float16) * np.float16(0.30)
-    elif L["field"] is not None:
-        f = L["field"]
-        shift = int(pmul * 12.0) % W
-        if shift:
-            f = np.roll(f, -shift, axis=1)
-        pulse = 0.55 + 0.45 * math.sin(pmul * 2.0)
-        acc += (f * (0.55 * pulse)).astype(np.float16)
+    # v2.0: Use noise-based rendering
+    acc = _render_noise_field(name, W, H, offset, amp)
 
     img = L["base"].copy()
-    img += acc[..., None].astype(np.float32) * acc_glow[None, None]
+    img += acc[..., None] * acc_glow[None, None]
+    
+    # Special handling for signal_field glow
+    if name == "signal_field":
+        glow = np.exp(-(L["R"] ** 2) * 3.0)[..., None].astype(np.float32) * 0.18
+        img += _hex(p[3])[None, None] * glow
+        
     img *= L["vig"]
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
 
@@ -294,46 +376,14 @@ def render(name, W, H, offset, amp=1.0):
                          % (name, ", ".join(sorted(GEN_PRESETS))))
     spec = GEN_PRESETS[name]
     L = _static_layers(name, W, H)
-    X, Y = L["X"], L["Y"]
     p = spec["palette"]
-    acc_glow = _hex(p[2])   # animated energy glows with palette[2] (D2)
+    acc_glow = _hex(p[2])
 
-    # ONE shared driver (D4): pattern layers see 0.6x of it.
-    drv = float(offset) * 2.0 * math.pi * 0.10      # slow: one cycle / 10 s
-    pmul = drv * MULT_PATTERN * float(amp)
-
-    # All animated energy lands in ONE scalar layer (float16, D6), merged
-    # into RGB once below — per-layer float32 RGB adds were the hot path.
-    acc = np.zeros((H, W), dtype=np.float16)
-
-    if name in ("midnight_drift", "deep_current"):
-        for k in range(spec["waves"]):
-            w = 0.9 + 0.35 * k
-            ph = pmul * (1.0 + 0.25 * k) + k * 1.7
-            ridge = np.sin(Y * (2.2 + k) * math.pi + X * 1.4 * w + ph,
-                           dtype=np.float16)
-            np.maximum(ridge, 0, out=ridge)          # thin moving ridges
-            acc += ridge ** 6 * np.float16(0.35 / (1 + 0.5 * k))
-    elif name == "ember_flow":
-        for k in range(spec["blobs"]):
-            a = pmul * (1.0 + 0.2 * k) + k * 2.1
-            cx = 0.55 * math.cos(a * 0.7 + k)
-            cy = 0.45 * math.sin(a * 0.9 + k * 1.3)
-            d2 = (X - cx) ** 2 + (Y - cy) ** 2
-            acc += np.exp(-d2 * 6.0, dtype=np.float16) * np.float16(0.30)
-    elif L["field"] is not None:
-        # grid_pulse / signal_field: static field, brightness breathes with
-        # the driver and the lattice drifts by rolling its own mask — the
-        # roll stays inside one copy (shift < W), never a wrapped crop.
-        f = L["field"]
-        shift = int(pmul * 12.0) % W
-        if shift:
-            f = np.roll(f, -shift, axis=1)
-        pulse = 0.55 + 0.45 * math.sin(pmul * 2.0)
-        acc += (f * (0.55 * pulse)).astype(np.float16)
+    # v2.0: Use noise-based rendering
+    acc = _render_noise_field(name, W, H, offset, amp)
 
     img = L["base"].copy()
-    img += acc[..., None].astype(np.float32) * acc_glow[None, None]
+    img += acc[..., None] * acc_glow[None, None]
 
     # C4d: the grain layer is composited by the ENGINE at output resolution
     # after the Ken-Burns upscale (composite_grain), because grain baked
@@ -343,6 +393,7 @@ def render(name, W, H, offset, amp=1.0):
     # small sizes — are unchanged.
     if L["grain"] is not None:
         Sh, Sw = L["grain"].shape
+        drv = float(offset) * 2.0 * math.pi * 0.10
         gd = int(round(drv * MULT_GRAIN * float(amp) * 18.0))
         a = _grain_crop(L["grain"], gd % (Sw - W + 1), (-gd // 2) % (Sh - H + 1), W, H)
         img += a[..., None]
