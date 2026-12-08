@@ -64,6 +64,11 @@ button.durchip.on{background:var(--acc);color:#001318;border-color:var(--acc)}
 .volen{font-family:var(--mono);font-size:10px;color:var(--dim)}
 /* right rail */
 .rail{display:flex;flex-direction:column;gap:16px}
+.inspector-tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:12px}
+.insp-tab{flex:1;padding:8px 4px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--dim);cursor:pointer;transition:all .15s}
+.insp-tab:hover{color:var(--txt)}
+.insp-tab.active{color:var(--acc);border-bottom-color:var(--acc)}
+.insp-panel[hidden]{display:none}
 .row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .row label{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;width:74px}
 .row select,.row input[type=number]{flex:1;min-width:0;background:#0a0f0f;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px;font-size:13px}
@@ -385,6 +390,14 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
 </section>
 
 <aside class="rail">
+  <div class="inspector-tabs" id="inspector-tabs">
+    <button class="insp-tab active" data-tab="project">Project</button>
+    <button class="insp-tab" data-tab="shot">Shot</button>
+    <button class="insp-tab" data-tab="check">Check</button>
+    <button class="insp-tab" data-tab="output">Output</button>
+  </div>
+
+  <div class="insp-panel" id="insp-project">
   <div class="panel">
     <h3>Project</h3>
     <div class="row"><label>Name</label><input id="pname" value="my_promo" style="flex:1;background:#0a0f0f;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px"></div>
@@ -485,18 +498,34 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
     <div id="animlist" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
     <div class="totsub" style="margin-top:8px">Each box animates in with its own kinetic style — ▶ shows it mid-animation on a blank background (no image needed). The Storyboard check verifies each box finishes before the shot ends.</div>
   </div>
+  </div><!-- /insp-project -->
 
+  <div class="insp-panel" id="insp-shot" hidden>
+    <div class="panel">
+      <h3>Shot inspector</h3>
+      <div class="totsub" id="shot-inspector-hint">Select a shot in the timeline or storyboard to inspect and edit it.</div>
+      <div id="shot-inspector-body"></div>
+    </div>
+  </div>
+
+  <div class="insp-panel" id="insp-check" hidden>
   <div class="panel">
     <h3>Storyboard &amp; red flags</h3>
     <div id="flags"><span class="noflags">Run Storyboard to check layout, timing, slots &amp; VO.</span></div>
     <div id="stripwrap"></div>
-    <div id="prog"><div class="bar"><i id="barfill"></i></div><div class="pstate" id="pstate"></div><button id="btn-cancel-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;color:var(--err)">✕ cancel this render</button><button id="btn-resume" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;border-color:var(--acc);color:var(--acc)">↻ resume render (keeps cached frames)</button></div>
   </div>
+  </div><!-- /insp-check -->
 
+  <div class="insp-panel" id="insp-output" hidden>
   <div class="panel">
     <h3 style="display:flex;align-items:center;justify-content:space-between">Outputs<button id="btn-clear-outputs" style="font-family:var(--mono);font-size:11px;padding:4px 10px">clear all</button></h3>
     <div id="outputs"><span class="noflags">none yet</span></div>
   </div>
+  <div class="panel">
+    <h3>Render progress</h3>
+    <div id="prog"><div class="bar"><i id="barfill"></i></div><div class="pstate" id="pstate"></div><button id="btn-cancel-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;color:var(--err)">✕ cancel this render</button><button id="btn-resume" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;border-color:var(--acc);color:var(--acc)">↻ resume render (keeps cached frames)</button></div>
+  </div>
+  </div><!-- /insp-output -->
 </aside>
 </main>
 
@@ -1553,6 +1582,16 @@ $('#home-templates').addEventListener('click',async e=>{
 
 boot().then(()=>{setTarget(P.target,true);fpsHint()});
 refreshHome();renderShots();connectWS();
+
+// ---------- inspector tabs (right rail) ----------
+const inspTabs=$$('.insp-tab');
+const inspPanels={project:$('#insp-project'),shot:$('#insp-shot'),check:$('#insp-check'),output:$('#insp-output')};
+function switchInspTab(name){
+  inspTabs.forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  Object.entries(inspPanels).forEach(([k,el])=>{if(el)el.hidden=(k!==name)});
+}
+inspTabs.forEach(t=>t.addEventListener('click',()=>switchInspTab(t.dataset.tab)));
+
 // hydrate Project rail from P (saved projects may carry a non-default format)
 $('#format').value=P.size in {'1080x1920':1,'720x1280':1,'1440x2560':1,'1080x1080':1,'1920x1080':1}?P.size:'1080x1920';
 if(!('width'in P)){const[w,h]=String(P.size).split('x').map(Number);P.width=w;P.height=h;}
