@@ -22,10 +22,10 @@ header{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:
 .brand-sub{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.18em;text-transform:uppercase}
 header .spacer{flex:1}
 button{font-family:'Archivo Black';background:var(--panel2);color:var(--txt);border:1px solid var(--line);
-padding:9px 16px;border-radius:4px;cursor:pointer;font-size:13px;letter-spacing:.03em;transition:all .15s}
-button:hover{border-color:var(--acc);color:var(--acc)}
-button.primary{background:var(--acc);color:#001318;border-color:var(--acc)}
-button.primary:hover{background:#4df0ff;color:#001318}
+padding:9px 16px;border-radius:4px;cursor:pointer;font-size:13px;letter-spacing:.03em;transition:all .15s ease-out}
+button:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-1px)}
+button.primary{background:var(--acc);color:#0a0f0f;border-color:var(--acc)}
+button.primary:hover{background:#1dd4c0;color:#0a0f0f}
 button:disabled{opacity:.35;cursor:not-allowed}
 kbd{font-family:var(--mono);font-size:10px;background:rgba(0,0,0,.4);padding:2px 6px;border-radius:3px;margin-left:8px}
 main{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:20px;padding:20px 24px;width:100%;margin:0}
@@ -33,12 +33,13 @@ main{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:20px;paddi
 .panel h3{font-family:'Archivo Black';font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
 /* drop zone */
 #drop{border:2px dashed var(--line);border-radius:8px;padding:26px;text-align:center;color:var(--dim);cursor:pointer;transition:all .2s}
-#drop.hot{border-color:var(--acc);color:var(--acc);background:rgba(0,229,255,.05)}
+#drop.hot{border-color:var(--acc);color:var(--acc);background:rgba(20,184,166,.05)}
+#drop:hover{border-color:var(--acc);background:rgba(20,184,166,.03)}
 /* shot cards */
 #shots{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .card{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;
 grid-template-columns:auto 96px 1fr auto;gap:12px;align-items:start;cursor:grab;transition:border-color .15s}
-.card:hover{border-color:#34345a}
+.card:hover{border-color:#2a3838}
 .card.dragging{opacity:.4}
 .card.flagged{border-color:var(--err)}
 .grip{font-family:var(--mono);color:var(--dim);padding-top:6px;user-select:none}
@@ -57,8 +58,8 @@ border-radius:4px;padding:7px 9px;font-family:'Inter';font-size:13px}
 .fields input:focus,.fields textarea:focus{outline:none;border-color:var(--acc)}
 .durchips{display:flex;gap:6px;margin-top:8px}
 .durchips button{font-family:var(--mono);padding:5px 10px;font-size:12px;border-radius:3px}
-.durchips button.on{background:var(--acc);color:#001318;border-color:var(--acc)}
-button.durchip.on{background:var(--acc);color:#001318;border-color:var(--acc)}
+.durchips button.on{background:var(--acc);color:#0a0f0f;border-color:var(--acc)}
+button.durchip.on{background:var(--acc);color:#0a0f0f;border-color:var(--acc)}
 .cardright{display:flex;flex-direction:column;gap:6px;align-items:flex-end;padding-top:4px}
 .durtag{font-family:var(--mono);font-size:12px;color:var(--acc)}
 .volen{font-family:var(--mono);font-size:10px;color:var(--dim)}
@@ -125,7 +126,8 @@ transition:border-color .15s;display:flex;flex-direction:column;gap:7px}
 .tpal{display:block;width:100%;aspect-ratio:9/16;border-radius:4px}
 .tmeta{font-family:var(--mono);font-size:11px;color:var(--txt);line-height:1.35;text-align:center}
 .tsub{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-align:center;margin-top:-3px}
-@media(max-width:1100px){main{grid-template-columns:1fr}}
+@media(max-width:1400px){main{grid-template-columns:260px minmax(300px,1fr) 280px}}
+@media(max-width:1100px){main{grid-template-columns:1fr}.rail{flex-direction:row;overflow-x:auto;gap:12px}.rail .panel{min-width:280px}}
 
 /* LEEBKIT Studio refresh — Home + Studio shell. Engine/API untouched. */
 :root{--bg:#0a0f0f;--panel:#141a1a;--panel2:#1c2626;--line:#2a3838;--txt:#f0f5f5;--dim:#94a8a8;--acc:#14b8a6;--acc2:#06b6d4;--ok:#10b981;--warm:#fbbf24;--mono:'JetBrains Mono',monospace}
