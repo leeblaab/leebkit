@@ -208,11 +208,17 @@ def validate_project(proj):
         # v1.4 C3: fill="gen:<preset>" whitelist — an unknown generator name
         # fails LOUD at save/submit time (same rule as transitions/cameras),
         # not as a mid-render crash.
+        # v2.x: also validate fill="photo:<name>" against media/photos/.
         fill = s.get("fill")
         if isinstance(fill, str) and fill.startswith("gen:"):
             if fill[4:] not in GEN_PRESETS:
                 raise ValueError("shot %d fill %r unknown generator (choices: gen:%s)"
                                  % (i, fill, ", gen:".join(sorted(GEN_PRESETS))))
+        elif isinstance(fill, str) and fill.startswith("photo:"):
+            from core.photolibs import photo_specs
+            if fill[6:] not in photo_specs():
+                raise ValueError("shot %d fill %r unknown photo (check media/photos/)"
+                                 % (i, fill))
         _caps = s.get("captions", [])
         if not isinstance(_caps, list):
             raise ValueError("shot %d captions must be a list (got %s)"
@@ -1047,6 +1053,8 @@ class Engine:
         # (D4/D5) — never from shot speed. Fixed designed palettes (D2): the
         # project color preset is deliberately NOT consulted here.
         gen_name = fill[4:] if isinstance(fill, str) and fill.startswith("gen:") else None
+        photo_name = fill[6:] if isinstance(fill, str) and fill.startswith("photo:") else None
+        
         if gen_name is not None:
             # D6 cost ceiling: the generator runs on a base sized like the
             # overscanned Ken Burns crop (BW/8), then rides the SAME per-frame
@@ -1073,6 +1081,41 @@ class Engine:
                 (x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.LANCZOS))
             img = Image.fromarray(gen_grain(up, gen_name, W, H, offset=lt, amp=amp))
             base = img   # generated bases take the SAME dim-overlay path as images
+        elif photo_name is not None:
+            # v2.x: photo fills ride the SAME Ken Burns crop path as image bases.
+            # Load the photo, overscan it to BW/BH, then apply zoom+pan crop.
+            from core.photolibs import photo_path
+            pth = photo_path(photo_name)
+            if pth is None:
+                raise ValueError("shot %d fill %r: photo file not found" % (i, fill))
+            # Load and overscan to BW/BH (same as uploaded images)
+            photo_img = Image.open(pth).convert("RGB")
+            # Cover-crop to BW:BH aspect, then resize to BW/BH
+            pw, ph = photo_img.size
+            target_ar = self.BW / self.BH
+            src_ar = pw / ph
+            if src_ar > target_ar:
+                # source wider: crop sides
+                new_w = int(ph * target_ar)
+                x_off = (pw - new_w) // 2
+                photo_img = photo_img.crop((x_off, 0, x_off + new_w, ph))
+            else:
+                # source taller: crop top/bottom
+                new_h = int(pw / target_ar)
+                y_off = (ph - new_h) // 2
+                photo_img = photo_img.crop((0, y_off, pw, y_off + new_h))
+            photo_img = photo_img.resize((self.BW, self.BH), Image.LANCZOS)
+            # Now apply the same Ken Burns crop as image bases
+            z = self.track(g)
+            px, py = self.CAM.get(cam_name(s), (0, 0))
+            p = ease_io(clamp01(lt / float(s["t"])))
+            cx = self.BW / 2 + px * p
+            cy = self.BH / 2 + py * p
+            cw, ch = int(self.BW / z), int(self.BH / z)
+            x0 = int(max(0, min(self.BW - cw, cx - cw / 2)))
+            y0 = int(max(0, min(self.BH - ch, cy - ch / 2)))
+            img = photo_img.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.LANCZOS)
+            base = img   # photos take the SAME dim-overlay path as images
         elif base is not None:
             z = self.track(g)
             px, py = self.CAM.get(cam_name(s), (0, 0))

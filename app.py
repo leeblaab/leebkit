@@ -117,6 +117,9 @@ def meta():
             # gen shot would look like before rendering it.
             "generators": [{"id": k, "label": v["label"], "palette": list(v["palette"])}
                            for k, v in G.GEN_PRESETS.items()],
+            # v2.x: photo backgrounds (real photos + solid colors)
+            "photos": [{"id": k, "label": v["label"]} 
+                       for k, v in sorted(__import__("core.photolibs", fromlist=["photo_specs"]).photo_specs().items())],
             # v1.51 (audit #2: "v1.5 kinds invisible in the UI"): ship the
             # engine's option tables so the UI offers exactly what validate
             # accepts — no hand-copied lists to drift out of sync.

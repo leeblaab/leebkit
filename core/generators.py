@@ -89,6 +89,86 @@ GEN_PRESETS = {
         "octaves": 3,
         "grain_gain": 7,
     },
+    # === v2.1: New generators inspired by open-source projects ===
+    "truchet_mosaic": {
+        "label": "Truchet Mosaic",
+        "palette": ("#0a0e14", "#1a2332", "#3d5a7a", "#8ec5e8"),
+        "algorithm": "truchet",       # Arc-based tile mosaic
+        "tile_size": 60,
+        "grain_gain": 5,
+    },
+    "bokeh_field": {
+        "label": "Bokeh Field",
+        "palette": ("#0f0a14", "#2a1e3d", "#7a5c9e", "#e8d4f8"),
+        "algorithm": "bokeh",         # Soft glowing circles
+        "circles": 50,
+        "grain_gain": 6,
+    },
+    "soft_ripples": {
+        "label": "Soft Ripples",
+        "palette": ("#04080c", "#0c1e2e", "#1a5c7a", "#6ecce0"),
+        "algorithm": "ripples",       # Concentric wave patterns
+        "sources": 8,
+        "grain_gain": 4,
+    },
+    "branch_network": {
+        "label": "Branch Network",
+        "palette": ("#0a0e0c", "#1e2e26", "#4a7a5c", "#a8e8c4"),
+        "algorithm": "lsystem",       # Fractal branching structure
+        "depth": 5,
+        "grain_gain": 5,
+    },
+    "mondrian_grid": {
+        "label": "Mondrian Grid",
+        "palette": ("#0e0a08", "#2e1e14", "#7a4a2e", "#e8c4a8"),
+        "algorithm": "mondrian",      # Recursive rectangle splitting
+        "split_depth": 4,
+        "grain_gain": 6,
+    },
+    "flow_ribbons": {
+        "label": "Flow Ribbons",
+        "palette": ("#08040e", "#1e1432", "#5c3d7a", "#c4a8e8"),
+        "algorithm": "ribbons",       # Silk-like flowing bands
+        "octaves": 4,
+        "grain_gain": 7,
+    },
+    # === v2.1: Ultra-clean minimal generators (Apple/Stripe style) ===
+    "smooth_gradient": {
+        "label": "Smooth Gradient",
+        "palette": ("#0a0e1a", "#1a2847", "#3d5a9e", "#8ec5f8"),
+        "algorithm": "clean_gradient",  # Smooth animated gradient drift
+        "grain_gain": 0,               # No grain for ultra-clean look
+    },
+    "radial_pulse": {
+        "label": "Radial Pulse",
+        "palette": ("#0c0a14", "#2a1e3d", "#6b4a9e", "#d4b8f8"),
+        "algorithm": "clean_radial",    # Soft concentric pulse rings
+        "grain_gain": 0,
+    },
+    "flow_lines": {
+        "label": "Flow Lines",
+        "palette": ("#04080c", "#0c1e2e", "#1a5c7a", "#6ecce0"),
+        "algorithm": "clean_flow",      # Horizontal wave bands
+        "grain_gain": 0,
+    },
+    "mesh_gradient": {
+        "label": "Mesh Gradient",
+        "palette": ("#0e0a14", "#2e1e3d", "#7a4a9e", "#e8c4f8"),
+        "algorithm": "clean_mesh",      # Multi-point mesh gradient
+        "grain_gain": 0,
+    },
+    "soft_bars": {
+        "label": "Soft Bars",
+        "palette": ("#0a0e0c", "#1e2e26", "#4a7a5c", "#a8e8c4"),
+        "algorithm": "clean_bars",      # Vertical geometric stripes
+        "grain_gain": 0,
+    },
+    "aurora_wave": {
+        "label": "Aurora Wave",
+        "palette": ("#08040e", "#1e1432", "#5c3d7a", "#c4a8e8"),
+        "algorithm": "clean_aurora",    # Flowing curtain effect
+        "grain_gain": 0,
+    },
 }
 
 # per-layer motion multipliers against the ONE shared driver (D4).
@@ -330,6 +410,132 @@ def _render_noise_field(name, W, H, offset, amp):
             acc = field * (0.7 + 0.3 * np.clip(n, -1.0, 1.0))
         else:
             acc = np.zeros((H, W), dtype=np.float32)
+    
+    # === v2.1: Ultra-clean minimal algorithms ===
+    elif algo == "clean_gradient":
+        # Smooth animated gradient drift (Apple/Stripe style) - NO MODULO, NO POWER
+        y_norm = (Y * 0.5 + 0.5)  # [0, 1]
+        x_norm = (X * 0.5 + 0.5)
+        
+        # Very slow diagonal shift
+        shift = pmul * 0.03
+        
+        # Simple linear blend - mathematically precise
+        grad = (x_norm + y_norm) * 0.5 + shift
+        
+        # Clip without power curve to avoid banding
+        acc = np.clip(grad, 0.0, 1.0)
+        
+    elif algo == "clean_radial":
+        # Soft concentric pulse rings from center
+        dist = R  # Already normalized radial distance
+        max_dist = 1.7  # Max value from _grids()
+        norm_dist = np.minimum(dist / max_dist, 1.0)
+        
+        # Animated pulse with gentle falloff
+        pulse_phase = pmul * 0.25
+        ring_freq = 6.0
+        
+        # Smooth sine wave for elegant pulsing
+        pulse = np.sin(norm_dist * ring_freq * np.pi - pulse_phase) * 0.5 + 0.5
+        
+        # Soften with distance falloff (exponential decay)
+        falloff = np.exp(-norm_dist * 2.0)
+        
+        acc = pulse * falloff
+        
+    elif algo == "clean_flow":
+        # Horizontal wave bands with subtle undulation - SIMPLIFIED
+        y_norm = Y * 0.5 + 0.5  # [0, 1]
+        
+        # Very subtle wave distortion (ultra-clean)
+        wave_phase = pmul * 0.3
+        
+        # Single smooth sine wave only
+        wave = np.sin(y_norm * 4 * np.pi + wave_phase) * 0.02
+        
+        # Create smooth horizontal bands - no power curve
+        band_freq = 15.0
+        bands = np.sin((y_norm + wave) * band_freq * np.pi) * 0.5 + 0.5
+        
+        # Linear output only
+        acc = bands
+        
+    elif algo == "clean_mesh":
+        # Multi-point mesh gradient with smooth interpolation (NO BLUR)
+        x_norm = X * 0.5 + 0.5
+        y_norm = Y * 0.5 + 0.5
+        
+        # Control points that move very slowly
+        t = pmul * 0.08
+        
+        points = [
+            (0.25 + np.sin(t) * 0.03, 0.35 + np.cos(t * 0.8) * 0.03),
+            (0.75 + np.cos(t * 1.1) * 0.03, 0.25 + np.sin(t * 0.9) * 0.03),
+            (0.50 + np.sin(t * 0.7) * 0.05, 0.70 + np.cos(t * 1.2) * 0.05),
+        ]
+        
+        # Inverse distance weighting for smooth blend (mathematically precise)
+        weights = np.zeros_like(x_norm)
+        total_weight = np.zeros_like(x_norm)
+        
+        for px, py in points:
+            dist = np.sqrt((x_norm - px)**2 + (y_norm - py)**2)
+            w = 1.0 / (dist + 0.15)  # Smooth falloff without blur
+            weights += w * ((px + py) * 0.5)
+            total_weight += w
+        
+        mesh = weights / total_weight
+        
+        # NO gaussian_filter - keep it mathematically crisp
+        acc = np.clip(mesh, 0.0, 1.0)
+        
+    elif algo == "clean_bars":
+        # Vertical geometric stripes with gentle animation
+        x_norm = X * 0.5 + 0.5  # [0, 1]
+        
+        # Very slow shift
+        shift = pmul * 0.06
+        
+        # Multiple bar frequencies for depth
+        bars1 = np.sin((x_norm + shift) * 10 * np.pi) * 0.5 + 0.5
+        bars2 = np.sin((x_norm - shift * 0.7) * 15 * np.pi) * 0.5 + 0.5
+        
+        # Blend with smooth transitions
+        combined = (bars1 * 0.6 + bars2 * 0.4)
+        
+        # Apply vertical fade for elegance
+        y_norm = Y * 0.5 + 0.5
+        y_fade = 1.0 - np.abs(y_norm - 0.5) * 0.25
+        
+        acc = combined * y_fade
+        
+    elif algo == "clean_aurora":
+        # Flowing curtain effect (ultra-clean aurora)
+        x_norm = X * 0.5 + 0.5
+        y_norm = Y * 0.5 + 0.5
+        
+        # Animated wave parameters (very subtle)
+        t = pmul * 0.2
+        
+        # Smooth vertical waves
+        wave1 = np.sin(x_norm * 3 * np.pi + t) * 0.12
+        wave2 = np.sin(x_norm * 5 * np.pi + t * 1.3) * 0.06
+        
+        total_wave = wave1 + wave2
+        
+        # Create aurora-like vertical bands
+        aurora_y = y_norm + total_wave
+        
+        # Smooth band creation
+        band_freq = 5.0
+        bands = np.sin(aurora_y * band_freq * np.pi) * 0.5 + 0.5
+        
+        # Add subtle horizontal variation
+        h_var = np.sin(x_norm * 2 * np.pi + t * 0.4) * 0.08
+        
+        acc = bands * (0.92 + h_var)
+    
     else:
         # Fallback: simple FBM
         n = fbm_2d(X, Y, octaves=4)
@@ -375,6 +581,24 @@ def render(name, W, H, offset, amp=1.0):
         raise ValueError("unknown generator preset %r (choices: %s)"
                          % (name, ", ".join(sorted(GEN_PRESETS))))
     spec = GEN_PRESETS[name]
+    
+    # v2.1: Ultra-clean generators bypass base/glow/vignette entirely
+    algo = spec["algorithm"]
+    if algo.startswith("clean_"):
+        # Pure mathematical rendering - no glow, no grain, no vignette
+        acc = _render_noise_field(name, W, H, offset, amp)
+        
+        # Map accumulation [0,1] to palette colors linearly
+        p = spec["palette"]
+        c_start = _hex(p[0])  # Dark color
+        c_end = _hex(p[1])    # Light color
+        
+        img_float = c_start[None, None] * (1 - acc[..., None]) + c_end[None, None] * acc[..., None]
+        img_uint8 = np.clip(img_float + 0.5, 0, 255).astype(np.uint8)
+        
+        return Image.fromarray(img_uint8, "RGB")
+    
+    # Original rendering path for non-clean presets
     L = _static_layers(name, W, H)
     p = spec["palette"]
     acc_glow = _hex(p[2])

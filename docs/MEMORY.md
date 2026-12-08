@@ -1,0 +1,1 @@
+- [v1.6 release index](memory/MEMORY.md) — cutting a v1.6-era release or touching promo links? read the memory index.

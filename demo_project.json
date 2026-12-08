@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "title": "Editorial Countdown Demo",
+  "format": "1080x1920",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "preset": "editorial",
+  "target": 15.0,
+  "shots": [
+    {
+      "motion": "normal",
+      "t": 4.0,
+      "transition": "cut",
+      "cam": "pushin",
+      "captions": [
+        {
+          "kind": "title_block",
+          "at": 0.3,
+          "text": "IT'S COMING.",
+          "sub": "DATE OR DROP GOES HERE"
+        },
+        {
+          "kind": "handle",
+          "at": 2.5,
+          "text": "@yourhandle"
+        }
+      ],
+      "vo": "Something is coming. Here is the countdown.",
+      "image": "img_00014.png"
+    },
+    {
+      "motion": "normal",
+      "t": 3.0,
+      "transition": "wipe_up",
+      "cam": "panup",
+      "captions": [
+        {
+          "kind": "big_number",
+          "at": 0.4,
+          "text": "3"
+        }
+      ],
+      "vo": "Three.",
+      "image": "img_00027.png"
+    },
+    {
+      "motion": "normal",
+      "t": 3.0,
+      "transition": "wipe_up",
+      "cam": "pandown",
+      "captions": [
+        {
+          "kind": "big_number",
+          "at": 0.4,
+          "text": "2"
+        }
+      ],
+      "vo": "Two.",
+      "image": "img_00035.png"
+    },
+    {
+      "motion": "normal",
+      "t": 3.0,
+      "transition": "flashdip",
+      "cam": "pushin2",
+      "captions": [
+        {
+          "kind": "big_number",
+          "at": 0.4,
+          "text": "1"
+        }
+      ],
+      "vo": "One.",
+      "image": "img_00039.png"
+    },
+    {
+      "fill": "gen:ember_flow",
+      "motion": "normal",
+      "t": 2.0,
+      "transition": "fade",
+      "cam": "pushin",
+      "captions": [
+        {
+          "kind": "cta",
+          "at": 0.3,
+          "text": "GOING LIVE NOW"
+        }
+      ],
+      "vo": "Going live now."
+    }
+  ],
+  "music": {
+    "bed": "sparkle"
+  },
+  "voice": "en_US-ryan-high"
+}

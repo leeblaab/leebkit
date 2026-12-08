@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LEEBKIT by LEEBLAAB</title>
+<style>
+@font-face{font-family:'Archivo Black';src:url('/assets/fonts/ArchivoBlack-Regular.ttf')}
+@font-face{font-family:'Inter';src:url('/assets/fonts/Inter-var.ttf') format('truetype-variations');font-weight:100 900}
+@font-face{font-family:'JetBrains Mono';src:url('/assets/fonts/JetBrainsMono-var.ttf') format('truetype-variations');font-weight:100 800}
+:root{--bg:#0a0a0e;--panel:#12121a;--panel2:#181824;--line:#23233a;--txt:#e8e8f0;--dim:#8a8aa0;
+--acc:#00e5ff;--acc2:#00b8cc;--err:#ff5060;--ok:#3ddc84;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;font-size:14px;min-height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:50}
+.logo{font-family:'Archivo Black';font-size:20px;letter-spacing:.04em}
+.logo b{color:var(--acc)}
+.brand-sub{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.18em;text-transform:uppercase}
+header .spacer{flex:1}
+button{font-family:'Archivo Black';background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+padding:9px 16px;border-radius:4px;cursor:pointer;font-size:13px;letter-spacing:.03em;transition:all .15s}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button.primary{background:var(--acc);color:#001318;border-color:var(--acc)}
+button.primary:hover{background:#4df0ff;color:#001318}
+button:disabled{opacity:.35;cursor:not-allowed}
+kbd{font-family:var(--mono);font-size:10px;background:rgba(0,0,0,.4);padding:2px 6px;border-radius:3px;margin-left:8px}
+main{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:20px;padding:20px 24px;width:100%;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.panel h3{font-family:'Archivo Black';font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+/* drop zone */
+#drop{border:2px dashed var(--line);border-radius:8px;padding:26px;text-align:center;color:var(--dim);cursor:pointer;transition:all .2s}
+#drop.hot{border-color:var(--acc);color:var(--acc);background:rgba(0,229,255,.05)}
+/* shot cards */
+#shots{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;
+grid-template-columns:auto 96px 1fr auto;gap:12px;align-items:start;cursor:grab;transition:border-color .15s}
+.card:hover{border-color:#34345a}
+.card.dragging{opacity:.4}
+.card.flagged{border-color:var(--err)}
+.grip{font-family:var(--mono);color:var(--dim);padding-top:6px;user-select:none}
+.thumbwrap{position:relative;width:96px;height:170px;border-radius:4px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.thumbwrap img{width:100%;height:100%;object-fit:cover}
+.thumbwrap .rm{position:absolute;top:0;right:0;width:34px;height:34px;display:flex;align-items:center;
+justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-size:19px;line-height:1;cursor:pointer;
+border-bottom-left-radius:6px;z-index:5;-webkit-app-region:no-drag}
+.thumbwrap .rm:hover{background:var(--err)}
+.card:hover .rm{background:rgba(255,80,96,.75)}
+.thumbwrap.drophot{outline:2px dashed var(--acc);outline-offset:-2px}
+.fields label{display:block;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin:8px 0 3px}
+.fields input,.fields textarea,.fields select{width:100%;background:#0c0c14;border:1px solid var(--line);color:var(--txt);
+border-radius:4px;padding:7px 9px;font-family:'Inter';font-size:13px}
+.fields textarea{resize:vertical;min-height:40px}
+.fields input:focus,.fields textarea:focus{outline:none;border-color:var(--acc)}
+.durchips{display:flex;gap:6px;margin-top:8px}
+.durchips button{font-family:var(--mono);padding:5px 10px;font-size:12px;border-radius:3px}
+.durchips button.on{background:var(--acc);color:#001318;border-color:var(--acc)}
+button.durchip.on{background:var(--acc);color:#001318;border-color:var(--acc)}
+.cardright{display:flex;flex-direction:column;gap:6px;align-items:flex-end;padding-top:4px}
+.durtag{font-family:var(--mono);font-size:12px;color:var(--acc)}
+.volen{font-family:var(--mono);font-size:10px;color:var(--dim)}
+/* right rail */
+.rail{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.row label{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;width:74px}
+.row select,.row input[type=number]{flex:1;min-width:0;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px;font-size:13px}
+#animlist .abox{display:flex;align-items:center;gap:8px;background:#0c0c14;border:1px solid var(--line);border-radius:4px;padding:6px 9px;font-family:var(--mono);font-size:11.5px}
+#animlist .abox b{color:var(--acc);font-weight:600}
+#animlist .abox span{flex:1;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#animlist .abox i{cursor:pointer;color:var(--dim);font-style:normal;padding:0 4px}
+#animlist .abox i:hover{color:var(--err)}
+#totals{font-family:'Archivo Black';font-size:26px;letter-spacing:.02em}
+#totals span{color:var(--acc)}
+.totsub{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:4px}
+#flags{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.flag{font-family:var(--mono);font-size:11.5px;padding:7px 9px;border-radius:4px;background:rgba(255,80,96,.08);border-left:3px solid var(--err)}
+.flag.warn{background:rgba(255,190,60,.08);border-color:#ffbe3c}
+.noflags{font-family:var(--mono);font-size:11.5px;color:var(--ok)}
+#stripwrap{margin-top:10px;overflow-x:auto}
+#stripwrap img{max-width:100%;border-radius:4px;border:1px solid var(--line)}
+/* progress */
+#prog{display:none;margin-top:12px}
+.bar{height:6px;background:#0c0c14;border-radius:3px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--acc);width:0%;transition:width .3s}
+.pstate{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:6px}
+#outputs{display:flex;flex-direction:column;gap:8px}
+.outrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px}
+.outrow a{color:var(--acc);text-decoration:none}.outrow a:hover{text-decoration:underline}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--acc);
+padding:10px 18px;border-radius:6px;font-family:var(--mono);font-size:12px;z-index:99;display:none}
+/* animations pane (v1.35) */
+#animgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.acard{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px;cursor:pointer;
+transition:border-color .15s;position:relative}
+.acard:hover{border-color:var(--acc)}
+.acard.applied{border-color:var(--ok)}
+.acard.applied::after{content:'✓ applied';position:absolute;top:8px;right:8px;font-family:var(--mono);
+font-size:10px;color:var(--ok);background:rgba(0,0,0,.55);padding:2px 6px;border-radius:3px}
+.acard img{width:100%;border-radius:4px;display:block;background:#000;aspect-ratio:9/16;object-fit:cover}
+.acard .alabel{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:5px;text-align:center}
+#acatrail{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#acatrail button{padding:5px 10px;font-size:11px}
+#acatrail button.on{border-color:var(--acc);color:var(--acc)}
+/* v1.36 obs #2: generator look picker — animated thumb per preset, palette
+   gradient as the pre-fetch fallback so colours are visible even cold */
+.genpick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.genpick button{position:relative;padding:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;width:52px;background:#0c0c14;text-align:left}
+.genpick button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.genpick img,.genpick .gpal{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
+.genpick .gnm{display:block;font-family:var(--mono);font-size:8.5px;line-height:1.2;padding:2px 3px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.genpick button.on .gnm{color:var(--acc)}
+/* ---- v1.4 C4b templates gallery (left rail, below Animations) ---- */
+#tplgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.tcard{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px;cursor:pointer;
+transition:border-color .15s;display:flex;flex-direction:column;gap:7px}
+.tcard:hover{border-color:var(--acc)}
+.tpal{display:block;width:100%;aspect-ratio:9/16;border-radius:4px}
+.tmeta{font-family:var(--mono);font-size:11px;color:var(--txt);line-height:1.35;text-align:center}
+.tsub{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-align:center;margin-top:-3px}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+/* ---- v2 D2: timeline strip (blocks = shots; drag right edge = duration,
+   drag block sideways = reorder; click = select + draft preview below) ---- */
+#tlwrap{margin-top:14px}
+.tlhead{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.tlhead .tltot{margin-left:auto;color:var(--acc);letter-spacing:0}
+#tlstrip{display:flex;gap:4px;min-height:58px}
+.tlblock{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+height:58px;min-width:26px;display:flex;align-items:center;padding:6px 8px;cursor:pointer;user-select:none;
+transition:border-color .15s;overflow:hidden}
+.tlblock:hover{border-color:#34345a}
+.tlblock.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.tlblock.dragging{opacity:.4}
+.tlblock.droptarget{outline:2px dashed var(--acc);outline-offset:-2px}
+.tlblock.over{border-color:var(--err)}
+.tlbnum{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.tlbdur{position:absolute;bottom:5px;right:7px;font-family:var(--mono);font-size:10.5px;color:var(--acc)}
+.tlbgrip{position:absolute;top:0;right:0;width:9px;height:100%;cursor:ew-resize;background:rgba(255,255,255,.06)}
+.tlblock:hover .tlbgrip{background:var(--acc)}
+#tldraft{margin-top:8px}
+#tldraft img{max-width:100%;max-height:420px;border-radius:4px;border:1px solid var(--line);display:block}
+.tlsub{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">LEEBKIT<b>.</b></div>
+  <div class="brand-sub">by LEEBLAAB &middot; offline kinetic promos</div>
+  <div class="spacer"></div>
+  <button id="btn-save">Save project</button>
+  <button id="btn-new" title="Start a fresh blank project (current work is kept only if you saved it)" style="font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 10px">New project</button>
+  <select id="btn-load" title="Load a recent project (newest first)" style="font-family:var(--mono);font-size:12px;background:#0c0c14;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 10px"><option value="">Load project…</option><option value="__folder__">Load from folder…</option></select>
+  <input type="file" id="projfile" accept=".json" hidden>
+  <button id="btn-preview">Storyboard<span style="color:var(--acc)"> ⚑</span></button>
+  <button id="btn-render" class="primary">Render MP4<kbd>Ctrl+Enter</kbd></button>
+  <!-- v1.4 C5: optional share teaser encoded from the same render (caps are
+       server-enforced: GIF 640px/6s/12fps, WebP 960px/8s — teaser, not master) -->
+  <select id="share-fmt" title="Also export a share teaser alongside the MP4" style="font-family:var(--mono);font-size:12px;background:#0c0c14;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 10px"><option value="">share: none</option><option value="gif">share GIF (640px/6s)</option><option value="webp">share WebP (960px/8s)</option></select>
+</header>
+
+<main>
+<section class="rail" id="animcol">
+  <div class="panel">
+    <h3>Animations</h3>
+    <div class="row"><label>Apply to shot</label><select id="animapplyshot"></select></div>
+    <div id="acatrail"></div>
+    <div id="animgrid"><span class="noflags">pick images first — tiles show each move on a blank background</span></div>
+    <div class="totsub" style="margin-top:8px">Click a card to apply it to the selected shot. A transition belongs to the NEXT shot (it's how that shot arrives); camera moves act on the shot itself. Tiles are live previews — they loop.</div>
+  </div>
+  <div class="panel">
+    <h3>Templates</h3>
+    <div id="tplgrid"><span class="noflags">loading…</span></div>
+    <div class="totsub" style="margin-top:8px">Ready-made skeletons over generator backgrounds — no images needed. Click one to load it into the editor; rewrite the copy in place, then Save (it saves as your own project, the template stays untouched).</div>
+  </div>
+</section>
+
+<section>
+  <div class="panel">
+    <h3>Images — drop, or click to pick</h3>
+    <div id="drop">Drop images here (1–10) &mdash; they become shots in order<br>
+      <span style="font-size:11px;color:var(--dim)">to replace a shot: drag a new image onto its card thumbnail</span></div>
+    <input type="file" id="filepick" multiple accept="image/*" hidden>
+    <button id="btn-addgen" style="width:100%;margin-top:8px;font-family:var(--mono);padding:8px 12px;font-size:13px">+ Generator shot (no image needed)</button>
+    <div id="tlwrap">
+      <div class="tlhead"><span>Timeline</span><span style="text-transform:none;letter-spacing:0">drag edge = duration · drag block = reorder · click = live draft preview</span><span class="tltot" id="tltot"></span></div>
+      <div id="tlstrip"></div>
+      <div id="tldraft"></div>
+    </div>
+    <div id="shots"></div>
+  </div>
+</section>
+
+<aside class="rail">
+  <div class="panel">
+    <h3>Project</h3>
+    <div class="row"><label>Name</label><input id="pname" value="my_promo" style="flex:1;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px"></div>
+    <div class="row"><label>Format</label><select id="format"><option value="1080x1920">9:16 portrait FHD (Reels / Shorts / TikTok)</option><option value="720x1280">9:16 portrait 720p (fast drafts, small files)</option><option value="1440x2560">9:16 portrait 2K (crisp, slower render)</option><option value="1080x1080">1:1 square (feed post)</option><option value="1920x1080">16:9 landscape (YouTube / web)</option></select></div>
+    <div class="totsub" id="formathint">9:16 is the native LEEBKIT look; square and landscape auto-adapt the layout.</div>
+  <div class="row"><label>Preset</label><select id="preset"></select></div>
+    <div class="row"><label>Voice</label><select id="voice"></select><button id="voiceprev" title="Audition this voice (first try takes ~10s — it starts the offline voice engine)" style="padding:0 12px">&#9654;</button></div>
+    <div class="row"><label>VO Speed</label><select id="vospeed"><option value="0.8">Slow (0.8&times;)</option><option value="1.0" selected>Normal</option><option value="1.25">Fast (1.25&times;)</option></select></div>
+    <div class="row"><label>Music</label><select id="music"></select><button id="musicprev" title="Audition this music bed (8s)" style="padding:0 12px">&#9654;</button></div>
+    <div class="row" style="margin-top:2px"><label></label><input type="file" id="musicfile" accept=".mp3,.wav,.m4a,.ogg" title="Optional: upload your own music bed (mp3/wav/m4a/ogg, max 32 MB)" style="flex:1;color:var(--dim);font-size:12px"></div>
+    <div class="row"><label>Tempo</label><input id="bpm" type="number" min="30" max="240" step="0.5" placeholder="auto from track" style="flex:1;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px"><button id="bpmauto" title="Clear the override — tempo comes from the bed's measured BPM table" style="padding:0 12px">auto</button></div>
+    <div class="totsub" id="bpmhint">Beat-synced visuals (slam v2, EQ bars, glitch FX) lock to this tempo. Empty = automatic from the music bed.</div>
+    <div class="row"><label>FPS</label><select id="fps"><option value="30">30 fps (smooth)</option><option value="24">24 fps (filmic, faster render)</option></select></div>
+    <div class="totsub" id="fpshint"></div>
+    <div class="row" style="margin-top:6px"><label>Duration</label><input type="range" id="targetslider" min="5" max="45" step="1" value="30" style="flex:1;accent-color:var(--acc)"><span id="targetval" style="font-family:var(--mono);color:var(--acc);width:42px;text-align:right">30s</span></div>
+    <div class="totsub" id="rescalehint">Shot durations rescale proportionally to the target.</div>
+    <div id="totals">0.0s <span>/</span> <i id="target" style="font-style:normal;color:var(--dim)">30.0s</i></div>
+    <div class="totsub" id="shotcount"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Animations &amp; text boxes</h3>
+    <div class="row"><label>Shot</label><select id="animshot"></select></div>
+    <div class="row"><label>Add box</label><select id="animkind">
+      <optgroup label="Panels & blocks">
+      <option value="panel_top">Title lines (top panel)</option>
+      <option value="panel_mid">Mid panel block</option>
+      <option value="title_block">Big title block</option>
+      <option value="cap_lines">Caption lines (mid)</option>
+      <option value="chips">Chip row</option>
+      </optgroup>
+      <optgroup label="Words & numbers">
+      <option value="accent_word">Accent word pop</option>
+      <option value="big_number">Big number</option>
+      <option value="cta">CTA button</option>
+      <option value="handle">Handle / @name</option>
+      <option value="small">Small note</option>
+      </optgroup>
+      <optgroup label="Kinetic entrances (v1.4)">
+      <option value="kicker">Kicker — staggered word cascade</option>
+      <option value="burst">Burst — words explode in from center</option>
+      <option value="pump">Pump — heavy scale-down slam</option>
+      <option value="wipe">Wipe — vertical mask reveal</option>
+      <option value="split">Split — halves slide together</option>
+      <option value="slam">Slam — drop + squash land</option>
+      <option value="trackin">Track-in — letters slide from tight tracking</option>
+      <option value="typewriter">Typewriter — per-char reveal + caret</option>
+      <option value="flashpop">Flash pop — bright flash entrance</option>
+      <option value="maskline">Mask line — band sweep reveal</option>
+      </optgroup>
+      <optgroup label="v1.5 kinds">
+      <option value="slam_v2">Slam v2 — hard land + beat pulse</option>
+      <option value="rule_draw">Rule draw — underline draws itself</option>
+      <option value="eq_bars">EQ bars — ambient equalizer strip</option>
+      <option value="terminal">Terminal typing</option>
+      </optgroup>
+    </select></div>
+    <div id="animlist" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+    <div class="totsub" style="margin-top:8px">Each box animates in with its own kinetic style — ▶ shows it mid-animation on a blank background (no image needed). The Storyboard check verifies each box finishes before the shot ends.</div>
+  </div>
+
+  <div class="panel">
+    <h3>Storyboard &amp; red flags</h3>
+    <div id="flags"><span class="noflags">Run Storyboard to check layout, timing, slots &amp; VO.</span></div>
+    <div id="stripwrap"></div>
+    <div id="prog"><div class="bar"><i id="barfill"></i></div><div class="pstate" id="pstate"></div><button id="btn-cancel-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px;color:#ff6b6b">✕ cancel this render</button><button id="btn-resume-job" style="display:none;margin-top:6px;font-family:var(--mono);font-size:11px;padding:4px 10px">↻ resume render (skip done frames)</button></div>
+  </div>
+
+  <div class="panel">
+    <h3 style="display:flex;align-items:center;justify-content:space-between">Outputs<button id="btn-clear-outputs" style="font-family:var(--mono);font-size:11px;padding:4px 10px">clear all</button></h3>
+    <div id="outputs"><span class="noflags">none yet</span></div>
+  </div>
+</aside>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let META={presets:[],music:[],voices:[],generators:[],caption_kinds:[],exit_kinds:[],ease_names:[],fx_names:[],place_names:[],place_kinds:[],idle_kinds:[]};  // v1.51: motion-option tables arrive from /api/meta; empty lists fall back to engine defaults in capMotionOptions until then
+// v1.36 obs #2: animated thumb per generator preset (lazy — fetched the first
+// time a gen shot appears). GEN_THUMBS[gid] = looping webp URL.
+let GEN_THUMBS=null;
+async function ensureGenThumbs(){
+  if(GEN_THUMBS)return GEN_THUMBS;
+  try{const d=await api('/api/gen_previews');GEN_THUMBS=d.thumbs||{}}
+  catch(e){GEN_THUMBS={};toast('gen previews: '+e.message)}
+  renderShots();   // repaint cards now that thumbs exist
+  return GEN_THUMBS;
+}
+const PRESET_SHORT={leebdark:'LEEBLAAB house style'};  // keep dropdown rows short
+let P={schema:1,name:'my_promo',size:'1080x1920',fps:30,target:30,preset:'leebdark',music:{bed:'synthwave'},voice:'none',voice_speed:1.0,vo_lines:[],shots:[]};
+
+// toast: one-shot (done/error fire ONCE per job id; polling re-applies the
+// same terminal job every 800ms and used to reset the hide timer forever)
+const _toastSeen=new Set();
+const toast=(m,onceKey)=>{if(onceKey){if(_toastSeen.has(onceKey))return;_toastSeen.add(onceKey);}
+ const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',5000)};
+async function api(path,body){let r;try{r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})}catch(e){throw Error('server not reachable — is LEEBKIT still running?')}const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof j.detail==='string'?j.detail:(j.detail?'check failed':r.status));return j}
+
+// ---------- meta ----------
+async function boot(){
+  META=await api('/api/meta');
+  $('#preset').innerHTML=META.presets.map(p=>`<option value="${esc(p.id)}" title="${esc(p.id)} — ${esc(p.label)}" ${p.id===P.preset?'selected':''}>${esc(p.id)}${PRESET_SHORT[p.id]?' — '+esc(PRESET_SHORT[p.id]):''}</option>`).join('');
+  $('#music').innerHTML=META.music.map(m=>`<option value="${esc(m.id)}">${esc(m.label||m.id)}</option>`).join('');
+  $('#voice').innerHTML=META.voices.map(v=>`<option value="${esc(v.id)}" ${v.id===P.voice?'selected':''}>${esc(v.label||v.id)}</option>`).join('');
+  refreshOutputs();
+  refreshProjects();
+  // live-test bug #2: the gallery was only ever loaded from #preset.onchange,
+  // so the ANIMATIONS pane stayed a text placeholder until the user touched
+  // the preset dropdown. Load it at boot (endpoint returns instantly from
+  // cache and renders missing tiles in the background).
+  loadGallery();
+  loadTemplates();   // v1.4 C4b: shipped skeletons, instant from templates/
+  if(P.shots.some(s=>s.fill&&String(s.fill).startsWith('gen:')))ensureGenThumbs();
+}
+
+// ---------- shots ----------
+function addShot(img){P.shots.push({image:img,t:4.0,transition:'cut',captions:[],vo:''});renderShots()}
+// v1.4 C4: generator-only shot — no image needed (D1: both sources first-class)
+function addGenShot(){P.shots.push({fill:'gen:'+((META.generators||[])[0]?.id||'midnight_drift'),motion:'normal',t:4.0,transition:'cut',captions:[],vo:''});renderShots();ensureGenThumbs()}
+const CAP_DEFAULTS={
+  panel_top:{kind:'panel_top',at:0.2,lines:['NEW LINE']},
+  panel_mid:{kind:'panel_mid',at:0.2,lines:['MID LINE']},
+  cap_lines:{kind:'cap_lines',at:0.3,lines:['CAPTION LINE']},
+  title_block:{kind:'title_block',at:0.2,text:'BIG TITLE',sub:''},
+  accent_word:{kind:'accent_word',at:0.5,text:'POP'},
+  big_number:{kind:'big_number',at:0.3,text:'100+'},
+  cta:{kind:'cta',at:0.6,text:'GET IT NOW'},
+  handle:{kind:'handle',at:0.5,text:'@yourhandle'},
+  small:{kind:'small',at:0.4,text:'a small note'},
+  chips:{kind:'chips',at:0.4,items:['ONE','TWO','THREE']},
+  terminal:{kind:'terminal',at:0.2,rows:['> PROMPT','your prompt here...','> RENDERING...','░░░░░░░░░░░░  0%']},
+  // v1.51 (audit #2): every engine DISPATCH kind reachable from the UI —
+  // the v1.4 kinetic drafts and the v1.5 kinds were gallery-preview only.
+  kicker:{kind:'kicker',at:0.3,text:'WORD BY WORD CASCADE'},
+  burst:{kind:'burst',at:0.3,text:'BIG BURST'},
+  typewriter:{kind:'typewriter',at:0.3,text:'TYPED REVEAL...'},
+  pump:{kind:'pump',at:0.3,text:'PUMP IT UP'},
+  wipe:{kind:'wipe',at:0.3,text:'WIPE REVEAL'},
+  split:{kind:'split',at:0.3,text:'SPLIT TOGETHER'},
+  slam:{kind:'slam',at:0.3,text:'SLAM DUNK'},
+  slam_v2:{kind:'slam_v2',at:0.3,text:'HARD LAND'},
+  trackin:{kind:'trackin',at:0.3,text:'TRACK IN'},
+  rule_draw:{kind:'rule_draw',at:0.3,text:'UNDERLINED RULE'},
+  eq_bars:{kind:'eq_bars',at:0.2,n:5},
+  flashpop:{kind:'flashpop',at:0.3,text:'FLASH POP'},
+  maskline:{kind:'maskline',at:0.3,text:'MASK SWEEP LINE'}};
+function capEditor(i,j){
+  const c=P.shots[i].captions[j];
+  const w=v=>`value="${esc(v||'')}"`;
+  if(c.kind==='panel_top'||c.kind==='panel_mid'||c.kind==='cap_lines')
+    return `<textarea data-akind="${i}:${j}" data-afield="lines" rows="${Math.max(1,(c.lines||[]).length)}" placeholder="one line per row">${esc((c.lines||[]).join('\n'))}</textarea>`;
+  if(c.kind==='terminal'){
+    // last row is the AUTO progress bar: engine animates it 0→100% on its own.
+    // Show a fixed hint instead of an editable static value (round-3 request).
+    const rows=(c.rows||[]).slice(0,3);
+    return `<textarea data-akind="${i}:${j}" data-afield="rows" rows="4" placeholder="&gt; PROMPT&#10;typed prompt line&#10;&gt; MODEL ...">${esc(rows.join('\n'))}</textarea><div style="font-size:11px;color:var(--dim);margin-top:4px">▓ progress bar 0→100% is automatic — timed to this shot, nothing to type</div>`;
+  }
+  if(c.kind==='chips')
+    return `<input data-akind="${i}:${j}" data-afield="items" ${w((c.items||[]).join(', '))} placeholder="comma, separated, chips">`;
+  if(c.kind==='title_block')
+    return `<input data-akind="${i}:${j}" data-afield="text" ${w(c.text)} placeholder="BIG TITLE"><input data-akind="${i}:${j}" data-afield="sub" ${w(c.sub)} placeholder="subtitle (optional)" style="margin-top:6px">`;
+  return `<input data-akind="${i}:${j}" data-afield="text" ${w(c.text)} placeholder="text...">` + capMotionOptions(i,j);
+}
+// v1.51 (audit #2): the v1.5 per-caption motion fields — exit/idle/ease/fx/
+// place/y/colors — had NO UI at all (engine-only JSON). Option lists come
+// from META (/api/meta ships the engine's own tables), so the dropdowns can
+// never drift from what validate_project accepts. Empty select value = field
+// absent (byte-identical default render).
+function _sel(i,j,field,opts,cur,labels){
+  return opts.map(o=>`<option value="${o}" ${String(cur)===o?'selected':''}>${(labels&&labels[o])||o}</option>`).join('');
+}
+function capMotionOptions(i,j){
+  const c=P.shots[i].captions[j];
+  const sel='style="flex:1;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px"';
+  const row=(lab,inner)=>`<div class="row" style="margin-top:6px"><label style="min-width:52px">${lab}</label>${inner}</div>`;
+  let h='';
+  if(c.kind==='eq_bars'){
+    h+=row('Bars',`<input type="number" min="1" max="7" step="1" data-akind="${i}:${j}" data-afield="n" value="${esc(c.n??5)}" style="width:56px;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px">`);
+    h+=row('Width',`<input type="number" min="0.05" max="1" step="0.05" data-akind="${i}:${j}" data-afield="w" value="${esc(c.w??0.32)}" style="width:64px;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px"><span style="font-size:11px;color:var(--dim)">fraction of bar slot</span>`);
+  }
+  const ex=(META.exit_kinds||['rise','wipe','scale']);
+  h+=row('Exit',`<select data-akind="${i}:${j}" data-afield="exit" ${sel}><option value="">none (stays on screen)</option>${_sel(i,j,'exit',ex,c.exit,{rise:'fade up',wipe:'reverse wipe out',scale:'shrink away'})}</select>`);
+  const ez=(META.ease_names||['expo','elastic','steps']);
+  h+=row('Ease',`<select data-akind="${i}:${j}" data-afield="ease" ${sel}><option value="">default</option>${_sel(i,j,'ease',ez,c.ease,{expo:'expo (explosive in)',elastic:'elastic (springy)',steps:'steps (mechanical)'})}</select>`);
+  const fx=(META.fx_names||['glitch','track_collapse']);
+  h+=row('FX',`<select data-akind="${i}:${j}" data-afield="fx" ${sel}><option value="">none</option>${_sel(i,j,'fx',fx,c.fx,{glitch:'glitch slice',track_collapse:'tracking collapse'})}</select>`);
+  const idleKinds=META.idle_kinds||[];
+  if(idleKinds.includes(c.kind))
+    h+=row('Idle',`<label style="font-size:12px;color:var(--txt)"><input type="checkbox" data-akind="${i}:${j}" data-afield="idle" ${c.idle?'checked':''}> keep moving after it lands</label>`);
+  const placeKinds=META.place_kinds||[];
+  if(placeKinds.includes(c.kind)){
+    const pl=(META.place_names||['top','middle','bottom']);
+    h+=row('Band',`<select data-akind="${i}:${j}" data-afield="place" ${sel}><option value="">default height</option>${_sel(i,j,'place',pl,c.place,{top:'top band',middle:'middle (default)',bottom:'bottom band'})}</select>`);
+    h+=row('Y fine',`<input type="number" min="0" max="1" step="0.02" data-akind="${i}:${j}" data-afield="y" value="${esc(c.y??'')}" placeholder="0..1" style="width:64px;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px"><span style="font-size:11px;color:var(--dim)">exact height (0=top, 1=bottom)</span>`);
+  }
+  h+=row('Colors',`<input data-akind="${i}:${j}" data-afield="colors" value="${esc((c.colors||[]).join(', '))}" placeholder="word colors: accent, white…" style="flex:1;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:5px 7px;font-size:12px">`);
+  return `<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px">${h}</div>`;
+}
+function renderShots(){
+  renderAnimList();
+  renderMotion();
+  // s.image is media-relative (upload returns "uploads/x.png"); the file
+  // mount is /media, and old saved projects may still carry a "media/"
+  // prefix — strip it so the thumb survives both. (live-test bug #1:
+  // src="/${s.image}" hit /uploads/... which is not mounted -> 404 broken img)
+  $('#shots').innerHTML=P.shots.map((s,i)=>`
+  <div class="card" draggable="true" data-i="${i}">
+    <div class="grip">⠿<br><span style="font-size:11px">${String(i+1).padStart(2,'0')}</span></div>
+    <div class="thumbwrap">${s.fill&&String(s.fill).startsWith('gen:')
+      ? (GEN_THUMBS&&GEN_THUMBS[String(s.fill).slice(4)])
+        ? `<img src="${esc(GEN_THUMBS[String(s.fill).slice(4)])}" alt="" title="${esc((META.generators||[]).find(g=>('gen:'+g.id)===s.fill)?.label||s.fill)}" style="width:100%;height:100%;object-fit:cover">`
+        : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px" title="${esc((META.generators||[]).find(g=>('gen:'+g.id)===s.fill)?.label||s.fill)}">◍</div>`
+      : `<img src="/media/${esc(String(s.image).replace(/^media\//,''))}">`}
+      <div class="rm" data-rm="${i}" title="Remove this shot">×</div></div>
+    <div class="fields">
+      <label>Background source</label>
+      <div style="display:flex;gap:6px;margin-bottom:6px">
+        <button data-src="img" data-i="${i}" class="durchip ${!(s.fill&&String(s.fill).startsWith('gen:'))?'on':''}" style="flex:1;font-family:var(--mono);padding:5px 10px;font-size:12px;border-radius:3px">Image</button>
+        <button data-src="gen" data-i="${i}" class="durchip ${s.fill&&String(s.fill).startsWith('gen:')?'on':''}" style="flex:1;font-family:var(--mono);padding:5px 10px;font-size:12px;border-radius:3px">Generator</button>
+      </div>
+      ${s.fill&&String(s.fill).startsWith('gen:')?`<div style="display:flex;gap:6px;margin-bottom:6px">
+        <select data-gen="${i}" style="flex:1;min-width:0;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px;font-size:13px">${(META.generators||[]).map(g=>`<option value="gen:${g.id}" ${'gen:'+g.id===s.fill?'selected':''}>${g.label}</option>`).join('')}</select>
+        <select data-motion="${i}" style="min-width:0;background:#0c0c14;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px;font-size:13px"><option value="normal" ${s.motion!=='subtle'?'selected':''}>Motion: Normal</option><option value="subtle" ${s.motion==='subtle'?'selected':''}>Motion: Subtle</option></select>
+      </div>
+      <label style="font-size:11px">Look — click to switch (preview loops)</label>
+      <div class="genpick" data-gp="${i}">${(META.generators||[]).map(g=>`<button data-genpick="${g.id}" title="${esc(g.label)}${GEN_THUMBS&&GEN_THUMBS[g.id]?' — click the card thumbnail to see it move':''}" class="${'gen:'+g.id===s.fill?'on':''}">${GEN_THUMBS&&GEN_THUMBS[g.id]?`<img src="${esc(GEN_THUMBS[g.id])}" alt="">`:`<span class="gpal" style="background:linear-gradient(135deg,${esc((g.palette||[]).join(','))})"></span>`}<span class="gnm">${esc(g.label)}</span></button>`).join('')}</div>`:''}
+      ${s.captions.length?`<label>Caption boxes (edit inline; add more from the Animations panel)</label>${s.captions.map((c,j)=>`<label style="margin-top:6px">${esc(c.kind)} #${j+1}</label>${capEditor(i,j)}`).join('')}`:`<label>Caption lines (top panel — quick start)</label>
+      <textarea data-cap="${i}" placeholder="BUILT BY&#10;PROMPT ENGINEERING"></textarea>`}
+      <label>Voice-over for this shot</label>
+      <div style="display:flex;gap:6px">
+        <input data-vo="${i}" value="${esc(s.vo)}" placeholder="spoken line..." style="flex:1">
+        <button data-voprev="${i}" title="Audition this line in the project voice" style="padding:0 12px;align-self:stretch">▶</button>
+      </div>
+      <div class="durchips">${[2,3,4,5,6].map(d=>`<button data-dur="${i}" data-v="${d}" class="${s.t==d?'on':''}">${d}s</button>`).join('')}</div>
+    </div>
+    <div class="cardright"><span class="durtag">${s.t.toFixed(1)}s</span>
+      <button data-up="${i}" style="padding:4px 8px">↑</button><button data-dn="${i}" style="padding:4px 8px">↓</button></div>
+  </div>`).join('');
+  updateTotals();
+  renderTimeline();   // v2 D2: strip mirrors the cards (single source: P.shots)
+  $$('.card').forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.i);c.classList.add('dragging')};
+    c.ondragend=()=>c.classList.remove('dragging');
+    c.ondragover=e=>e.preventDefault();
+    c.ondrop=async e=>{e.preventDefault();e.stopPropagation();
+      const tw=c.querySelector('.thumbwrap');tw&&tw.classList.remove('drophot');
+      if(e.dataTransfer.files.length){            // file dropped on a card = replace its image
+        const i=+c.dataset.i, f=e.dataTransfer.files[0];
+        if(f.type.startsWith('image/')){const fd=new FormData();fd.append('file',f);
+          const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
+          if(r.ok){P.shots[i].image=j.path;renderShots();toast('shot '+(i+1)+' image replaced')}else toast('upload failed')}
+        return}
+      const f=+e.dataTransfer.getData('text/plain'),t=+c.dataset.i;   // card-on-card = reorder
+      if(f!==t&&Number.isInteger(f)){const[m]=P.shots.splice(f,1);P.shots.splice(t,0,m);renderShots()}}});
+  $$('.thumbwrap').forEach(tw=>{tw.ondragover=e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();tw.classList.add('drophot')}};
+    tw.ondragleave=()=>tw.classList.remove('drophot')});
+}
+function updateTotals(){
+  const sum=P.shots.reduce((a,s)=>a+s.t,0);
+  $('#totals').innerHTML=`${sum.toFixed(1)}s <span>/</span> <i style="font-style:normal;color:var(--dim)">${P.target.toFixed(1)}s</i>`;
+  $('#shotcount').textContent=P.shots.length+' shots'+(sum>P.target?' — OVER TARGET':'');
+}
+// v1.41 C3 (audit #1 S2): full five-char escape; & FIRST so entities written
+// by the other replaces never double-escape. Project-authored strings reach
+// innerHTML templates everywhere — two chars are not enough.
+const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+// ---------- v2 D2: timeline strip (JSON stays the single source of truth) ----
+let TLSEL=-1;                       // selected shot index (-1 = none)
+function renderTimeline(){
+  const st=$('#tlstrip');if(!st)return;
+  const sum=P.shots.reduce((a,s)=>a+s.t,0)||1;
+  st.innerHTML=P.shots.map((s,i)=>`<div class="tlblock${i===TLSEL?' sel':''}${s.t>P.target+1e-9?' over':''}" data-tl="${i}" draggable="true" style="flex:${s.t} 1 26px">
+    <span class="tlbnum">${String(i+1).padStart(2,'0')}</span><span class="tlbdur">${s.t.toFixed(1)}s</span><span class="tlbgrip" data-tlg="${i}"></span></div>`).join('');
+  $('#tltot').textContent=sum.toFixed(1)+'s / '+P.target.toFixed(1)+'s';
+  $$('#tlstrip .tlblock').forEach(b=>{
+    b.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.dataset.tl);b.classList.add('dragging')};
+    b.ondragend=()=>b.classList.remove('dragging');
+    b.ondragover=e=>{if([...e.dataTransfer.types].includes('text/plain')){e.preventDefault();b.classList.add('droptarget')}};
+    b.ondragleave=()=>b.classList.remove('droptarget');
+    b.ondrop=e=>{e.preventDefault();b.classList.remove('droptarget');
+      const f=+e.dataTransfer.getData('text/plain'),t=+b.dataset.tl;   // block-on-block = reorder
+      if(f!==t&&Number.isInteger(f)){const[m]=P.shots.splice(f,1);P.shots.splice(t,0,m);TLSEL=t;renderShots();draftPreview()}}});
+}
+function tlPatch(i){               // cheap in-place repaint after a duration edit
+  const b=$(`#tlstrip .tlblock[data-tl="${i}"]`);if(!b)return;
+  b.style.flex=P.shots[i].t+' 1 26px';
+  b.querySelector('.tlbdur').textContent=P.shots[i].t.toFixed(1)+'s';
+  const sum=P.shots.reduce((a,s)=>a+s.t,0);
+  $('#tltot').textContent=sum.toFixed(1)+'s / '+P.target.toFixed(1)+'s';
+}
+// pointer-based edge drag (no HTML5 dnd on the grip: it fights block reorder).
+// The block is a scale of P.target, so px->seconds needs the live strip width.
+let _tlg=null;
+document.addEventListener('pointerdown',e=>{
+  const g=e.target.closest&&e.target.closest('[data-tlg]');if(!g)return;
+  e.preventDefault();
+  const i=+g.dataset.tlg,strip=$('#tlstrip'),b=g.closest('.tlblock');
+  _tlg={i,x0:e.clientX,w0:b.getBoundingClientRect().width,t0:P.shots[i].t,
+        per:(P.target*0.92)/Math.max(1,strip.clientWidth-P.shots.length*4)};
+  g.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove',e=>{
+  if(!_tlg)return;
+  const d=Math.round((_tlg.t0+(e.clientX-_tlg.x0)*_tlg.per)*2)/2;   // snap to 0.5s
+  P.shots[_tlg.i].t=Math.max(0.5,Math.min(15,d));
+  tlPatch(_tlg.i);updateTotals();
+});
+document.addEventListener('pointerup',()=>{
+  if(!_tlg)return;const i=_tlg.i;_tlg=null;
+  renderShots();draftPreview(i);   // full sync: card durtag/chips follow the strip
+});
+
+// ---------- v2 D2: per-shot draft preview (server caches by shot JSON) -------
+let _dpSeq=0;
+async function draftPreview(i){
+  if(i!=null)TLSEL=i;
+  if(TLSEL<0||TLSEL>=P.shots.length){$('#tldraft').innerHTML='';return}
+  renderTimeline();                // move the .sel highlight now, not after render
+  const seq=++_dpSeq,box=$('#tldraft');
+  box.innerHTML='<div class="pstate">draft preview — shot '+(TLSEL+1)+' rendering…</div>';
+  try{
+    const d=await api('/api/shot_preview',{proj:P,shot:TLSEL});
+    if(seq!==_dpSeq)return;        // a newer selection won the race
+    box.innerHTML=`<img src="${esc(d.url)}?t=${Date.now()}" alt="">`+
+      `<div class="tlsub">draft ${esc(d.size)}, ${d.frames} frames — loops the whole shot window; the real render runs at project resolution</div>`;
+  }catch(e){if(seq===_dpSeq)box.innerHTML='<div class="pstate">draft preview: '+esc(e.message)+'</div>'}
+}
+
+// delegated events
+document.addEventListener('input',e=>{
+  if(e.target.dataset.cap!=null){const i=+e.target.dataset.cap;const lines=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);
+    P.shots[i].captions=lines.length?[{kind:'panel_top',at:0.2,lines}]:[];}
+  if(e.target.dataset.akind!=null){                       // per-box caption editor
+    const[i,j]=e.target.dataset.akind.split(':').map(Number),f=e.target.dataset.afield;
+    if(!P.shots[i]||!P.shots[i].captions[j])return;
+    const c=P.shots[i].captions[j];
+    if(f==='lines'||f==='rows')c[f]=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);
+    else if(f==='items')c.items=e.target.value.split(',').map(x=>x.trim()).filter(Boolean);
+    else if(f==='idle')c.idle=!!e.target.checked;                  // v1.51 checkbox
+    else if(f==='colors'){                                         // v1.51 word-color cycle
+      const names=e.target.value.split(',').map(x=>x.trim()).filter(Boolean);
+      if(names.length)c.colors=names;else delete c.colors;         // empty = preset color
+    }
+    else if(f==='exit'||f==='ease'||f==='fx'||f==='place'){        // v1.51 selects: empty = absent
+      if(e.target.value)c[f]=e.target.value;else delete c[f];
+    }
+    else if(f==='n'||f==='w'||f==='y'){                            // v1.51 numeric fields
+      const v=parseFloat(e.target.value);
+      if(Number.isFinite(v))c[f]=v;else delete c[f];
+    }
+    else c[f]=e.target.value;
+    if(f==='rows'&&c.kind==='terminal')c.rows=(c.rows||[]).slice(0,3);  // bar row is engine-owned
+    // no renderAnimList() per keystroke: rebuilding the list mid-typing drops focus (audit #10)
+  }
+  if(e.target.dataset.vo!=null)P.shots[+e.target.dataset.vo].vo=e.target.value;
+  if(e.target.dataset.gen!=null){P.shots[+e.target.dataset.gen].fill=e.target.value;renderShots()}
+  if(e.target.dataset.motion!=null)P.shots[+e.target.dataset.motion].motion=e.target.value;
+  if(e.target.id==='pname')P.name=e.target.value;
+});
+document.addEventListener('click',async e=>{
+  // v1.36 obs #2: look picker — closest() so clicks on the inner img/span.gnm hit too
+  const gp=e.target.closest&&e.target.closest('[data-genpick]');
+  if(gp){
+    const card=gp.closest('.card');if(!card)return;
+    P.shots[+card.dataset.i].fill='gen:'+gp.dataset.genpick;renderShots();return}
+  const b=e.target;
+  const tlb=b.closest&&b.closest('.tlblock');     // v2 D2: click a strip block = select + draft
+  if(tlb){draftPreview(+tlb.dataset.tl);return}
+  if(b.dataset.rm!=null){P.shots.splice(+b.dataset.rm,1);renderShots();toast('shot removed')}
+  if(b.dataset.src!=null){                       // v1.4 C4 background-source toggle
+    const i=+b.dataset.i,s=P.shots[i];
+    if(b.dataset.src==='gen'){if(!s.fill||!String(s.fill).startsWith('gen:')){s.fill='gen:'+((META.generators||[])[0]?.id||'midnight_drift');s.motion=s.motion||'normal'}renderShots();ensureGenThumbs()}
+    else{delete s.fill;delete s.motion;if(!s.image)toast('no image on this shot — drag one onto its thumbnail');renderShots()}
+    if(b.dataset.src==='img'){                    // v1.4 templates: also open the
+      const pick=document.createElement('input');  // file picker right away, so a
+      pick.type='file';pick.accept='image/*';      // solid-stage template shot gets
+      pick.onchange=async()=>{if(!pick.files.length)return;  // its photo in one click
+        const fd=new FormData();fd.append('file',pick.files[0]);
+        const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
+        if(r.ok){P.shots[+b.dataset.i].image=j.path;renderShots();toast('shot '+(+b.dataset.i+1)+' background set')}else toast('upload failed')};
+      pick.click()}}
+  if(b.id==='btn-addgen'){addGenShot();toast('generator shot added — pick its preset in the card')}
+  if(b.dataset.dur!=null){                        // patch in place: a full renderShots()
+    const i=+b.dataset.dur,d=+b.dataset.v;        // rebuild killed focus mid-typing (audit #10)
+    P.shots[i].t=d;
+    const card=b.closest('.card');
+    if(card){card.querySelectorAll('[data-dur]').forEach(x=>x.classList.toggle('on',+x.dataset.v===d));
+      const tag=card.querySelector('.durtag');if(tag)tag.textContent=d.toFixed(1)+'s'}
+    tlPatch(i);updateTotals()}
+  if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0){const[m]=P.shots.splice(i,1);P.shots.splice(i-1,0,m);renderShots()}}
+  if(b.dataset.dn!=null){const i=+b.dataset.dn;if(i<P.shots.length-1){const[m]=P.shots.splice(i,1);P.shots.splice(i+1,0,m);renderShots()}}
+  if(b.dataset.voprev!=null)await voPreviewShot(+b.dataset.voprev,b);
+  if(b.id==='btn-clear-outputs'){try{await api('/api/outputs_clear',{});refreshOutputs();toast('history cleared (files kept on disk)')}catch(e){toast('clear: '+e.message)}}
+});
+
+// ---------- voice-over audition ----------
+let _voAudio=null;
+async function voPreviewShot(i,btn){
+  const line=(P.shots[i].vo||'').trim();
+  if(!line)return toast('type a voice-over line first');
+  if(P.voice==='none')return toast('pick a voice in the Project panel first');
+  if(btn){btn.disabled=true;btn.textContent='…'}
+  try{
+    const j=await api('/api/vo_preview',{text:line,voice:P.voice,speed:P.voice_speed??1.0});
+    if(_voAudio){_voAudio.pause()}
+    _voAudio=new Audio(j.url+'?t='+Date.now());
+    _voAudio.onended=()=>toast('VO line: '+j.duration.toFixed(1)+'s');
+    await _voAudio.play();
+  }catch(e){toast('voice preview: '+e.message)}
+  finally{if(btn){btn.disabled=false;btn.textContent='▶'}}
+}
+
+// ---------- drop zone ----------
+$('#drop').onclick=()=>$('#filepick').click();
+$('#filepick').onchange=async e=>{await uploadFiles([...e.target.files]);e.target.value=''};
+['dragover','dragenter'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.add('hot')}));
+['dragleave','drop'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.remove('hot')}));
+$('#drop').addEventListener('drop',async e=>await uploadFiles([...e.dataTransfer.files]));
+async function uploadFiles(files){
+  const imgs=files.filter(f=>f.type.startsWith('image/'));
+  for(const f of imgs){const fd=new FormData();fd.append('file',f);
+    const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
+    if(r.ok)addShot(j.path);else toast('upload failed: '+f.name)}
+  if(imgs.length)toast(imgs.length+' image'+(imgs.length>1?'s':'')+' added');
+}
+
+// ---------- project config ----------
+var PORTRAIT_SIZES={'1080x1920':1,'720x1280':1,'1440x2560':1};  // v1.4 C1 tiers
+$('#format').onchange=e=>{P.size=e.target.value;const[w,h]=P.size.split('x').map(Number);P.width=w;P.height=h;
+  $('#formathint').textContent=P.height>P.width?'9:16 is the native LEEBKIT look; square and landscape auto-adapt the layout.':
+    'Layout, panels and fonts auto-scale for this canvas — check the storyboard strip after switching.'};
+$('#voice').onchange=e=>{P.voice=e.target.value;
+  if(P.voice!=='none'&&!META.piper_ready)toast('Tip: pip install piper-tts — voice models found in vo/models/')}
+$('#vospeed').onchange=e=>{P.voice_speed=+e.target.value};
+// C4e (Yasser live test obs #1): scan_music ids are "file:<name>.mp3" — the old
+// regex matched only a BARE filename, so file beds fell into the procedural
+// branch: preview rendered silence and the bed was silently swapped.
+$('#music').onchange=e=>{const v=e.target.value;P.music=/^file:|\.mp3$|\.wav$|\.m4a$|\.ogg$/.test(v)?{mode:'file',bed:v}:(v==='none'?{mode:'none',bed:'none'}:{mode:'procedural',bed:v});bpmHint()};
+// v1.51 (audit #2): project `bpm` override had no UI — beat visuals silently
+// fell back to the ledger/BED_BPM tables with no way to pin a tempo. Engine
+// validates 30-240; we only clear/round, the gate stays server-side.
+$('#bpm').oninput=e=>{const v=parseFloat(e.target.value);if(Number.isFinite(v))P.bpm=v;else delete P.bpm;bpmHint()};
+$('#bpmauto').onclick=()=>{delete P.bpm;$('#bpm').value='';bpmHint();toast('tempo: automatic from the music bed')};
+function bpmHint(){
+  const el=$('#bpmhint');if(!el)return;
+  if(P.bpm)el.textContent=`Beat visuals locked to ${P.bpm} BPM (your override).`;
+  else{
+    const bed=(P.music&&P.music.bed)||'';
+    const proc={'pulse':120,'low_drive':92,'sparkle':130,'synthwave':100}[bed];
+    el.textContent=proc?`Beat visuals lock to the bed's tempo (${proc} BPM).`
+      :bed&&bed!=='none'?'Beat visuals use this track\'s measured tempo (empty override = auto).'
+      :'No music bed — beat visuals fall back to their internal clock.';
+  }
+}
+
+// C4e obs #2 (Yasser): optional upload-music row below the picker. Lands in
+// music/ via /api/music_upload, then refreshes META.music and auto-selects it.
+$('#musicfile').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const fd=new FormData();fd.append('file',f);
+  try{
+    const r=await fetch('/api/music_upload',{method:'POST',body:fd});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw Error(typeof j.detail==='string'?j.detail:'upload failed');
+    META.music=await (await fetch('/api/meta')).json().then(x=>x.music);
+    $('#music').innerHTML=META.music.map(m=>`<option value="${m.id}">${m.label||m.id}</option>`).join('');
+    $('#music').value=j.id;
+    P.music={mode:'file',bed:j.id};
+    bpmHint();
+    toast('music added: '+(j.id.replace(/^file:/,'')));
+  }catch(err){toast('music upload: '+err.message)}
+  finally{e.target.value=''}
+};
+
+// ---------- duration slider (5-45s): rescale shot durations proportionally ----------
+function setTarget(v,quiet){
+  P.target=+v;$('#targetval').textContent=v+'s';$('#target').textContent=(+v).toFixed(1)+'s';
+  if(P.shots.length){
+    const sum=P.shots.reduce((a,s)=>a+s.t,0);
+    let f=v/sum,k=0;
+    while(sum*f+k>v-1e-9&&k<50){f-=1e-6;k++}                 // guarantee no over-target drift from rounding
+    P.shots.forEach(s=>{s.t=Math.round(Math.max(0.5,Math.min(15,s.t*f))*10)/10});
+    let rs=P.shots.reduce((a,s)=>a+s.t,0);                   // top up the longest shot so sum==target exactly
+    if(Math.abs(rs-v)>1e-9){const b=P.shots.reduce((x,y)=>x.t>y.t?x:y);b.t=Math.round(Math.min(15,b.t+(v-rs))*10)/10}
+  }
+  if(!quiet)renderShots();else updateTotals();
+}
+function updateTotals(){
+  const sum=P.shots.reduce((a,s)=>a+s.t,0);
+  // keep the <i id="target"> node alive: setTarget() (duration slider) writes to
+  // '#target' AFTER updateTotals runs, and a plain <span> here destroyed it —
+  // slider rescale silently threw and died (v1.3 load-project test found this)
+  $('#totals').innerHTML=`${sum.toFixed(1)}s <span>/</span> <i id="target" style="font-style:normal;color:var(--dim)">${P.target.toFixed(1)}s</i>`;
+  $('#shotcount').textContent=P.shots.length+' shots'+(sum>P.target+1e-9?' — OVER TARGET':'');
+  const tt=$('#tltot');if(tt)tt.textContent=sum.toFixed(1)+'s / '+P.target.toFixed(1)+'s';  // v2 D2 strip header
+}
+$('#targetslider').oninput=e=>setTarget(e.target.value);
+
+// ---------- fps selector + hint ----------
+$('#fps').onchange=e=>{P.fps=+e.target.value;fpsHint()};
+function fpsHint(){
+  const h=$('#fpshint');
+  if(P.fps===24)h.innerHTML='<span style="color:#ffbe3c">24 fps: cinematic feel, ~20% faster render — fast pans may look slightly less smooth. Good for longer videos.</span>';
+  else h.innerHTML=P.target>35?'<span style="color:#ffbe3c">Tip: for videos over ~35s, 24 fps renders noticeably faster.</span>':'30 fps: smoothest motion — recommended for short promos.';
+}
+
+// ---------- voice audition (right panel) ----------
+let _voAuditioning=false;
+$('#voiceprev').onclick=async e=>{
+  if(P.voice==='none')return toast('pick a real voice first');
+  if(_voAuditioning)return toast('voice engine still warming up…');
+  const b=e.currentTarget;b.disabled=true;b.textContent='…';_voAuditioning=true;
+  toast('starting the offline voice engine — first try takes ~10s');
+  try{const j=await api('/api/vo_preview',{text:'This is how I sound in your promo.',voice:P.voice,speed:P.voice_speed??1.0});
+    new Audio(j.url+'?t='+Date.now()).play();}
+  catch(err){toast('voice preview: '+err.message)}
+  finally{_voAuditioning=false;b.disabled=false;b.textContent='▶'}
+};
+
+// ---------- music audition (right panel) ----------
+// live-test bug #1 (v1.4): a bed preview played forever — no stop control and
+// starting another left the first running underneath. One shared element now:
+// click toggles play/stop, switching bed or starting any other audition stops
+// the previous one, and finishing naturally resets the button.
+let _musicAud=null;
+function _musBtn(g){const b=$('#musicprev');b.textContent=g}
+$('#musicprev').onclick=async e=>{
+  const b=e.currentTarget;
+  if(_musicAud&&!_musicAud.paused){_musicAud.pause();_musBtn('▶');return}   // click again = stop
+  const bed=(P.music&&P.music.bed)||'synthwave';
+  if(P.music&&P.music.mode==='none')return toast('music is off — pick a bed first');
+  if(_musicAud)_musicAud.pause();                    // never two beds at once
+  b.disabled=true;b.textContent='…';
+  try{
+    let url;
+    // C4e obs #1: file beds stream straight from the /music mount (the preview
+    // API only knows procedural ids). Strip the "file:" id prefix for the URL.
+    if(P.music&&P.music.mode==='file'){url='/music/'+String(bed).replace(/^file:/,'')+'?t='+Date.now()}
+    else{const j=await api('/api/music_preview',{bed});url=j.url+'?t='+Date.now()}
+    _musicAud=new Audio(url);
+    _musicAud.onended=()=>{_musBtn('▶')};
+    await _musicAud.play();_musBtn('■');             // playing — click again to stop
+  }catch(err){toast('music preview: '+err.message);_musBtn('▶')}
+  finally{b.disabled=false}
+};
+
+// ---------- animations & text boxes (right panel) ----------
+let _animShot=0;   // survives re-renders — the old bug: rebuilding <select> reset it to shot 1
+function renderAnimShotOptions(){
+  const opts=P.shots.map((s,i)=>`<option value="${i}">shot ${i+1} (${s.t.toFixed(1)}s)</option>`).join('')||'<option value="">no shots yet</option>';
+  const sel=$('#animshot');sel.innerHTML=opts;
+  if(P.shots.length){_animShot=Math.min(_animShot,P.shots.length-1);sel.value=_animShot}
+}
+function renderAnimList(){
+  renderAnimShotOptions();
+  const i=_animShot;const s=P.shots[i];
+  if(!s){$('#animlist').innerHTML='<span class="noflags">add images first</span>';return}
+  $('#animlist').innerHTML=s.captions.length?s.captions.map((c,j)=>{
+    const t=c.text||c.sub&&(c.text+' / '+c.sub)||'';const v=t||(c.lines||c.rows||[]).join(' · ')||(c.items||[]).join(', ');
+    return `<div class="abox"><b>${esc(c.kind)}</b><span title="${esc(v)}">${esc(v.slice(0,42))}</span>
+      <i data-aprev="${i}:${j}" title="live preview of this animation" style="cursor:pointer">▶</i><i data-del="${i}:${j}" title="remove this box">×</i></div>`}).join('')
+    :'<span class="noflags">no text boxes on this shot — pick a kind above</span>';
+}
+$('#animshot').onchange=e=>{_animShot=+e.target.value;renderAnimList();renderMotion()};
+
+// ---------- animations pane (left column, v1.35) ----------
+let _motionShot=0;          // shot selector shared by card clicks + old handlers
+let GAL=null;               // gallery manifest for the current preset
+let _galCat='favorites';    // category rail selection
+let _galTimer=null;
+
+function renderMotion(){
+  const sel=$('#animapplyshot');
+  sel.innerHTML=P.shots.map((s,i)=>`<option value="${i}">shot ${i+1} (${s.t.toFixed(1)}s)</option>`).join('')||'<option value="">no shots yet</option>';
+  if(P.shots.length){_motionShot=Math.min(_motionShot,P.shots.length-1);sel.value=_motionShot;}
+  paintApplied();
+}
+$('#animapplyshot').onchange=e=>{_motionShot=+e.target.value;paintApplied()};
+
+async function loadGallery(){
+  const preset=P.preset;
+  try{GAL=await api('/api/anim_gallery/'+preset)}catch(e){GAL=null;return}
+  if(GAL && GAL.preset===preset)paintGallery();
+}
+
+function paintGallery(){
+  if(!GAL)return;
+  $('#acatrail').innerHTML=GAL.categories.map(c=>`<button data-cat="${c.id}" class="${c.id===_galCat?'on':''}">${c.label}</button>`).join('');
+  const cat=(GAL.categories.find(c=>c.id===_galCat)||GAL.categories[0]);
+  // manifest items are full objects ({id,label,kind,url,ready}), not id
+  // strings — the old code re-found them by id and never matched (string vs
+  // object), so #animgrid rendered EMPTY for every category (live-test bug:
+  // "animations pane shows only text boxes").
+  $('#animgrid').innerHTML=cat.items.map(it=>{
+    if(!it.ready)return `<div class="acard" style="cursor:default"><div style="aspect-ratio:9/16;display:flex;align-items:center;justify-content:center;color:var(--dim);font-family:var(--mono);font-size:11px">rendering…</div><div class="alabel">${esc(it.label)}</div></div>`;
+    return `<div class="acard" data-anim="${it.id}" data-kind="${it.kind}"><img src="${esc(it.url)}" alt="${esc(it.label)}" loading="lazy"><div class="alabel">${esc(it.label)}</div></div>`;
+  }).join('');
+  paintApplied();
+  // while any tile is still rendering, re-poll until the whole set lands
+  const pending=GAL.categories.some(c=>c.items.some(x=>!x.ready));
+  clearTimeout(_galTimer);
+  if(pending)_galTimer=setTimeout(loadGallery,2500);
+}
+
+function paintApplied(){
+  if(!P.shots.length||!GAL)return;
+  const s=P.shots[_motionShot];if(!s)return;
+  $$('#animgrid .acard').forEach(el=>{
+    const id=el.dataset.anim;if(!id)return;
+    const on=(el.dataset.kind==='camera')?(s.cam===id):(s.transition===id);
+    el.classList.toggle('applied',on);});
+}
+
+function applyAnim(id,kind){
+  const s=P.shots[_motionShot];if(!s)return toast('add images first');
+  if(kind==='camera'){s.cam=id;toast('shot '+(_motionShot+1)+' camera: '+id)}
+  else{s.transition=id;toast('shot '+(_motionShot+1)+' transition in: '+id)}
+  renderShots();   // re-renders shot cards; paintApplied runs via renderMotion
+}
+
+$('#acatrail').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;
+  _galCat=b.dataset.cat;paintGallery()});
+$('#animgrid').addEventListener('click',e=>{const c=e.target.closest('[data-anim]');if(!c)return;
+  applyAnim(c.dataset.anim,c.dataset.kind)});
+
+// tiles depend on the preset's colors/fonts: reload the gallery on switch
+$('#preset').onchange=e=>{P.preset=e.target.value;loadGallery()};
+
+// ---------- templates gallery (v1.4 C4b) ----------
+let TPLS=[];
+async function loadTemplates(){
+  try{const j=await api('/api/templates');TPLS=j.templates||[]}catch(e){TPLS=[]}
+  const gp={};(META.generators||[]).forEach(g=>gp[g.id]=g.palette||[]);   // /api/meta ships palette per generator (obs #2)
+  paintTemplates(gp);
+}
+function paintTemplates(gp){
+  const g=$('#tplgrid');
+  if(!TPLS.length){g.innerHTML='<span class="noflags">no templates shipped</span>';return}
+  g.innerHTML=TPLS.map(t=>{
+    const gens=[...new Set((t.gens||[]).map(x=>String(x).replace(/^gen:/,'')))];
+    const pal=[];gens.forEach(x=>(gp[x]||[]).slice(0,2).forEach(c=>pal.push(c)));   // designed hex from /api/meta, no render needed
+    return `<div class="tcard" data-tpl="${esc(t.file)}">`+
+      (pal.length?`<span class="tpal" style="background:linear-gradient(160deg,${pal.join(',')})"></span>`:'')+
+      `<div class="tmeta">${esc(t.label||t.name)}</div>`+
+      `<div class="tsub">${t.shots} shots · ${(+t.target).toFixed(0)}s · ${gens.map(g=>g.replace(/_/g,' ')).join(', ')}</div></div>`;
+  }).join('');
+}
+$('#tplgrid').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-tpl]');if(!c)return;
+  try{
+    const proj=await api('/api/template/'+encodeURIComponent(c.dataset.tpl));
+    // same in-place mutation as project-load: handlers close over P by reference.
+    Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,proj);
+    if(!Array.isArray(P.shots))P.shots=[];
+    // v1.4 templates: solid-stage skeleton shots come with NO background —
+    // pre-mark them as image-source so each card immediately shows the
+    // Image/Generator toggle and its thumbnail answers a drag-drop or click
+    // (the user's own photo lands per scene, exactly like a normal project).
+    P.shots.forEach(s=>{if(!s.image&&!(s.fill&&String(s.fill).startsWith('gen:')))s.fill='image'});
+    hydrateControls();
+    toast('template loaded — rewrite the copy, then Save');
+  }catch(err){toast('template: '+err.message)}
+});
+$('#animkind').onchange=e=>{
+  const i=_animShot;const s=P.shots[i];if(!s)return toast('add images first');
+  s.captions.push(JSON.parse(JSON.stringify(CAP_DEFAULTS[e.target.value])));
+  renderShots();renderAnimList();toast(e.target.value+' box added to shot '+(i+1));
+};
+document.addEventListener('click',async e=>{
+  if(e.target.dataset&&e.target.dataset.del!=null){const[i,j]=e.target.dataset.del.split(':').map(Number);
+    P.shots[i].captions.splice(j,1);renderShots();renderAnimList()}
+  if(e.target.dataset&&e.target.dataset.aprev!=null){const[i,j]=e.target.dataset.aprev.split(':').map(Number);
+    await animPreview(i,j,e.target)}
+});
+
+// live animation preview: one-frame render of shot i with ONLY caption j visible,
+// at its mid-animation moment (at + 0.16s) — exactly how the box looks coming in
+let _animAudio=null;
+async function animPreview(i,j,btn){
+  if(btn){btn.disabled=true;btn.textContent='…'}
+  try{
+    const shot=JSON.parse(JSON.stringify(P.shots[i]));
+    shot.captions=[shot.captions[j]];
+    const proj={...P,_t:P.target,shots:[shot],target:shot.t,fps:Math.max(10,Math.min(30,P.fps))};
+    const at=+(shot.captions[0].at??0.2);
+    proj._peek=Math.min(shot.t-0.05,at+0.16);       // freeze mid-animation
+    const r=await fetch('/api/anim_preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(proj)});
+    const d=await r.json();if(!r.ok)throw Error(d.detail||r.status);
+    $('#stripwrap').innerHTML=`<div class="pstate" style="margin:0 0 4px">preview — ${shot.captions[0].kind} on shot ${i+1} at ${proj._peek.toFixed(2)}s (mid-animation)</div><img src="${esc(d.img)}?t=${Date.now()}">`;
+    toast('animation preview shown below');
+  }catch(err){toast('preview: '+err.message)}
+  finally{if(btn){btn.disabled=false;btn.textContent='▶'}}
+}
+
+// ---------- sync VO lines into project ----------
+function syncVoLines(){
+  P.vo_lines=[];
+  let acc=0;const starts=[];P.shots.forEach(s=>{starts.push(acc);acc+=s.t});
+  P.shots.forEach((s,i)=>{if(s.vo&&s.vo.trim())P.vo_lines.push({shot:i,offset:0.35,text:s.vo.trim()})});
+}
+
+// ---------- save / preview / render ----------
+$('#btn-save').onclick=async()=>{syncVoLines();try{const j=await api('/api/project',P);toast('saved → projects/'+j.file);refreshProjects()}catch(e){toast('save: '+e.message)}};
+
+// ---------- load project (v1.3 live test: save existed, load did not) ----------
+// C4e (Yasser live test): the inline style used --card/--fg which do NOT
+// exist in this theme -> the OPENED dropdown kept Windows' default white
+// popup with white option text. Native <select> popups only take colors from
+// explicit `color`/`background` on the element itself; #0c0c14 matches the
+// .row select inputs everywhere else.
+async function refreshProjects(){
+  try{const j=await api('/api/projects');
+    const sel=$('#btn-load'),cur=sel.value;
+    // live-test bug #3: server returns newest-edited first (mtime). Cap the
+    // visible list at the 5 most recent + always keep "Load from folder…" so
+    // a project saved elsewhere is still reachable.
+    const recents=(j.projects||[]).slice(0,5);
+    sel.innerHTML='<option value="">Load project…</option>'
+      +recents.map(p=>`<option value="${esc(p.file)}">${esc(p.name||p.file)}</option>`).join('')
+      +'<option value="__folder__">Load from folder…</option>';
+    sel.value=cur;
+  }catch(e){}
+}
+function loadProjectObj(proj,f){
+  // mutate P in place: every handler closes over the global P by reference
+  Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,proj);
+  if(!Array.isArray(P.shots))P.shots=[];
+  hydrateControls();
+  toast('loaded '+f);
+}
+$('#btn-load').onchange=async e=>{
+  const f=e.target.value;if(!f)return;
+  if(f==='__folder__'){e.target.value='';$('#projfile').click();return;}
+  try{
+    const proj=await api('/api/project/'+encodeURIComponent(f));
+    loadProjectObj(proj,f);
+  }catch(err){toast('load: '+err.message)}
+  e.target.value='';
+};
+// "Load from folder…": read any .json project file straight off disk (client-
+// side; the server never sees a path). Mirrors the dropdown-load semantics.
+$('#projfile').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{loadProjectObj(JSON.parse(await f.text()),f.name)}
+  catch(err){toast('load: '+err.message)}
+  e.target.value='';
+};
+function hydrateControls(){
+  const opt=(sel,v)=>{if([...sel.options].some(o=>o.value===String(v)))sel.value=String(v)};
+  opt($('#preset'),P.preset);
+  $('#format').value=P.size in {'1080x1920':1,'720x1280':1,'1440x2560':1,'1080x1080':1,'1920x1080':1}?P.size:'1080x1920';
+  if(!('width'in P)){const[w,h]=String(P.size).split('x').map(Number);P.width=w;P.height=h;}
+  opt($('#fps'),P.fps||30);fpsHint();
+  opt($('#voice'),P.voice);
+  $('#vospeed').value=String(P.voice_speed??1.0);if(![...$('#vospeed').options].some(o=>o.value===$('#vospeed').value))$('#vospeed').value='1.0';P.voice_speed=+$('#vospeed').value;
+  opt($('#music'),(P.music&&P.music.bed)||'none');
+  $('#bpm').value=P.bpm??'';bpmHint();
+  $('#targetslider').value=P.target;$('#targetval').textContent=P.target+'s';$('#target').textContent=(+P.target).toFixed(1)+'s';
+  renderShots();renderAnimList();updateTotals();loadGallery();
+}
+// C4e (Yasser live test): after loading a project there was no way back to a
+// blank one short of restarting the server. Same in-place mutation as load;
+// defaults mirror the initial P literal, minus vo_lines (stale shot indices).
+$('#btn-new').onclick=()=>{
+  if(P.shots.length&&!confirm('Start a new project? Unsaved changes in the current one will be lost.'))return;
+  Object.keys(P).forEach(k=>delete P[k]);
+  Object.assign(P,{schema:1,name:'my_promo',size:'1080x1920',width:1080,height:1920,fps:30,target:30,preset:'leebdark',music:{bed:'synthwave'},voice:'none',voice_speed:1.0,shots:[]});
+  hydrateControls();
+  toast('new blank project');
+};
+let _pvBusy=false;
+$('#btn-preview').onclick=async()=>{
+  if(_pvBusy){toast('storyboard check already running…');return}
+  _pvBusy=true;const btn=$('#btn-preview'),old=btn.textContent;btn.disabled=true;btn.innerHTML='Checking…';
+  syncVoLines();$('#flags').innerHTML='<span class="noflags">checking layout, timing, slots & VO…</span>';
+  try{const j=await api('/api/preview',P);
+    $('#flags').innerHTML=j.flags.length?j.flags.map(f=>`<div class="flag ${esc(f.severity)}">${esc(f.message)}</div>`).join(''):'<span class="noflags">✓ no flags — all clear</span>';
+    $('#stripwrap').innerHTML=`<img src="${esc(j.strip)}?t=${Date.now()}">`;
+    j.flags.forEach(f=>{const c=$(`.card[data-i="${f.shot}"]`);if(c)c.classList.add('flagged')});
+  }catch(e){$('#flags').innerHTML=`<div class="flag">storyboard: ${esc(e.message)} — save the project, then try again</div>`}
+  finally{_pvBusy=false;btn.disabled=false;btn.innerHTML='Storyboard<span style="color:var(--acc)"> ⚑</span>'}
+};
+$('#btn-render').onclick=async()=>{
+  syncVoLines();
+  const body={...P};const sf=$('#share-fmt').value;if(sf)body.share_fmt=sf;
+  try{const j=await api('/api/render',body);toast('render queued ('+j.job.id+')');$('#prog').style.display='block'}catch(e){toast(e.message)}
+};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('#btn-render').click()});
+
+// ---------- websocket progress (with HTTP polling fallback) ----------
+let ws=null,_wsDead=false;
+function connectWS(){
+  if(_wsDead)return pollJobs();          // no websockets lib on the server — use polling
+  try{ws=new WebSocket(`ws://${location.host}/ws/progress`)}catch(e){_wsDead=true;return pollJobs()}
+  ws.onmessage=e=>{const l=JSON.parse(e.data).jobs;applyJob(curJobOf(l),l)};
+  ws.onclose=()=>{_wsDead=true;pollJobs()};   // server without 'websockets' lib: fall back, don't retry forever
+}
+let _pollTimer=null;
+async function pollJobs(){
+  clearTimeout(_pollTimer);
+  try{const j=await api('/api/jobs');applyJob(curJobOf(j.jobs),j.jobs)}catch(e){}
+  _pollTimer=setTimeout(pollJobs,800);
+}
+function curJobOf(list){
+  if(!list||!list.length)return null;
+  // show the RUNNING job (not the most recently submitted one): a queued job
+  // behind it would freeze the bar at 0% and hide real progress
+  return list.find(x=>['frames','encode','audio','mux'].includes(x.state))||list[list.length-1];
+}
+let _curJob=null;
+function applyJob(j,list){
+  if(!j)return;
+  $('#prog').style.display='block';
+  $('#barfill').style.width=j.pct+'%';
+  const label={queued:'queued — waiting',frames:'rendering frames',encode:'encoding video',audio:'building audio',mux:'muxing A/V',done:'done',error:'FAILED',canceled:'canceled'}[j.state]||j.state;
+  const active=(list||[]).filter(x=>['queued','frames','encode','audio','mux'].includes(x.state));
+  const waiting=active.filter(x=>x.state==='queued').length;
+  $('#pstate').textContent=`${label} — ${j.frames_done}/${j.frames_total} frames (${j.pct}%)`+(j.error?' — '+j.error:'')+(waiting?` — ${waiting} more in queue`:'');
+  _curJob=active.some(x=>x.id===j.id)?j.id:null;
+  const cb=$('#btn-cancel-job');
+  cb.style.display=_curJob?'inline-block':'none';cb.disabled=false;
+  // v2 D2 W2: a canceled render keeps its frames — offer resume (re-posts with
+  // resume:true; unchanged shots copy instead of re-draw). Only when the job
+  // itself carried nothing new AND it matches the editor's current project.
+  const rb=$('#btn-resume-job');
+  _resumeOk=!!(j.state==='canceled'&&j.resumable&&j.name===P.name);
+  rb.style.display=_resumeOk?'inline-block':'none';rb.disabled=false;
+  if(j.state==='done'||j.state==='error'||j.state==='canceled'){refreshOutputs();if(j.state==='done')toast('✓ render complete: '+j.out,'done:'+j.id);else toast('render '+j.state,'err:'+j.id)}
+}
+let _resumeOk=false;
+$('#btn-resume-job').onclick=async e=>{
+  if(!_resumeOk)return;
+  e.target.disabled=true;
+  syncVoLines();
+  const body={...P,resume:true};const sf=$('#share-fmt').value;if(sf)body.share_fmt=sf;
+  try{const j=await api('/api/render',body);toast('resume queued — already-rendered shots are skipped');$('#prog').style.display='block'}
+  catch(err){toast('resume: '+err.message);e.target.disabled=false}
+};
+$('#btn-cancel-job').onclick=async e=>{
+  if(!_curJob)return;
+  e.target.disabled=true;
+  try{await api('/api/job/'+_curJob+'/cancel',{});toast('cancel requested — stops at the current frame')}
+  catch(err){toast('cancel: '+err.message);e.target.disabled=false}
+};
+
+async function refreshOutputs(){const j=await api('/api/outputs');
+  $('#outputs').innerHTML=j.outputs.length?j.outputs.map(o=>`<div class="outrow"><a href="${esc(o.url)}" target="_blank">${esc(o.file)}</a><span style="color:var(--dim)">${(o.size/1048576).toFixed(1)} MB${(o.share||[]).map(s=>` · <a href="${esc(s.url)}" target="_blank" title="share teaser (caps enforced server-side)">${esc(s.file.split('.').pop())}</a>`).join('')}</span></div>`).join(''):'<span class="noflags">none yet</span>'}
+
+boot().then(()=>{setTarget(P.target,true);fpsHint()});renderShots();connectWS();
+// hydrate Project rail from P (saved projects may carry a non-default format)
+$('#format').value=P.size in {'1080x1920':1,'720x1280':1,'1440x2560':1,'1080x1080':1,'1920x1080':1}?P.size:'1080x1920';
+if(!('width'in P)){const[w,h]=String(P.size).split('x').map(Number);P.width=w;P.height=h;}
+</script>
+</body>
+</html>

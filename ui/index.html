@@ -28,7 +28,10 @@ button.primary{background:var(--acc);color:#0a0f0f;border-color:var(--acc)}
 button.primary:hover{background:#1dd4c0;color:#0a0f0f}
 button:disabled{opacity:.35;cursor:not-allowed}
 kbd{font-family:var(--mono);font-size:10px;background:rgba(0,0,0,.4);padding:2px 6px;border-radius:3px;margin-left:8px}
-main{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:20px;padding:20px 24px;width:100%;margin:0}
+main{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:20px;padding:20px 24px;width:100%;margin:0;height:calc(100vh - 60px);overflow:hidden}
+/* v1.52 obs: fixed side panels, scrollable middle column */
+.rail{display:flex;flex-direction:column;gap:16px;height:100%;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#344a60 #0d141e}
+main>section:not(.rail){height:100%;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#344a60 #0d141e;padding-right:4px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
 .panel h3{font-family:'Archivo Black';font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
 /* drop zone */
@@ -127,7 +130,7 @@ transition:border-color .15s;display:flex;flex-direction:column;gap:7px}
 .tmeta{font-family:var(--mono);font-size:11px;color:var(--txt);line-height:1.35;text-align:center}
 .tsub{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-align:center;margin-top:-3px}
 @media(max-width:1400px){main{grid-template-columns:260px minmax(300px,1fr) 280px}}
-@media(max-width:1100px){main{grid-template-columns:1fr}.rail{flex-direction:row;overflow-x:auto;gap:12px}.rail .panel{min-width:280px}}
+@media(max-width:1100px){main{grid-template-columns:1fr;height:auto;overflow:visible}.rail{flex-direction:row;overflow-x:auto;gap:12px;height:auto}.rail .panel{min-width:280px}main>section:not(.rail){height:auto;overflow:visible}}
 
 /* LEEBKIT Studio refresh — Home + Studio shell. Engine/API untouched. */
 :root{--bg:#0a0f0f;--panel:#141a1a;--panel2:#1c2626;--line:#2a3838;--txt:#f0f5f5;--dim:#94a8a8;--acc:#14b8a6;--acc2:#06b6d4;--ok:#10b981;--warm:#fbbf24;--mono:'JetBrains Mono',monospace}
@@ -137,7 +140,7 @@ header{padding:12px 22px;background:rgba(10,15,15,.94);backdrop-filter:blur(16px
 button{font-family:'Inter',sans-serif;font-weight:650;border-radius:7px;padding:9px 14px}
 button.primary{background:var(--acc);border-color:var(--acc);color:#0a0f0f}
 button:hover{transform:translateY(-1px)}
-main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 20px;max-width:1800px;margin:0 auto;align-items:start}
+main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 20px;max-width:1800px;margin:0 auto;align-items:start;height:calc(100vh - 60px);overflow:hidden}
 .panel{background:linear-gradient(160deg,rgba(20,26,26,.98),rgba(14,20,20,.98));border:1px solid var(--line);border-radius:11px;padding:15px;box-shadow:0 12px 30px rgba(0,0,0,.13)}
 .panel h3{font-family:'Inter',sans-serif;font-size:11px;font-weight:750;letter-spacing:.13em;color:#94a8a8}
 .card,.acard,.tcard{border-radius:9px}.card{background:#141a1a;border-color:#2a3838;padding:11px}
@@ -386,7 +389,7 @@ main{grid-template-columns:270px minmax(360px,1fr) 310px;gap:14px;padding:18px 2
     <div id="drop">Drop images here (1–10) &mdash; they become shots in order<br>
       <span style="font-size:11px;color:var(--dim)">to replace a shot: drag a new image onto its card thumbnail</span></div>
     <input type="file" id="filepick" multiple accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden>
-    <button id="btn-addgen" style="width:100%;margin-top:8px;font-family:var(--mono);padding:8px 12px;font-size:13px">+ Generator shot (no image needed)</button>
+    <button id="btn-addgen" style="width:100%;margin-top:8px;font-family:var(--mono);padding:8px 12px;font-size:13px">+ Animated Library shot (no image needed)</button>
     <div id="shots"></div>
   </div>
 </section>
@@ -684,13 +687,16 @@ function renderShots(){
       ? (GEN_THUMBS&&GEN_THUMBS[String(s.fill).slice(4)])
         ? `<img src="${esc(GEN_THUMBS[String(s.fill).slice(4)])}" alt="" title="${esc((META.generators||[]).find(g=>('gen:'+g.id)===s.fill)?.label||s.fill)}" style="width:100%;height:100%;object-fit:cover">`
         : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px" title="${esc((META.generators||[]).find(g=>('gen:'+g.id)===s.fill)?.label||s.fill)}">◍</div>`
-      : `<img src="/media/${esc(String(s.image).replace(/^media\//,''))}">`}
+      : s.fill&&String(s.fill).startsWith('photo:')
+        ? `<img src="/media/photos/${esc(String(s.fill).slice(6))}.jpg" alt="" title="${esc((META.photos||[]).find(p=>('photo:'+p.id)===s.fill)?.label||s.fill)}" style="width:100%;height:100%;object-fit:cover">`
+        : `<img src="/media/${esc(String(s.image).replace(/^media\//,''))}">`}
       <div class="rm" data-rm="${i}" title="Remove this shot">×</div></div>
     <div class="fields">
       <label>Background source</label>
       <div style="display:flex;gap:6px;margin-bottom:6px">
-        <button data-src="img" data-i="${i}" class="durchip ${!(s.fill&&String(s.fill).startsWith('gen:'))?'on':''}" style="flex:1;font-family:var(--mono);padding:5px 10px;font-size:12px;border-radius:3px">Image</button>
-        <button data-src="gen" data-i="${i}" class="durchip ${s.fill&&String(s.fill).startsWith('gen:')?'on':''}" style="flex:1;font-family:var(--mono);padding:5px 10px;font-size:12px;border-radius:3px">Generator</button>
+        <button data-src="img" data-i="${i}" class="durchip ${!(s.fill&&String(s.fill).startsWith('gen:')||s.fill&&String(s.fill).startsWith('photo:'))?'on':''}" style="flex:1;font-family:var(--mono);padding:5px 10px;font-size:12px;border-radius:3px">Upload Image</button>
+        <button data-src="gen" data-i="${i}" class="durchip ${s.fill&&String(s.fill).startsWith('gen:')?'on':''}" style="flex:1;font-family:var(--mono);padding:5px 10px;font-size:12px;border-radius:3px">Animated Library</button>
+        <button data-src="photo" data-i="${i}" class="durchip ${s.fill&&String(s.fill).startsWith('photo:')?'on':''}" style="flex:1;font-family:var(--mono);padding:5px 10px;font-size:12px;border-radius:3px">Background Library</button>
       </div>
       ${s.fill&&String(s.fill).startsWith('gen:')?`<div style="display:flex;gap:6px;margin-bottom:6px">
         <select data-gen="${i}" style="flex:1;min-width:0;background:#0a0f0f;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 9px;font-size:13px">${(META.generators||[]).map(g=>`<option value="gen:${g.id}" ${'gen:'+g.id===s.fill?'selected':''}>${g.label}</option>`).join('')}</select>
@@ -698,6 +704,12 @@ function renderShots(){
       </div>
       <label style="font-size:11px">Look — click to switch (preview loops)</label>
       <div class="genpick" data-gp="${i}">${(META.generators||[]).map(g=>`<button data-genpick="${g.id}" title="${esc(g.label)}${GEN_THUMBS&&GEN_THUMBS[g.id]?' — click the card thumbnail to see it move':''}" class="${'gen:'+g.id===s.fill?'on':''}">${GEN_THUMBS&&GEN_THUMBS[g.id]?`<img src="${esc(GEN_THUMBS[g.id])}" alt="">`:`<span class="gpal" style="background:linear-gradient(135deg,${esc((g.palette||[]).join(','))})"></span>`}<span class="gnm">${esc(g.label)}</span></button>`).join('')}</div>`:''}
+      ${s.fill&&String(s.fill).startsWith('photo:')?`<label style="font-size:11px">Photo background — click to switch</label>
+      <div class="genpick" data-gp="${i}">${(META.photos||[]).map(p=>`<button data-photopick="${p.id}" title="${esc(p.label)}" class="${'photo:'+p.id===s.fill?'on':''}"><img src="/media/photos/${esc(p.id)}.jpg" alt=""><span class="gnm">${esc(p.label)}</span></button>`).join('')}</div>`:
+      s._bgTab==='photo'?`<label style="font-size:11px">Photo background — click to select</label>
+      <div class="genpick" data-gp="${i}">${(META.photos||[]).map(p=>`<button data-photopick="${p.id}" title="${esc(p.label)}" class=""><img src="/media/photos/${esc(p.id)}.jpg" alt=""><span class="gnm">${esc(p.label)}</span></button>`).join('')}</div>`:
+      !s.fill||!(String(s.fill).startsWith('gen:')||String(s.fill).startsWith('photo:'))?`<label style="font-size:11px">Photo background — click to select</label>
+      <div class="genpick" data-gp="${i}">${(META.photos||[]).map(p=>`<button data-photopick="${p.id}" title="${esc(p.label)}" class=""><img src="/media/photos/${esc(p.id)}.jpg" alt=""><span class="gnm">${esc(p.label)}</span></button>`).join('')}</div>`:''}
       ${s.captions.length?`<label>Caption boxes (edit inline; add more from the Animations panel)</label>${s.captions.map((c,j)=>`<label style="margin-top:6px">${esc(c.kind)} #${j+1}</label>${capEditor(i,j)}`).join('')}`:`<label>Caption lines (top panel — quick start)</label>
       <textarea data-cap="${i}" placeholder="BUILT BY&#10;PROMPT ENGINEERING"></textarea>`}
       <label>Voice-over for this shot</label>
@@ -751,9 +763,9 @@ function renderTimeline(){
     track.innerHTML=shots.map((sh,i)=>{
       const gen=sh.fill&&String(sh.fill).startsWith('gen:');
       const found=(META.generators||[]).find(g=>'gen:'+g.id===sh.fill);
-      const label=gen?(found?found.label:'Generator'):(String(sh.image||'Image').split('/').pop()||'Image');
+      const label=gen?(found?found.label:'Animated'):(String(sh.image||'Image').split('/').pop()||'Image');
       const w=Math.max(64,Math.min(900,(+sh.t||4)*56));
-      const thumb=gen?'':'<img src="/media/'+esc(String(sh.image||'').replace(/^media\//,''))+'" alt="">';
+      const thumb=gen?'':'<img src="/uploads/'+esc(String(sh.image||'').replace(/^media\//,'').replace(/^uploads\//,''))+'" alt="">';
       return '<div class="timeline-block '+(i===selectedShot?'selected':'')+'" draggable="true" data-timeline-shot="'+i+'" style="width:'+w+'px"><div class="timeline-art">'+thumb+'</div><span class="timeline-index">'+String(i+1).padStart(2,'0')+'</span><span class="timeline-kind">'+(gen?'GENERATED':'IMAGE')+'</span><span class="timeline-name">'+esc(label)+'</span><span class="timeline-duration">'+(+sh.t||0).toFixed(1)+' SEC</span><span class="tlbgrip" data-tlg="'+i+'"></span></div>';
     }).join('');
     $$('#timeline-track [data-timeline-shot]').forEach(el=>{
@@ -832,12 +844,26 @@ document.addEventListener('click',async e=>{
   if(gp){
     const card=gp.closest('.card');if(!card)return;
     P.shots[+card.dataset.i].fill='gen:'+gp.dataset.genpick;renderShots();return}
+  const pp=e.target.closest&&e.target.closest('[data-photopick]');
+  if(pp){
+    const card=pp.closest('.card');if(!card)return;
+    P.shots[+card.dataset.i].fill='photo:'+pp.dataset.photopick;P.shots[+card.dataset.i]._bgTab=null;renderShots();return}
   const b=e.target;
   if(b.dataset.rm!=null){const gone=+b.dataset.rm;P.shots.splice(gone,1);if(selectedShot>gone)selectedShot--;else if(selectedShot===gone)selectedShot=Math.min(gone,P.shots.length-1);renderShots();toast('shot removed')}
   if(b.dataset.src!=null){                       // v1.4 C4 background-source toggle
     const i=+b.dataset.i,s=P.shots[i];
-    if(b.dataset.src==='gen'){if(!s.fill||!String(s.fill).startsWith('gen:')){s.fill='gen:'+((META.generators||[])[0]?.id||'midnight_drift');s.motion=s.motion||'normal'}renderShots();ensureGenThumbs()}
-    else{delete s.fill;delete s.motion;if(!s.image)toast('no image on this shot — drag one onto its thumbnail');renderShots()}
+    if(b.dataset.src==='gen'){s._bgTab=null;if(!s.fill||!String(s.fill).startsWith('gen:')){s.fill='gen:'+((META.generators||[])[0]?.id||'midnight_drift');s.motion=s.motion||'normal'}renderShots();ensureGenThumbs()}
+    else if(b.dataset.src==='photo'){
+      // v1.52 obs: track active tab so template can show photo grid even on gen shots
+      s._bgTab='photo';
+      renderShots();
+      const card=b.closest('.card');
+      if(card){
+        const grid=card.querySelector('.genpick[data-gp]');
+        if(grid){grid.scrollIntoView({behavior:'smooth',block:'nearest'});grid.style.outline='2px solid var(--acc)';setTimeout(()=>{grid.style.outline=''},1500)}
+      }
+    }
+    else{delete s.fill;delete s.motion;s._bgTab=null;if(!s.image)toast('no image on this shot — drag one onto its thumbnail');renderShots()}
     if(b.dataset.src==='img'){                    // v1.4 templates: also open the
       const pick=document.createElement('input');  // file picker right away, so a
       pick.type='file';pick.accept='image/*';      // solid-stage template shot gets
@@ -1374,7 +1400,25 @@ $('#btn-preview').onclick=async()=>{
 $('#btn-render').onclick=async()=>{
   syncVoLines();
   const body={...P};const sf=$('#share-fmt').value;if(sf)body.share_fmt=sf;
-  try{const j=await api('/api/render',body);toast('render queued ('+j.job.id+')');$('#prog').style.display='block'}catch(e){toast(e.message)}
+  try{
+    const j=await api('/api/render',body);
+    toast('render queued ('+j.job.id+')');
+    // v1.52 obs: show progress bar prominently in the middle column + switch to Output tab
+    $('#prog').style.display='block';
+    switchInspTab('output');
+    // Also inject a floating progress indicator into the studio preview area
+    const previewPanel=document.querySelector('#studio-preview')?.closest('.panel');
+    if(previewPanel){
+      let progEl=previewPanel.querySelector('.render-progress-inline');
+      if(!progEl){
+        progEl=document.createElement('div');
+        progEl.className='render-progress-inline';
+        progEl.style.cssText='margin-top:12px;padding:10px;background:rgba(20,184,166,.1);border:1px solid var(--acc);border-radius:6px;font-family:var(--mono);font-size:12px;color:var(--acc)';
+        previewPanel.appendChild(progEl);
+      }
+      progEl.textContent='⏳ Rendering… check Output tab for progress';
+    }
+  }catch(e){toast(e.message)}
 };
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('#btn-render').click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('#btn-save').click()}});
 
@@ -1413,6 +1457,13 @@ function applyJob(j,list){
   // v2 D2 W2: canceled-before-encode jobs keep their frames — offer resume
   const rb=$('#btn-resume');
   if(rb)rb.style.display=(j.state==='canceled'&&j.resumable)?'inline-block':'none';
+  // v1.52 obs: update inline progress in studio preview area
+  const progInline=document.querySelector('.render-progress-inline');
+  if(progInline){
+    if(j.state==='done'){progInline.textContent='✓ Render complete! Go to Home → Recent exports to find your video.';progInline.style.borderColor='var(--ok)';progInline.style.color='var(--ok)'}
+    else if(j.state==='error'||j.state==='canceled'){progInline.textContent='✕ Render '+j.state+(j.error?': '+j.error:'');progInline.style.borderColor='var(--err)';progInline.style.color='var(--err)'}
+    else{progInline.textContent=`⏳ ${label} — ${j.frames_done}/${j.frames_total} frames (${j.pct}%)`}
+  }
   if(j.state==='done'||j.state==='error'||j.state==='canceled'){refreshOutputs();if(j.state==='done')toast('✓ render complete: '+j.out,'done:'+j.id);else toast('render '+j.state,'err:'+j.id)}
 }
 $('#btn-cancel-job').onclick=async e=>{
