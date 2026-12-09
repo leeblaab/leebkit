@@ -35,8 +35,10 @@ import math
 
 import numpy as np
 from PIL import Image
-
 from .noise import simplex_2d, fbm_2d, domain_warp_2d, flow_noise_2d
+from .generators_extra import (render_truchet_mosaic, render_bokeh_field, 
+                               render_soft_ripples, render_lsystem_branches,
+                               render_mondrian_rectangles, render_flowing_ribbons)
 
 # ---------------------------------------------------------------- presets
 # Six locked names (v1.4 decision). Each spec is fully self-contained:
@@ -536,6 +538,30 @@ def _render_noise_field(name, W, H, offset, amp):
         
         acc = bands * (0.92 + h_var)
     
+    elif algo == "truchet":
+        # v2.1: Truchet tile mosaic from generators_extra
+        acc = render_truchet_mosaic(W, H, offset=offset, amp=amp)
+        
+    elif algo == "bokeh":
+        # v2.1: Bokeh field from generators_extra
+        acc = render_bokeh_field(W, H, offset=offset, amp=amp)
+        
+    elif algo == "ripples":
+        # v2.1: Soft ripples from generators_extra
+        acc = render_soft_ripples(W, H, offset=offset, amp=amp)
+        
+    elif algo == "lsystem":
+        # v2.1: L-system branches from generators_extra
+        acc = render_lsystem_branches(W, H, offset=offset, amp=amp)
+        
+    elif algo == "mondrian":
+        # v2.1: Mondrian rectangles from generators_extra
+        acc = render_mondrian_rectangles(W, H, offset=offset, amp=amp)
+        
+    elif algo == "ribbons":
+        # v2.1: Flowing ribbons from generators_extra
+        acc = render_flowing_ribbons(W, H, offset=offset, amp=amp)
+    
     else:
         # Fallback: simple FBM
         n = fbm_2d(X, Y, octaves=4)
@@ -552,6 +578,24 @@ def render_base(name, W, H, offset, amp=1.0):
         raise ValueError("unknown generator preset %r (choices: %s)"
                          % (name, ", ".join(sorted(GEN_PRESETS))))
     spec = GEN_PRESETS[name]
+    
+    # v2.1: Ultra-clean generators bypass base/glow/vignette entirely
+    algo = spec["algorithm"]
+    if algo.startswith("clean_"):
+        # Pure mathematical rendering - no glow, no grain, no vignette
+        acc = _render_noise_field(name, W, H, offset, amp)
+        
+        # Map accumulation [0,1] to palette colors linearly
+        p = spec["palette"]
+        c_start = _hex(p[0])  # Dark color
+        c_end = _hex(p[1])    # Light color
+        
+        img_float = c_start[None, None] * (1 - acc[..., None]) + c_end[None, None] * acc[..., None]
+        img_uint8 = np.clip(img_float + 0.5, 0, 255).astype(np.uint8)
+        
+        return Image.fromarray(img_uint8, "RGB")
+    
+    # Original rendering path for non-clean presets
     L = _static_layers(name, W, H)
     p = spec["palette"]
     acc_glow = _hex(p[2])
