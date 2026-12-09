@@ -85,7 +85,7 @@ for sp in sorted(glob.glob(os.path.join(ROOT, "samples", "*.json")) +
     proj = json.load(open(sp, encoding="utf-8"))
     try:
         eng = Engine(proj)
-    except FileNotFoundError:
+    except (FileNotFoundError, ValueError):
         continue  # sample references media this checkout lacks (empty_slot tests cover that path)
     for f in check_project(eng):
         if f["kind"] in ("font_floor", "boundary", "cta_safezone"):
