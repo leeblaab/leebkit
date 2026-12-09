@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """LEEBKIT v2.0 — Video Library Integration
 
 Manages animated background videos from assets/animated_library_4k/.
