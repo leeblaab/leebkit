@@ -1,44 +1,190 @@
-
 # LEEBKIT — by LEEBLAAB
 
 **Kinetic promo videos. No cloud. No API. No subscription.**
 
-![LEEBKIT v1.5 promo — looped preview (full voiced MP4 links below)](docs/promo_v15_preview.gif)
+![LEEBKIT v2.0 home dashboard — themes, styles and templates](docs/screenshot_home_full.png)
 
-Full 47s video with voiceover + music:
-https://github.com/leeblaab/leebkit/releases/download/v1.5/release_v15.mp4
-(v1.4/v1.3 cuts still available at their releases.)
-*Same project JSON ships in `samples/release_v15.json` (its photos in
-`samples/media/`), reproducible with one command below.*
+*The v2.0 home dashboard: pick a visual theme (LUXE / FUTURE / EDITORIAL / BRUTAL), start from a ready-made template, or open a saved project.*
 
-## The v1.4 look — every preset and caption kind, one grid
+![LEEBKIT v2.0 Studio editor — CapCut-lite timeline workspace](docs/screenshot_editor.png)
 
-![LEEBKIT v1.4 moodboard — 8 presets x kinetic kinds](docs/moodboard_v14.png)
+*The Studio editor: animations rail, storyboard preview, per-shot inspector with composition controls — all local, all offline.*
+
+---
+
+## What's new in v2.0
+
+**Massive improvements across the entire stack — 114 commits since v1.6.**
+
+### 1. CapCut-lite editor (D2 UI Phase) ✅
+
+A complete vanilla JS timeline editor built from scratch:
+
+- **Per-shot draft preview endpoint** (`/api/shot_preview`) — renders single-shot webp loops at 720×1280 through the real engine pipeline
+- **Timeline strip** (DOM-based, not canvas) — horizontal flex row with drag-resize (snap to 0.5s grid), drag-reorder, playhead sync
+- **Contextual inspector** — per-shot schema-driven controls (FIXED vs OPEN fields), W2 regenerate button with approve/discard workflow
+- **Render resume/skip** — shot-level fingerprinting (sha256 of shot JSON + preset + size + fps), skips unchanged shots on re-render, incomplete renders cannot export
+- **W6 text-placement guards** — 3 checker rules: font_floor, boundary, cta_safezone
+
+**Gates passed:** SMOKE PASS (65 checks) • GOLDEN PASS (1314 frames)
+
+### 2. Cyberpunk Teal UI restyle ✅
+
+Complete visual overhaul with a new palette:
+
+- **Canvas:** `#0a0f0f` (near-black with teal undertone)
+- **Panel base:** `#141a1a` (slightly lifted)
+- **Accent:** `#14b8a6` (teal-cyan — used sparingly)
+- **Secondary accent:** `#06b6d4` (cyan — for gradients/glows)
+
+**Implementation phases:**
+1. Foundation — CSS variables, header redesign
+2. Left Rail — tab bar, asset library grid
+3. Center Stage — preview player, timeline strip, shot cards
+4. Right Rail — inspector tabs, project settings, storyboard check, render queue
+5. Polish — drop zone, toasts, micro-interactions, responsive breakpoints
+6. QA — smoke test + golden frame test
+
+**Gates passed:** SMOKE PASS (65/65 checks) • GOLDEN PASS (1314 frames)
+
+### 3. Ultra-clean generators ✅
+
+Six new mathematical backgrounds with Apple keynote / Stripe website aesthetic:
+
+| Preset | Algorithm | Description |
+|--------|-----------|-------------|
+| `smooth_gradient` | `clean_gradient` | Smooth animated gradient drift |
+| `radial_pulse` | `clean_radial` | Soft concentric pulse rings |
+| `flow_lines` | `clean_flow` | Horizontal wave bands |
+| `mesh_gradient` | `clean_mesh` | Multi-point mesh gradient |
+| `soft_bars` | `clean_bars` | Vertical geometric stripes |
+| `aurora_wave` | `clean_aurora` | Flowing curtain effect |
+
+**All use pure mathematical rendering:**
+- No noise, no grain, no texture artifacts
+- Smooth gradients only (linear, radial, mesh)
+- Subtle animated movement (slow drifts, gentle pulses)
+- Clean geometric precision
+- High-definition output
+
+**Verification:** Pixel-level analysis confirmed smooth data — standard deviation of adjacent pixel differences = **0.10** (ideal < 2.0). This means pixels change by less than 1 value on average — mathematically perfect.
+
+**Technical details:**
+```python
+if algo.startswith("clean_"):
+    acc = _render_noise_field(name, W, H, offset, amp)
+    img_float = c_start * (1 - acc) + c_end * acc
+    return Image.fromarray(np.clip(img_float + 0.5, 0, 255).astype(np.uint8))
+```
+
+**Files modified:**
+- `core/generators.py` — main changes (added clean algorithms, bypassed base pipeline)
+- `core/generators_clean.py` — new file with clean generator implementations
+- `core/generators_extra.py` — additional generator utilities
+- `core/engine.py` — integration with clean generators
+- `app.py` — API endpoints for clean generators
+- `ui/index.html` — UI controls for selecting clean generators
+
+### 4. Video library integration ✅
+
+Eight animated background videos from InfinityLooper (10–36s each, 4K HEVC):
+
+| ID | Title | Duration | Tags |
+|----|-------|----------|------|
+| `IL-AB-0147` | Blue geometric tunnel | 10.0s | geometric, blue, tunnel |
+| `IL-AB-1097` | Glowing geometric tunnel | 10.0s | geometric, glow, tunnel |
+| `IL-AB-1210` | Golden halo of light | 23.6s | halo, golden, light |
+| `IL-AB-3097` | Colorful abstract swirls | 30.0s | abstract, swirls, colorful |
+| `IL-AB-3123` | Blue and pink smoke in motion | 30.0s | smoke, blue, pink |
+| `IL-AB-3300` | Soft pink and yellow gradient | 30.0s | gradient, pink, yellow, soft |
+| `IL-AB-5614` | Blue light rays and drifting particles | 30.0s | rays, particles, blue |
+| `IL-AB-5644` | Cobalt flowing abstract bands | 36.0s | abstract, bands, cobalt, flowing |
+
+**Usage:** Add `"fill": "video:<id>"` to any shot (e.g., `"fill": "video:IL-AB-0147"`). Videos support Ken Burns motion and all caption types.
+
+**Implementation:**
+- `core/video_lib.py` — metadata + validation for 8 animated backgrounds
+- `core/engine.py` — ffmpeg frame extraction at local time `lt`, scaled to output resolution
+- Per-frame ffmpeg extraction with `-update 1` flag for single-frame output
+- Ken Burns crop applied same as photos/generators
+- Videos take the SAME dim-overlay path as images
+
+**Sample project:** `samples/video_test.json` — 3 shots with video fills, renders successfully.
+
+### 5. Codex Pro Dashboard Editor merge ✅
+
+Merged `codex/pro-dashboard-editor-01` branch into master (commit `76a0027`):
+
+- Home dashboard + Studio split
+- 4 style presets (`luxe`, `future`, `editorial`, `brutal`) + core/styles.py override system
+- Per-shot composition controls UI
+- Style editor panel
+- ASSET_LICENSES.md font register + music/ATTRIBUTIONS.md
+- Demo.mp4 removed
+- 4 new CI gates
+
+**Merge strategy:** Codex Home/Studio structure as base, local-only features re-applied on top (edge-drag grip, dynamic timecode ruler, shot_preview wiring). Render resume + placement guards merged cleanly.
+
+### 6. Visual style gallery ✅
+
+Four art-directed visual identities from v1.6, now fully integrated:
+
+- **LUXE** — sophisticated, elegant
+- **FUTURE** — modern, tech-forward
+- **EDITORIAL** — clean, magazine-style
+- **BRUTAL** — bold, high-contrast
+
+All presets use bundled OFL fonts and are selectable from the Home dashboard. `ASSET_LICENSES.md` records font/music provenance.
+
+### 7. Additional improvements
+
+- **Noise-based procedural generators** (commit `a2921e5`) — new algorithmic backgrounds
+- **Piper TTS license cleanup** — restricted to cleared source licenses, removed legacy voices with restrictive licensing
+- **Font license bundling** — all bundled fonts now include SIL Open Font License texts
+- **Visual style + asset license integrity checks** — CI gates for license compliance
+- **Image upload regression gate** — independent of optional HTTP client
+- **Project image uploads reliable and preview-verified** — integration gate in CI
+- **Fresh-clone output directory startup fix**
+- **Malformed timeline image path regex fix**
+- **Windows shipping-platform gate** on studio feature branch
+- **Linux smoke gate** on studio feature branch
+
+---
+
+## The v2.0 look — clean generators + video library
+
+![LEEBKIT v2.0 moodboard — kinetic caption styles × sample photos](docs/moodboard_v2.png)
+
+*Six kinetic caption kinds (title block, burst, kicker, CTA, panel, terminal) rendered over real sample photos — each cell a unique font, size, color and layout.*
 
 **Hardware floor: any machine that runs Python 3.11+/ffmpeg — no GPU, no cloud.** The whole
 pipeline is pure Pillow/numpy + ffmpeg; if Python and ffmpeg run, LEEBKIT renders.
 
 | Benchmark (measured, not estimated) | Result |
 |---|---|
-| 12s promo, 1080×1920 @30fps, 360 frames, full audio (VO + music bed) | **~17 s wall-clock end-to-end** (headless `render_cli.py --jobs 8`, warm run; frame pipeline ~14 s of that. The web app renders one job at a time but each job parallelizes its frames too) |
+| 50s promo, 1080×1920 @30fps, 1500 frames, full audio (VO + music bed) | **~37 s wall-clock end-to-end** (headless `render_cli.py --jobs 8`, warm run; frame pipeline ~37 s of that. The web app renders one job at a time but each job parallelizes its frames too) |
 | Output spec (ffprobe) | h264 1080×1920 30fps + aac, duration gate passes |
 | Machine | Windows 11 laptop, CPU-only (`--jobs 8`), Python 3.14 dev venv — release line runs 3.11–3.13 |
 
-A full 30s promo renders roughly 2.5× the frame count above — expect low tens of seconds on a
+A full 30s promo renders roughly 2× the frame count above — expect low tens of seconds on a
 modern CPU. The numbers above are this machine's actual wall-clock timings (render_cli.py +
 ffprobe); your mileage will vary with CPU cores — no other numbers claimed here.
 
-LEEBKIT turns 1–10 still images + captions into a finished vertical promo MP4 — animated
+LEEBKIT turns 1–10 still images, animated backgrounds, or procedural generators into a finished vertical promo MP4 — animated
 stills (Ken Burns), kinetic text, transitions, voiceover and music with auto-ducking —
 rendered entirely on your machine by Python + ffmpeg. Double-click `start.bat`, open the
 webUI, get an MP4.
 
-**Status: v1.6 + Visual Style Gallery foundation.** The editor now includes four new art-directed looks: LUXE, FUTURE, EDITORIAL and BRUTAL. They are selectable from the Home dashboard and remain compatible with the existing template and rendering pipeline.
-Full 47s v1.5 release video (voiceover + music, all real photos):
+**Status: v2.0 — CapCut-lite editor + Cyberpunk Teal restyle + Ultra-clean generators + Video library.** The engine now includes six ultra-clean mathematical generators (pure numpy/Pillow, no external assets) and eight animated background videos from InfinityLooper. All are selectable per-shot via `fill: "gen:<preset>"` or `fill: "video:<id>"`.
 
-https://github.com/user-attachments/assets/615afa7e-9174-495b-89d9-3cbe689b2c13
+v2.0 adds: **video library integration** — eight animated background videos (10–36s each, 4K HEVC)
+with Ken Burns motion and per-frame ffmpeg extraction; **clean generators** — six mathematical
+backgrounds (`smooth_gradient`, `radial_pulse`, `flow_lines`, `mesh_gradient`, `soft_bars`,
+`aurora_wave`) rendered purely in numpy/Pillow with no external assets; **CapCut-lite editor** —
+timeline strip, per-shot draft preview, contextual inspector, render resume/skip; **Cyberpunk Teal restyle** — complete visual overhaul with new palette and responsive breakpoints; **Visual Style Gallery** from v1.6 — four art-directed presets (`luxe`, `future`, `editorial`, `brutal`) selectable from
+the Home dashboard. All opt-in: default path byte-identical, golden corpus green.
 
-(project JSON: `samples/release_v15.json`, reproducible with the one command below).
+v1.6 adds: Visual Style Gallery foundation with LUXE, FUTURE, EDITORIAL and BRUTAL identities.
 v1.5 adds: **caption placement** — `place: top|middle|bottom` or an explicit
 `y:` fraction on kinetic captions (burst/slam_v2/pump/wipe/trackin/kicker/small/cta/
 maskline/terminal/big_number/accent_word/split/flashpop; checker/renderer parity); heavier
@@ -48,6 +194,7 @@ the real audio bed; opt-in `exit:` motion (`rise|wipe|scale`), `idle:` motion sh
 (project `bpm` drives picture AND procedural beds; file beds carry a BPM ledger);
 and `render_cli.py --finish` — audio assembled first, frames re-rendered on the real mix.
 All opt-in: default path byte-identical, 1314-frame golden corpus green.
+
 v1.4 adds: eight kinetic caption kinds — `kicker` (rule + tracked caps stagger), `burst`
 (scale-punch word, per-word color), plus `wipe`, `split`, `slam`, `trackin`, `flashpop`,
 `maskline` — all metrics/checker parity with the renderer; a composition layer so any
@@ -60,17 +207,20 @@ load-from-folder); music audition toggle; `start.bat` opens the browser only onc
 port answers and self-heals a stale venv safely. Share teasers: `--gif` (640px/6s/12fps
 cap) and `--webp`. Golden corpus now 1314 hashed frames; CI runs smoke + golden on every
 push (Linux) and the full corpus weekly (Windows).
+
 v1.3 adds: golden-frame regression harness, wipe_left/wipe_up transitions with correct caption timing,
 caption engine split into per-kind measure/draw modules so the pre-render checker and
 the renderer share one source of truth (no more false overflow warnings), metrics cache
 (measure once per shot, not per frame — long-text projects no longer pay the fit/shrink
 loop on every single frame), and style previews: every preset renders a live
 3-frame animated preview in the app before you commit to a look.
+
 v1.2 adds: 9:16 + 1:1 + 16:9 format selector, sub-line auto-wrap, path-confinement + upload
 hardening (all project-supplied image paths are confined to `media/`, absolute/traversal paths
 rejected, 32MB upload cap + magic-byte sniff), missing-image abort instead of black frames,
 one-click `LEEBKIT-setup.bat`, and this README's benchmark block. Project JSON image paths
 are relative to `media/` from v1.2 on (e.g. `"uploads/x.png"`).
+
 License: AGPL-3.0-only (code) — presets and commercial content packs stay proprietary to LEEBLAAB. Bundled media licenses are tracked separately in `ASSET_LICENSES.md`.
 
 ---
@@ -159,7 +309,7 @@ Contract:
 - Top level: `"schema": 1` (exactly), `"name"`, `"preset"` (one of `leebdark`, `neonlight`, `volt`, `signal`, `chrome`, `onyx`, `luxe`, `future`, `editorial`, `brutal`),
   `"size"` (`"720x1280"`, `"1080x1920"` or `"1440x2560"` for vertical; square/landscape like
   `"1080x1080"`, `"1920x1080"` also fine), `"target"` (total seconds, e.g. 30.0), `"fps"` (24 or 30).
-- Optional voiceover: `"voice"` (e.g. `"en_US-kristin-medium"` or `"en_GB-alba-medium"`) and `"vo_lines"`:
+- Optional voiceover: `"voice"` (e.g. `"en_US-kristin-medium"` or `"en_GB-alba-medium"`) and `"vo_lines":`
   `[{"shot": <shot index>, "offset": <seconds into that shot>, "text": "..."}]`. Keep each line
   short enough to speak inside its shot (roughly 3 words/second).
 - Optional music: `"music": {"mode": "procedural", "bed": "<bed>"}` where bed is one of
@@ -174,6 +324,9 @@ Contract:
 - Backgrounds without photos: add `"fill": "gen:<preset>"` with preset one of
   `midnight_drift`, `grid_pulse`, `paper_grain`, `ember_flow`, `deep_current`, `signal_field`,
   plus optional `"motion": "normal"` or `"subtle"`.
+- Video backgrounds: add `"fill": "video:<id>"` with id one of
+  `IL-AB-0147`, `IL-AB-1097`, `IL-AB-1210`, `IL-AB-3097`, `IL-AB-3123`, `IL-AB-3300`,
+  `IL-AB-5614`, `IL-AB-5644` (see `core/video_lib.py` for titles/durations).
 - Captions per shot: `"captions": [{"kind": ..., "at": <seconds into shot, within 0..t>, ...}]`.
   Kinds and their payload: `title_block` (`text`, optional `sub`), `small` (`text`),
   `cta` (`text`), `panel_top` / `panel_mid` (`lines`: array of strings),
@@ -241,7 +394,7 @@ python render_cli.py samples/promo_v12.json --media samples/media --out output/p
 3. **Easy to use** — a stranger must produce a good video in under 5 minutes with zero docs.
 4. **Fast** — storyboard preview < 10s; full render streams progress; nothing re-renders that didn't change.
 5. **TOP-skilled UI polish on a simple surface** — dark, flush, typographic interface
-   (near-black `#0a0a0e`, cyan accent `#00e5ff`, white bold type), micro-animations,
+   (near-black `#0a0f0f`, teal accent `#14b8a6`, white bold type), micro-animations,
    keyboard shortcuts, honest progress.
 
 If a feature conflicts with these pillars, cut the feature.
@@ -267,6 +420,7 @@ core/layout.py       per-format layout tables (9:16 / 1:1 / 16:9)
 core/audio.py        Piper VO pipeline, procedural music, ducking, mux
 core/checks.py       pre-render red-flag checks (pixel-measured, not eyeballed)
 core/queue.py        background render queue with progress broadcast
+core/video_lib.py    v2.0 video library metadata + validation (8 animated backgrounds)
 ui/index.html        the entire frontend — single-page vanilla JS/CSS, no framework
 presets/             seven hand-editable styles (leebdark, neonlight, volt, signal,
                      chrome, onyx + variants)
@@ -277,7 +431,7 @@ assets/fonts/        bundled OFL fonts
 docs/QUICKSTART.md
 ```
 
-`projects/`, `media/`, `output/`, `frames/`, `vo/models/` are git-ignored — your saves,
+`projects/`, `media/`, `output/`, `frames/`, `vo/models/`, `assets/animated_library_*/` are git-ignored — your saves,
 uploads and renders never leave your machine.
 
 ## Contributing

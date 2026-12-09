@@ -219,6 +219,13 @@ def validate_project(proj):
             if fill[6:] not in photo_specs():
                 raise ValueError("shot %d fill %r unknown photo (check media/photos/)"
                                  % (i, fill))
+        elif isinstance(fill, str) and fill.startswith("video:"):
+            from core.video_lib import get_video_info
+            vid_id = fill[6:]
+            info = get_video_info(vid_id)
+            if info is None or info.get("path") is None:
+                raise ValueError("shot %d fill %r unknown video (check assets/animated_library_4k/)"
+                                 % (i, fill))
         _caps = s.get("captions", [])
         if not isinstance(_caps, list):
             raise ValueError("shot %d captions must be a list (got %s)"
@@ -1054,6 +1061,7 @@ class Engine:
         # project color preset is deliberately NOT consulted here.
         gen_name = fill[4:] if isinstance(fill, str) and fill.startswith("gen:") else None
         photo_name = fill[6:] if isinstance(fill, str) and fill.startswith("photo:") else None
+        video_name = fill[6:] if isinstance(fill, str) and fill.startswith("video:") else None
         
         if gen_name is not None:
             # D6 cost ceiling: the generator runs on a base sized like the
@@ -1116,6 +1124,50 @@ class Engine:
             y0 = int(max(0, min(self.BH - ch, cy - ch / 2)))
             img = photo_img.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.LANCZOS)
             base = img   # photos take the SAME dim-overlay path as images
+        elif video_name is not None:
+            # v2.0: video fills use ffmpeg frame extraction at local time lt
+            import subprocess
+            import tempfile
+            from core.video_lib import get_video_path
+            
+            vid_path = get_video_path(video_name)
+            if vid_path is None:
+                raise ValueError("shot %d fill %r: video file not found" % (i, fill))
+            
+            # Extract single frame at time lt using ffmpeg
+            with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
+                tmp_path = tmp.name
+            
+            try:
+                cmd = [
+                    "ffmpeg", "-ss", str(lt), "-i", vid_path,
+                    "-vframes", "1", "-vf", "scale=%d:%d" % (W, H),
+                    "-update", "1", "-y", tmp_path
+                ]
+                subprocess.run(cmd, check=True, capture_output=True)
+                
+                # Load extracted frame
+                video_img = Image.open(tmp_path).convert("RGB")
+                
+                # Apply Ken Burns crop (same as photos/generators)
+                z = self.track(g)
+                px, py = self.CAM.get(cam_name(s), (0, 0))
+                p = ease_io(clamp01(lt / float(s["t"])))
+                cx = W / 2 + px * p
+                cy = H / 2 + py * p
+                cw, ch = int(W / z), int(H / z)
+                x0 = int(max(0, min(W - cw, cx - cw / 2)))
+                y0 = int(max(0, min(H - ch, cy - ch / 2)))
+                
+                img = video_img.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.LANCZOS)
+                base = img   # videos take the SAME dim-overlay path as images
+                
+            finally:
+                # Clean up temp file
+                try:
+                    os.unlink(tmp_path)
+                except:
+                    pass
         elif base is not None:
             z = self.track(g)
             px, py = self.CAM.get(cam_name(s), (0, 0))

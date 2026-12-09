@@ -1,4 +1,0 @@
-- [v1.6 planning lock — no V2 coding until go](v16-planning-lock.md) — tempted to start V2 work? check the gate first.
-- [v1.6 release pushed — promo pending](v16-release-pushed.md) // active: README repoint awaits Yasser's video ok.
-- [v1.6 release flow — tag/push/release day order](v16-release-flow.md) — cutting a vX.Y tag? follow the gate checklist.
-- [D2 UI phase done — local only, audit next](d2-ui-phase-done.md) // active: D2 @ a3c50d2, no push/tag; resume = Yasser's audit or D3.

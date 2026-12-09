@@ -29,3 +29,8 @@ tools/
 docs/_local/
 build/
 docs/_local*
+
+# animated library videos (large binaries; download separately)
+assets/animated_library/
+assets/animated_library_fhd/
+assets/animated_library_4k/

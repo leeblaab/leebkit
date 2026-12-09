@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "name": "video_test",
+  "label": "Video Library Test — 3 shots with video fills",
+  "preset": "onyx",
+  "size": "1080x1920",
+  "width": 1080,
+  "height": 1920,
+  "target": 15.0,
+  "fps": 30,
+  "voice": "en_US-lessac-medium",
+  "voice_speed": 1.0,
+  "music": {
+    "mode": "procedural",
+    "bed": "pulse"
+  },
+  "vo_lines": [
+    {
+      "shot": 0,
+      "offset": 0.25,
+      "text": "Testing video library integration."
+    },
+    {
+      "shot": 1,
+      "offset": 0.25,
+      "text": "Each shot uses a different animated background."
+    },
+    {
+      "shot": 2,
+      "offset": 0.25,
+      "text": "Video fills work with Ken Burns motion and captions."
+    }
+  ],
+  "shots": [
+    {
+      "fill": "video:IL-AB-0147",
+      "motion": "normal",
+      "t": 5.0,
+      "transition": "cut",
+      "cam": "pushin",
+      "dim": 0.15,
+      "captions": [
+        {
+          "kind": "title_block",
+          "at": 0.2,
+          "text": "VIDEO TEST",
+          "sub": "Blue Geometric Tunnel"
+        }
+      ]
+    },
+    {
+      "fill": "video:IL-AB-3123",
+      "motion": "normal",
+      "t": 5.0,
+      "transition": "wipe_left",
+      "cam": "pandiag",
+      "dim": 0.12,
+      "captions": [
+        {
+          "kind": "title_block",
+          "at": 0.2,
+          "text": "SMOKE EFFECT",
+          "sub": "Blue and Pink Motion"
+        }
+      ]
+    },
+    {
+      "fill": "video:IL-AB-5644",
+      "motion": "subtle",
+      "t": 5.0,
+      "transition": "fade",
+      "cam": "pushout",
+      "dim": 0.1,
+      "captions": [
+        {
+          "kind": "title_block",
+          "at": 0.2,
+          "text": "COBALT FLOW",
+          "sub": "Abstract Bands"
+        }
+      ]
+    }
+  ]
+}
